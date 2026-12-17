@@ -73,5 +73,5 @@ Les variables secrètes (Stripe, Brevo, clé serveur Supabase) arriveront avec l
 
 1. **Authentication › URL Configuration** : Site URL = adresse de production ; Redirect URLs = `https://*-marwan-bece.vercel.app/**`, l'adresse de production suivie de `/**`, et `http://localhost:3000/**`.
 2. **Authentication › Providers › Google** : activer, coller l'ID client et le secret OAuth créés dans Google Cloud (URI de redirection autorisée : `https://ojuwuvokewoctfrnpidh.supabase.co/auth/v1/callback`).
-3. **Authentication › Email Templates › Magic Link** : coller `supabase/templates/code-connexion.html`, objet « Votre code de connexion : {{ .Token }} ».
+3. **Authentication › Email Templates** (« Magic Link » et « Confirm signup ») : coller `supabase/templates/code-connexion.html`, objet dans `code-connexion.sujet.txt`. Ces fichiers sont générés depuis `lib/emails` (voir `tests/emails.test.ts`).
 4. **Authentication › SMTP** : brancher Brevo dès que le compte existe (le SMTP intégré de Supabase est limité à quelques e-mails par heure).
