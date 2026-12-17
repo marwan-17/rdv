@@ -142,7 +142,7 @@ export function Reservation({ salon, demo = false, membreSlug }: { salon: SalonD
             pied={fermee ? (
               <div className="message">La réservation en ligne est fermée pour le moment.{telephone ? <> Appelez le salon : <a href={`tel:${telephone}`}>{salon.phone}</a>.</> : null}</div>
             ) : service ? (
-              <div className="pied-collant">
+              <div className="cl-pied">
                 <DoublePilule gauche="Prochain créneau" droite={prochain === undefined ? "…" : prochain ? `${quandRelatif(prochain.jour, aujourdhui)} ${heureAffichee(prochain.heure)}` : "aucun"}>
                   <Bouton bloc onClick={() => aller("creneau")} disabled={prochain === null}>Choisir un créneau</Bouton>
                 </DoublePilule>
@@ -151,43 +151,46 @@ export function Reservation({ salon, demo = false, membreSlug }: { salon: SalonD
           />
         )}
 
-        {etape !== "salon" && (
-          <div className="colonne">
-            {etape !== "confirme" ? <div><Retour onClick={() => history.back()} /></div> : null}
+        {etape !== "salon" && etape !== "confirme" && (
+          <div className="cl-ecran">
+            <div className="cl-tete">
+              <Retour onClick={() => history.back()} />
+              <div className="progression" aria-hidden="true">
+                {(["creneau", "coordonnees", "recap"] as Etape[]).map((x) => <span key={x} className={x === etape ? "courant" : ""} />)}
+              </div>
+            </div>
 
             {etape === "creneau" && prestation && (
-              <>
-                <TitreDegressif texte={"Quand venez-vous\u00a0?"} />
+              <div className="cl-corps">
+                <TitreDegressif texte={"Quand venez-vous\u00a0?"} className="cl-titre" />
                 <ChoixCreneau membres={membres} membreInitial={membres.some((x) => x.id === membrePerso) ? membrePerso : null} resume={`${prestation.title} · ${libelleDuree(prestation.duration_min)}`}
                   charger={charger} selection={sel} onSelection={setSel} />
                 {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
-                <div className="pied-collant">
+                <div className="cl-pied">
                   <DoublePilule gauche={sel ? `${jourCourt(sel.jour)}${membreAffiche ? ` · ${membreAffiche}` : ""}` : "Choisissez un horaire"} droite={sel ? heureAffichee(sel.heure) : undefined}>
                     <Bouton bloc disabled={!sel} onClick={() => aller("coordonnees")}>Continuer</Bouton>
                   </DoublePilule>
                 </div>
-              </>
+              </div>
             )}
 
             {etape === "coordonnees" && sel && (
-              <form className="pile" onSubmit={(e) => {
+              <form className="cl-corps g16" onSubmit={(e) => {
                 e.preventDefault();
                 if (!client.prenom.trim()) return setErreur("Indiquez votre prénom.");
                 if (client.tel.replace(/\D/g, "").length < 9) return setErreur("Indiquez un numéro de téléphone complet.");
                 if (client.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(client.email.trim())) return setErreur("Cette adresse e-mail ne semble pas valide.");
                 aller("recap");
               }}>
-                <TitreDegressif texte="Vos coordonnées" />
+                <TitreDegressif texte="Vos coordonnées" className="cl-titre" />
                 <div className="grille-2">
                   <Champ label="Prénom" value={client.prenom} onChange={(e) => setClient({ ...client, prenom: e.target.value })} autoComplete="given-name" required maxLength={60} />
                   <Champ label="Nom" value={client.nom} onChange={(e) => setClient({ ...client, nom: e.target.value })} autoComplete="family-name" maxLength={60} />
                 </div>
-                <Champ label="Téléphone" type="tel" inputMode="tel" value={client.tel} onChange={(e) => setClient({ ...client, tel: e.target.value })} autoComplete="tel" required
-                  aide="Le salon vous appelle seulement en cas d'imprévu." />
-                <Champ label="E-mail (pour la confirmation)" type="email" value={client.email} onChange={(e) => setClient({ ...client, email: e.target.value })} autoComplete="email"
-                  aide="Vous y recevrez le lien pour modifier ou annuler." />
+                <Champ label="Téléphone" type="tel" inputMode="tel" value={client.tel} onChange={(e) => setClient({ ...client, tel: e.target.value })} autoComplete="tel" required />
+                <Champ label="E-mail (pour la confirmation)" type="email" value={client.email} onChange={(e) => setClient({ ...client, email: e.target.value })} autoComplete="email" />
                 {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
-                <div className="pied-collant">
+                <div className="cl-pied">
                   <DoublePilule gauche={`${jourCourt(sel.jour)} · ${heureAffichee(sel.heure)}`} droite={membreAffiche}>
                     <Bouton type="submit" bloc>Continuer</Bouton>
                   </DoublePilule>
@@ -196,50 +199,64 @@ export function Reservation({ salon, demo = false, membreSlug }: { salon: SalonD
             )}
 
             {etape === "recap" && sel && prestation && (
-              <>
-                <TitreDegressif texte={"On vérifie\u00a0?"} />
-                <div className="pile serree">
-                  <span className="grande-heure">{heureAffichee(sel.heure)}</span>
-                  <span className="titre-s" style={{ fontWeight: 500 }}>{fmtDayLong(sel.starts_at)}</span>
-                </div>
-                <dl className="recap" style={{ margin: 0 }}>
-                  <div><dt>Prestation</dt><dd>{prestation.title}, {libelleDuree(prestation.duration_min)}{prestation.price_cents != null ? ` · ${fmtPrice(prestation.price_cents)}` : ""}</dd></div>
-                  <div><dt>Lieu</dt><dd>{salon.name}{salon.address ? `, ${salon.address}` : ""}</dd></div>
-                  <div><dt>Avec</dt><dd>{membreAffiche}</dd></div>
-                  <div><dt>Au nom de</dt><dd>{`${client.prenom} ${client.nom}`.trim()}</dd></div>
+              <div className="cl-corps">
+                <TitreDegressif texte={"On vérifie\u00a0?"} className="cl-titre" />
+                <dl className="cl-recap">
+                  <div className="quand">
+                    <span className="heure">{heureAffichee(sel.heure)}</span>
+                    <span className="date">{dateDeuxLignes(sel.starts_at)}</span>
+                  </div>
+                  <div className="ligne"><dt>Prestation</dt><dd>{prestation.title}, {libelleDuree(prestation.duration_min)}</dd></div>
+                  <div className="ligne"><dt>Lieu</dt><dd>{salon.name}{salon.address ? `, ${salon.address}` : ""}</dd></div>
+                  <div className="ligne"><dt>Avec</dt><dd>{membreAffiche}</dd></div>
+                  <div className="ligne"><dt>Au nom de</dt><dd>{`${client.prenom} ${client.nom}`.trim()}</dd></div>
                 </dl>
                 {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
-                <div className="pied-collant">
+                <div className="cl-pied">
                   <DoublePilule gauche="Tout est bon ?" droite="1 dernier geste">
-                    <Bouton bloc variante="rose" onClick={confirmer} disabled={occupe}>{occupe ? "Réservation…" : "Confirmer le rendez-vous"}</Bouton>
+                    <Bouton bloc onClick={confirmer} disabled={occupe}>{occupe ? "Réservation…" : "Confirmer le rendez-vous"}</Bouton>
                   </DoublePilule>
                 </div>
-              </>
+              </div>
             )}
+          </div>
+        )}
 
-            {etape === "confirme" && resultat && (
-              <>
-                <TitreDegressif texte="C'est réservé." anime />
-                <div className="pile serree">
-                  <span className="texte-l" style={{ fontWeight: 500 }}>{capitaliser(fmtDayLong(resultat.starts_at))} à {heureAffichee(parisTime(new Date(resultat.starts_at)))} avec {resultat.member}</span>
-                  <span className="secondaire">{salon.name}{salon.address ? `, ${salon.address}` : ""}</span>
-                  {client.email ? <span className="legende">Confirmation envoyée à {client.email}</span> : null}
-                </div>
-                <Etoiles nom={salon.name} avis={salon.google_review_url} instagram={salon.socials?.instagram} />
-                <div className="pile serree">
-                  <a className="btn secondaire bloc" href={demo ? "#" : `/rdv/${resultat.token}/agenda.ics`}>Ajouter à mon agenda</a>
-                  <a className="btn secondaire bloc" target="_blank" rel="noopener"
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${salon.name} ${salon.address} ${salon.city}`)}`}>Itinéraire</a>
-                  <a className="btn lien" href={demo ? "#" : `/rdv/${resultat.token}`}>Modifier ou annuler</a>
-                </div>
-              </>
-            )}
+        {etape === "confirme" && resultat && (
+          <div className="cl-ecran">
+            <div className="cl-confirme">
+              <Illustration />
+              <TitreDegressif texte="C'est réservé." anime className="cl-titre" />
+              <p className="quoi">{capitaliser(fmtDayLong(resultat.starts_at))} à {heureAffichee(parisTime(new Date(resultat.starts_at)))} avec {resultat.member}<br />{salon.name}{salon.address ? `, ${salon.address}` : ""}</p>
+              {client.email ? <p className="cl-libelle">Confirmation envoyée à {client.email}</p> : null}
+              <Etoiles nom={salon.name} avis={salon.google_review_url} instagram={salon.socials?.instagram} />
+            </div>
+            <div className="cl-pied">
+              <a className="btn bloc" href={demo ? "#" : `/rdv/${resultat.token}/agenda.ics`}>Ajouter à mon agenda</a>
+              <div className="duo">
+                <a className="btn" target="_blank" rel="noopener"
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${salon.name} ${salon.address} ${salon.city}`)}`}>Itinéraire</a>
+                <a className="btn" href={demo ? "#" : `/rdv/${resultat.token}`}>Modifier ou annuler</a>
+              </div>
+            </div>
           </div>
         )}
       </div>
     </div>
   );
 }
+
+/** « mardi » / « 16 décembre » sous la grande heure du récapitulatif. */
+function dateDeuxLignes(iso: string) {
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", ...o }).format(new Date(iso));
+  return <>{f({ weekday: "long" })}<br />{f({ day: "numeric", month: "long" })}</>;
+}
+
+/** Illustration de la confirmation (maquette client écran 5). */
+function Illustration() {
+  return <div aria-hidden="true" style={{ width: 150, lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: ILLU }} />;
+}
+const ILLU = `<svg width="150" height="150" viewBox="0 0 210 230" aria-hidden="true" style="fill: #ffffff"><defs><linearGradient id="c1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA3C2"></stop><stop offset=".45" stop-color="#FFE2EC"></stop><stop offset="1" stop-color="#E4E4E8"></stop></linearGradient></defs><ellipse cx="105" cy="200" rx="92" ry="22" fill="#0F0F10"></ellipse><ellipse cx="105" cy="193" rx="92" ry="22" fill="#FAFAF9" stroke="#0F0F10" stroke-width="2"></ellipse><ellipse cx="105" cy="193" rx="74" ry="15" fill="none" stroke="#0F0F10" stroke-width="1.5" stroke-dasharray="2 5"></ellipse><g transform="rotate(-16 105 110)"><rect x="40" y="58" width="132" height="112" rx="14" fill="#0F0F10" transform="translate(7 7)"></rect><rect x="40" y="58" width="132" height="112" rx="14" fill="url(#c1)" stroke="#0F0F10" stroke-width="2"></rect><rect x="40" y="58" width="132" height="26" rx="14" fill="#0F0F10"></rect><g fill="#0F0F10"><circle cx="66" cy="104" r="4"></circle><circle cx="92" cy="104" r="4"></circle><circle cx="118" cy="104" r="4"></circle><circle cx="144" cy="104" r="4"></circle><circle cx="66" cy="128" r="4"></circle><circle cx="144" cy="128" r="4"></circle><circle cx="66" cy="150" r="4"></circle><circle cx="92" cy="150" r="4"></circle></g><circle cx="105" cy="128" r="11" fill="#0F0F10"></circle></g><rect x="132" y="148" width="56" height="10" fill="#0F0F10"></rect><ellipse cx="160" cy="158" rx="28" ry="12" fill="#0F0F10"></ellipse><ellipse cx="160" cy="148" rx="28" ry="12" fill="#FFFFFF" stroke="#0F0F10" stroke-width="2"></ellipse><path d="M149 148l7 5 13-9" fill="none" stroke="#0F0F10" stroke-width="3" stroke-linecap="round"></path><path d="M28 50l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#FFFFFF" stroke="#0F0F10" stroke-width="2" stroke-linejoin="round"></path></svg>`;
 
 function capitaliser(s: string) { return s.charAt(0).toUpperCase() + s.slice(1); }
 

@@ -1,6 +1,5 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { Icone } from "@/components/ui/Icone";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { fmtPrice } from "@/lib/time";
 import { libelleDuree } from "@/lib/metiers";
@@ -35,6 +34,14 @@ export function PageSalon({ salon, prestations, choisie, onChoisir, pied, apercu
   const itineraire = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${salon.nom} ${lieu}`)}`;
   const tel = salon.telephone.replace(/[^0-9+]/g, "");
 
+  const wa = /^(?:\+33|0)[67]/.test(tel) ? `https://wa.me/33${tel.replace(/^(?:\+33|0)/, "")}` : null;
+  const reseaux = [
+    salon.reseaux?.instagram ? { nom: "Instagram", url: salon.reseaux.instagram, svg: RESEAUX.instagram } : null,
+    salon.reseaux?.tiktok ? { nom: "TikTok", url: salon.reseaux.tiktok, svg: RESEAUX.tiktok } : null,
+    salon.reseaux?.facebook ? { nom: "Facebook", url: salon.reseaux.facebook, svg: RESEAUX.facebook } : null,
+    wa ? { nom: "WhatsApp", url: wa, svg: RESEAUX.whatsapp } : null,
+  ].filter(Boolean) as { nom: string; url: string; svg: ReactNode }[];
+
   return (
     <div className="page-salon" data-apercu={apercu ? "true" : undefined}>
       <div className="photos" aria-label="Photos du salon">
@@ -49,7 +56,12 @@ export function PageSalon({ salon, prestations, choisie, onChoisir, pied, apercu
                 <img key={src} src={src} alt={i === 0 ? `Photo de ${salon.nom}` : ""} loading={i === 0 ? "eager" : "lazy"} />
               ))}
             </div>
-            {salon.photos.length > 1 ? <span className="compteur-photo">{photo + 1} / {salon.photos.length}</span> : null}
+            {salon.photos.length > 1 ? (
+              <>
+                <span className="compteur-photo">{photo + 1} / {salon.photos.length}</span>
+                <div className="points-photo" aria-hidden="true">{salon.photos.map((_, i) => <span key={i} className={i === photo ? "actif" : ""} />)}</div>
+              </>
+            ) : null}
           </>
         ) : (
           <div className="sans-photo" aria-hidden="true"><span>{salon.nom.slice(0, 1).toUpperCase()}</span></div>
@@ -57,33 +69,22 @@ export function PageSalon({ salon, prestations, choisie, onChoisir, pied, apercu
       </div>
 
       <div className="feuille">
-        <div className="pile serree">
+        <div className="entete-salon">
           <p className="surtitre" style={{ margin: 0 }}>{salon.metier}{salon.ville ? ` · ${salon.ville}` : ""}</p>
-          <TitreDegressif texte={salon.nom} as={apercu ? "p" : "h1"} />
-          <p className="legende" style={{ margin: 0, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span className={`badge ${salon.ouverture.ouvert ? "ouvert" : "ferme"}`}><span className="point" />{salon.ouverture.ouvert ? "Ouvert" : "Fermé"}</span>
+          <TitreDegressif texte={salon.nom} as={apercu ? "p" : "h1"} className="nom-salon" />
+          <p className="statut">
+            <span className={`badge ${salon.ouverture.ouvert ? "vert" : "rouge"}`}><span className="point" />{salon.ouverture.ouvert ? "Ouvert" : "Fermé"}</span>
             <span>{salon.ouverture.texte}{salon.adresse ? ` · ${salon.adresse}` : ""}</span>
           </p>
         </div>
 
-        <div className="rang" style={{ gap: 8 }}>
-          <a className="btn" href={apercu ? undefined : itineraire} target="_blank" rel="noopener" tabIndex={apercu ? -1 : undefined}>
-            <span className="contenu"><Icone nom="itineraire" taille={18} /> Itinéraire</span>
-          </a>
-          {tel ? (
-            <a className="btn" href={apercu ? undefined : `tel:${tel}`} tabIndex={apercu ? -1 : undefined}>
-              <span className="contenu"><Icone nom="appel" taille={18} /> Appeler</span>
-            </a>
-          ) : null}
-          {salon.reseaux?.instagram ? (
-            <a className="icone-reseau" href={apercu ? undefined : salon.reseaux.instagram} target="_blank" rel="noopener" aria-label="Instagram" tabIndex={apercu ? -1 : undefined}>
-              <Icone nom="instagram" taille={22} />
-            </a>
-          ) : null}
+        <div className="actions">
+          <a href={apercu ? undefined : itineraire} target="_blank" rel="noopener" tabIndex={apercu ? -1 : undefined}>Itinéraire</a>
+          {tel ? <a href={apercu ? undefined : `tel:${tel}`} tabIndex={apercu ? -1 : undefined}>Appeler</a> : null}
         </div>
 
-        <div className="pile serree">
-          <h2 className="titre-s" style={{ margin: "8px 0 4px" }}>Choisissez une prestation</h2>
+        <h2 className="cl-libelle" style={{ fontWeight: 400 }}>Choisissez une prestation</h2>
+        <div className="liste-prestations">
           {prestations.map((p) => (
             <button key={p.id} type="button" className="choix" aria-pressed={choisie === p.id}
               onClick={() => onChoisir?.(p.id)} tabIndex={apercu ? -1 : undefined}>
@@ -92,13 +93,28 @@ export function PageSalon({ salon, prestations, choisie, onChoisir, pied, apercu
                 <span className="detail">{libelleDuree(p.duration_min)}{p.price_cents != null ? ` · ${fmtPrice(p.price_cents)}` : ""}</span>
               </span>
               <span className="coche" aria-hidden="true">
-                <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" /></svg>
               </span>
             </button>
           ))}
         </div>
+
+        {reseaux.length ? (
+          <div className="reseaux">
+            {reseaux.map((r) => (
+              <a key={r.nom} href={apercu ? undefined : r.url} target="_blank" rel="noopener" aria-label={r.nom} tabIndex={apercu ? -1 : undefined}>{r.svg}</a>
+            ))}
+          </div>
+        ) : null}
         {pied}
       </div>
     </div>
   );
 }
+
+const RESEAUX: Record<string, ReactNode> = {
+  instagram: <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#0F0F10" /><circle cx="12" cy="12" r="4.3" fill="none" stroke="#FFFFFF" strokeWidth="2" /><circle cx="17.4" cy="6.6" r="1.3" fill="#FFFFFF" /></svg>,
+  tiktok: <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0F0F10" d="M13.2 2h3.3c.3 2.6 1.9 4.3 4.5 4.6v3.4c-1.7 0-3.2-.5-4.5-1.4v6.6A6.2 6.2 0 1 1 10.3 9v3.5a2.8 2.8 0 1 0 2.9 2.7z" /></svg>,
+  facebook: <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0F0F10" /><path fill="#FFFFFF" d="M13.3 22.4v-7.6h2.4l.4-3h-2.8V9.9c0-.9.3-1.4 1.5-1.4h1.4V5.8c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.6v2.5H8.3v3h2.3v7.4z" /></svg>,
+  whatsapp: <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0F0F10" d="M12 1.8a10.2 10.2 0 0 0-8.8 15.4L1.8 22.2l5.1-1.3A10.2 10.2 0 1 0 12 1.8z" /><path fill="#FFFFFF" d="M8.6 6.9c.3 0 .5 0 .7.5l.9 2.1c.1.3 0 .5-.1.7l-.6.7c-.2.2-.2.4 0 .7.9 1.5 2 2.5 3.5 3.2.3.1.5.1.7-.1l.8-1c.2-.2.4-.3.7-.2l2 1c.3.1.5.3.4.6-.1 1.2-1.1 2.2-2.4 2.3-1 .1-2.3-.3-4.4-1.6-2.1-1.4-3.6-3.6-4-4.8-.4-1.3 0-2.5.9-3.3.3-.4.6-.8.9-.8z" /></svg>,
+};

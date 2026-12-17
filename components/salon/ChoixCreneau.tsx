@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
 import { Creneaux } from "@/components/ui/Choix";
+import { useEffect, useState } from "react";
 import { grouperCreneaux, etiquetteJour, moisAnnee, type CreneauBrut, type JourDispo } from "@/lib/creneaux";
+import { parisDay } from "@/lib/time";
 
 export type MembrePublic = { id: string; first_name: string };
 export type Selection = { starts_at: string; jour: string; heure: string; membreChoisi: string | null; membresLibres: string[] };
@@ -36,44 +37,59 @@ export function ChoixCreneau({ membres, membreInitial = null, resume, charger, s
   }, [membre, charger]);
 
   const duJour = jours?.find((j) => j.jour === jour) ?? null;
+  // Bande continue de jours (les jours sans horaire libre restent visibles, grisés)
+  const bande: string[] = [];
+  if (jours && jours.length) {
+    const d = new Date(`${parisDay(new Date())}T12:00:00Z`);
+    const fin = jours[jours.length - 1].jour;
+    for (let k = 0; k < 60; k++) {
+      const iso = d.toISOString().slice(0, 10);
+      bande.push(iso);
+      if (iso >= fin && bande.length >= 5) break;
+      d.setUTCDate(d.getUTCDate() + 1);
+    }
+  }
+  const libres = new Set(jours?.map((j) => j.jour) ?? []);
+  const choisie = selection?.jour === duJour?.jour ? selection?.heure : undefined;
 
   return (
-    <div className="pile">
+    <>
       {membres.length > 1 ? (
-        <div className="pile serree">
-          <span className="legende">Avec qui ?</span>
-          <div className="puces-membres" role="radiogroup" aria-label="Avec qui ?">
+        <div className="cl-bloc">
+          <span className="cl-libelle">Avec qui ?</span>
+          <div className="cl-membres" role="radiogroup" aria-label="Avec qui ?">
             {membres.map((m) => (
-              <button key={m.id} type="button" role="radio" aria-checked={membre === m.id} className="puce-membre"
+              <button key={m.id} type="button" role="radio" aria-checked={membre === m.id} className="cl-membre"
                 onClick={() => { setMembre(m.id); onSelection(null); }}>
-                <span className="avatar" aria-hidden="true">{m.first_name[0]?.toUpperCase()}</span>{m.first_name}
+                <span className="rond" aria-hidden="true">{m.first_name[0]?.toUpperCase()}</span>{m.first_name}
               </button>
             ))}
-            <button type="button" role="radio" aria-checked={membre === null} className="puce-membre"
+            <button type="button" role="radio" aria-checked={membre === null} className="cl-membre"
               onClick={() => { setMembre(null); onSelection(null); }}>
-              <span className="avatar clair" aria-hidden="true">?</span>Peu importe
+              <span className="rond clair" aria-hidden="true">?</span>Peu importe
             </button>
           </div>
         </div>
       ) : null}
 
-      <div className="pile serree">
-        <div className="rang" style={{ justifyContent: "space-between" }}>
-          <span className="titre-s">{jour ? moisAnnee(jour) : "\u00a0"}</span>
-          <span className="legende">{resume}</span>
+      <div className="cl-bloc">
+        <div className="cl-mois">
+          <strong>{jour ? moisAnnee(jour) : "\u00a0"}</strong>
+          <span>{resume}</span>
         </div>
         {erreur ? <p className="message erreur">Impossible de charger les horaires. Vérifiez votre connexion.</p> : null}
-        {jours === null && !erreur ? <p className="legende">Recherche des horaires…</p> : null}
+        {jours === null && !erreur ? <p className="cl-libelle">Recherche des horaires…</p> : null}
         {jours && jours.length === 0 ? (
           <p className="message">Aucun horaire libre dans les deux prochaines semaines{membre ? " avec cette personne" : ""}. {membre && membres.length > 1 ? "Essayez « Peu importe »." : "Appelez le salon."}</p>
         ) : null}
-        {jours && jours.length > 0 ? (
-          <div className="bande-jours" role="tablist" aria-label="Jour">
-            {jours.map((j) => {
-              const e = etiquetteJour(j.jour);
+        {bande.length ? (
+          <div className="cl-jours" role="tablist" aria-label="Jour">
+            {bande.map((j) => {
+              const e = etiquetteJour(j);
+              const libre = libres.has(j);
               return (
-                <button key={j.jour} type="button" role="tab" aria-selected={j.jour === jour} className="jour-pastille"
-                  onClick={() => { setJour(j.jour); onSelection(null); }}>
+                <button key={j} type="button" role="tab" aria-selected={j === jour} className="cl-jour" disabled={!libre}
+                  onClick={() => { setJour(j); onSelection(null); }}>
                   <span className="court">{e.court}</span><span className="numero">{e.numero}</span>
                 </button>
               );
@@ -83,21 +99,18 @@ export function ChoixCreneau({ membres, membreInitial = null, resume, charger, s
       </div>
 
       {duJour ? (
-        <div className="pile serree">
-          <div className="rang" style={{ justifyContent: "space-between" }}>
-            <span className="legende">Horaires disponibles</span>
-            {duJour.horaires.length > 8 ? <span className="legende">Faites glisser →</span> : null}
+        <div className="cl-bloc">
+          <div className="cl-horaires-tete">
+            <span>Horaires disponibles</span>
+            {duJour.horaires.length > 6 ? <span>Faites glisser →</span> : null}
           </div>
-          <Creneaux
-            heures={duJour.horaires.map((h) => h.heure)}
-            choisi={selection?.jour === duJour.jour ? selection.heure : undefined}
+          <Creneaux heures={duJour.horaires.map((h) => h.heure)} choisi={choisie}
             onChoisir={(heure) => {
               const h = duJour.horaires.find((x) => x.heure === heure)!;
               onSelection({ starts_at: h.starts_at, jour: duJour.jour, heure, membreChoisi: membre, membresLibres: h.membres });
-            }}
-          />
+            }} />
         </div>
       ) : null}
-    </div>
+    </>
   );
 }

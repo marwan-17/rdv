@@ -13,20 +13,20 @@ const etoile = (
 export function Etoiles({ nom, avis, instagram }: { nom: string; avis: string | null; instagram?: string }) {
   if (!avis && !instagram) return null;
   return (
-    <div className="carte bord pile serree">
-      <span className="titre-s">Votre avis compte pour {nom}</span>
+    <div className="cl-avis">
+      <span className="t">Votre avis compte pour {nom}</span>
       {avis ? (
         <>
-          <span className="legende">Touchez une étoile pour nous noter sur Google.</span>
           <div className="etoiles">
             {[1, 2, 3, 4, 5].map((n) => (
               <a key={n} href={avis} target="_blank" rel="noopener" aria-label={`${n} étoile${n > 1 ? "s" : ""} sur Google`}>{etoile}</a>
             ))}
           </div>
+          <span className="l">Touchez une étoile pour nous noter sur Google.</span>
         </>
       ) : (
         <>
-          <span className="legende">Suivez le salon pour voir ses dernières réalisations.</span>
+          <span className="l">Suivez le salon pour voir ses dernières réalisations.</span>
           <a className="btn secondaire" href={instagram} target="_blank" rel="noopener">Suivre sur Instagram</a>
         </>
       )}
