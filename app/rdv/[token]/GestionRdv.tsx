@@ -1,5 +1,5 @@
 "use client";
-import { locale } from "@/lib/i18n";
+import { locale, t } from "@/lib/i18n";
 import { useCallback, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Bouton, Retour } from "@/components/ui/Bouton";
@@ -28,7 +28,7 @@ const MESSAGES: Record<string, string> = {
 };
 const message = (e: { message?: string } | null) => {
   const code = Object.keys(MESSAGES).find((k) => e?.message?.includes(k));
-  return code ? MESSAGES[code] : "L'opération n'a pas abouti. Vérifiez votre connexion et réessayez.";
+  return code ? t(MESSAGES[code]) : t("L'opération n'a pas abouti. Vérifiez votre connexion et réessayez.");
 };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -94,10 +94,10 @@ export function GestionRdv({ token, rdvInitial, membres, chargerCreneaux }: { to
         <span className="heure">{heure}</span>
         <span className="date">{dateDeuxLignes(rdv.starts_at)}</span>
       </div>
-      <div className="ligne"><dt>Prestation</dt><dd>{rdv.service}, {libelleDuree(rdv.duration_min)}</dd></div>
-      <div className="ligne"><dt>Lieu</dt><dd>{s.name}{s.address ? `, ${s.address}` : ""}</dd></div>
-      <div className="ligne"><dt>Avec</dt><dd>{rdv.member}</dd></div>
-      <div className="ligne"><dt>Au nom de</dt><dd>{rdv.customer}</dd></div>
+      <div className="ligne"><dt>{t("Prestation")}</dt><dd>{rdv.service}, {libelleDuree(rdv.duration_min)}</dd></div>
+      <div className="ligne"><dt>{t("Lieu")}</dt><dd>{s.name}{s.address ? `, ${s.address}` : ""}</dd></div>
+      <div className="ligne"><dt>{t("Avec")}</dt><dd>{rdv.member}</dd></div>
+      <div className="ligne"><dt>{t("Au nom de")}</dt><dd>{rdv.customer}</dd></div>
     </dl>
   );
   const limite = new Date(rdv.modifiable_jusqua);
@@ -109,30 +109,30 @@ export function GestionRdv({ token, rdvInitial, membres, chargerCreneaux }: { to
         <>
           <div className="cl-tete">{entete}</div>
           <div className="cl-corps">
-            <TitreDegressif texte="Votre rendez-vous." className="cl-titre" />
+            <TitreDegressif texte={t("Votre rendez-vous.")} className="cl-titre" />
             {recap}
             {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
             {rdv.status !== "confirmed" ? (
-              <p className="cl-note">Ce rendez-vous est passé. À bientôt chez {s.name} !</p>
+              <p className="cl-note">{t("Ce rendez-vous est passé. À bientôt chez {nom} !", { nom: s.name })}</p>
             ) : rdv.modifiable ? (
-              <p className="cl-note">{HORLOGE}<span>Modifiable en ligne jusqu&apos;à {avantH > 0 ? `${avantH} h avant` : "l'heure du rendez-vous"}, soit {fmtDayLong(rdv.modifiable_jusqua)} à {heureAffichee(parisTime(limite))}.</span></p>
+              <p className="cl-note">{HORLOGE}<span>{avantH > 0 ? t("Modifiable en ligne jusqu'à {n} h avant, soit {jour} à {heure}.", { n: avantH, jour: fmtDayLong(rdv.modifiable_jusqua), heure: heureAffichee(parisTime(limite)) }) : t("Modifiable en ligne jusqu'à l'heure du rendez-vous, soit {jour} à {heure}.", { jour: fmtDayLong(rdv.modifiable_jusqua), heure: heureAffichee(parisTime(limite)) })}</span></p>
             ) : (
               <div className="cl-alerte">
-                <strong>Votre rendez-vous est dans moins de {avantH > 0 ? `${avantH} h` : "quelques instants"}.</strong>
-                <span>Il ne peut plus être changé en ligne. Pour le modifier ou l&apos;annuler, appelez directement le salon.</span>
+                <strong>{avantH > 0 ? t("Votre rendez-vous est dans moins de {n} h.", { n: avantH }) : t("Votre rendez-vous est dans quelques instants.")}</strong>
+                <span>{t("Il ne peut plus être changé en ligne. Pour le modifier ou l'annuler, appelez directement le salon.")}</span>
               </div>
             )}
           </div>
           {rdv.status === "confirmed" && rdv.modifiable ? (
             <div className="cl-pied">
-              <button type="button" className="cl-lien" onClick={() => setConfirmerAnnulation(true)}>Annuler le rendez-vous</button>
-              <DoublePilule gauche="Un empêchement ?" droite="sans appeler">
-                <Bouton bloc onClick={() => { setSel(null); setErreur(""); setVue("deplacer"); }}>Changer d&apos;horaire</Bouton>
+              <button type="button" className="cl-lien" onClick={() => setConfirmerAnnulation(true)}>{t("Annuler le rendez-vous")}</button>
+              <DoublePilule gauche={t("Un empêchement ?")} droite={t("sans appeler")}>
+                <Bouton bloc onClick={() => { setSel(null); setErreur(""); setVue("deplacer"); }}>{t("Changer d'horaire")}</Bouton>
               </DoublePilule>
             </div>
           ) : rdv.status === "confirmed" && tel ? (
             <div className="cl-pied">
-              <DoublePilule gauche={s.name} droite={s.phone}><a className="btn bloc" href={`tel:${tel}`}>Appeler le salon</a></DoublePilule>
+              <DoublePilule gauche={s.name} droite={s.phone}><a className="btn bloc" href={`tel:${tel}`}>{t("Appeler le salon")}</a></DoublePilule>
             </div>
           ) : null}
         </>
@@ -142,15 +142,15 @@ export function GestionRdv({ token, rdvInitial, membres, chargerCreneaux }: { to
         <>
           <div className="cl-tete"><Retour onClick={() => setVue("detail")} /></div>
           <div className="cl-corps">
-            <TitreDegressif texte={"Un autre horaire\u00a0?"} className="cl-titre" />
-            <span className="cl-puce">Actuel : {jourCourt(parisDay(new Date(rdv.starts_at))).toLowerCase()} à {heure} avec {rdv.member}</span>
+            <TitreDegressif texte={t("Un autre horaire\u00a0?")} className="cl-titre" />
+            <span className="cl-puce">{t("Actuel : {jour} à {heure} avec {nom}", { jour: jourCourt(parisDay(new Date(rdv.starts_at))), heure, nom: rdv.member })}</span>
             <ChoixCreneau membres={membres} membreInitial={rdv.member_id} resume={`${rdv.service} · ${libelleDuree(rdv.duration_min)}`}
               charger={chargerCreneaux ?? charger} selection={sel} onSelection={setSel} />
             {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
           </div>
           <div className="cl-pied">
-            <DoublePilule gauche={sel ? `${jourCourt(sel.jour)}${sel.membreChoisi ? ` · ${membres.find((m) => m.id === sel.membreChoisi)?.first_name ?? ""}` : ""}` : "Choisissez un horaire"} droite={sel ? heureAffichee(sel.heure) : undefined}>
-              <Bouton bloc disabled={!sel || occupe} onClick={deplacer}>{occupe ? "Modification…" : "Confirmer le nouvel horaire"}</Bouton>
+            <DoublePilule gauche={sel ? `${jourCourt(sel.jour)}${sel.membreChoisi ? ` · ${membres.find((m) => m.id === sel.membreChoisi)?.first_name ?? ""}` : ""}` : t("Choisissez un horaire")} droite={sel ? heureAffichee(sel.heure) : undefined}>
+              <Bouton bloc disabled={!sel || occupe} onClick={deplacer}>{occupe ? t("Modification…") : t("Confirmer le nouvel horaire")}</Bouton>
             </DoublePilule>
           </div>
         </>
@@ -160,17 +160,17 @@ export function GestionRdv({ token, rdvInitial, membres, chargerCreneaux }: { to
         <>
           <div className="cl-confirme">
             <Illustration />
-            <TitreDegressif texte="C'est modifié." anime className="cl-titre" />
-            <p className="quoi">{cap(jour)} à {heure} avec {rdv.member}<br />{s.name}{s.address ? `, ${s.address}` : ""}</p>
-            {rdv.email ? <p className="cl-libelle">Nouvelle confirmation envoyée à {rdv.email}</p> : null}
+            <TitreDegressif texte={t("C'est modifié.")} anime className="cl-titre" />
+            <p className="quoi">{t("{jour} à {heure} avec {nom}", { jour: cap(jour), heure, nom: rdv.member })}<br />{s.name}{s.address ? `, ${s.address}` : ""}</p>
+            {rdv.email ? <p className="cl-libelle">{t("Nouvelle confirmation envoyée à {email}", { email: rdv.email })}</p> : null}
             <Etoiles nom={s.name} avis={s.google_review_url} instagram={s.socials?.instagram} />
           </div>
           <div className="cl-pied">
-            <a className="btn bloc" href={`/rdv/${token}/agenda.ics`}>Ajouter à mon agenda</a>
+            <a className="btn bloc" href={`/rdv/${token}/agenda.ics`}>{t("Ajouter à mon agenda")}</a>
             <div className="duo">
               <a className="btn" target="_blank" rel="noopener"
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name} ${s.address} ${s.city}`)}`}>Itinéraire</a>
-              <button type="button" className="btn" onClick={() => setVue("detail")}>Modifier ou annuler</button>
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name} ${s.address} ${s.city}`)}`}>{t("Itinéraire")}</a>
+              <button type="button" className="btn" onClick={() => setVue("detail")}>{t("Modifier ou annuler")}</button>
             </div>
           </div>
         </>
@@ -180,25 +180,25 @@ export function GestionRdv({ token, rdvInitial, membres, chargerCreneaux }: { to
         <>
           <div className="cl-tete">{entete}</div>
           <div className="cl-corps">
-            <TitreDegressif texte="Rendez-vous annulé." className="cl-titre" />
-            <p className="cl-texte">{cap(jour)} à {heure} avec {rdv.member}. Le créneau a été libéré et {s.name} est prévenu.</p>
+            <TitreDegressif texte={t("Rendez-vous annulé.")} className="cl-titre" />
+            <p className="cl-texte">{t("{jour} à {heure} avec {nom}", { jour: cap(jour), heure, nom: rdv.member })}. {t("Le créneau a été libéré et {salon} est prévenu.", { salon: s.name })}</p>
           </div>
           <div className="cl-pied">
-            <DoublePilule gauche={s.name} droite="Nouveau rendez-vous"><a className="btn bloc" href={`/${s.slug}`}>Reprendre rendez-vous</a></DoublePilule>
+            <DoublePilule gauche={s.name} droite={t("Nouveau rendez-vous")}><a className="btn bloc" href={`/${s.slug}`}>{t("Reprendre rendez-vous")}</a></DoublePilule>
           </div>
         </>
       )}
 
       {confirmerAnnulation ? (
         <div className="cl-voile" onMouseDown={(e) => { if (e.target === e.currentTarget) setConfirmerAnnulation(false); }}>
-          <div className="cl-feuille" role="dialog" aria-modal="true" aria-label="Annuler ce rendez-vous ?">
+          <div className="cl-feuille" role="dialog" aria-modal="true" aria-label={t("Annuler ce rendez-vous ?")}>
             <span className="poignee" aria-hidden="true" />
-            <TitreDegressif texte={"Annuler ce rendez-vous\u00a0?"} as="h2" className="cl-titre petit" />
-            <p className="cl-texte">{cap(jour)} à {heure} avec {rdv.member}. Le créneau sera libéré pour un autre client, et {s.name} sera prévenu.</p>
+            <TitreDegressif texte={t("Annuler ce rendez-vous\u00a0?")} as="h2" className="cl-titre petit" />
+            <p className="cl-texte">{t("{jour} à {heure} avec {nom}", { jour: cap(jour), heure, nom: rdv.member })}. {t("Le créneau sera libéré pour un autre client, et {salon} sera prévenu.", { salon: s.name })}</p>
             <div className="double-pilule seul">
-              <Bouton bloc onClick={annuler} disabled={occupe}>{occupe ? "Annulation…" : "Oui, annuler"}</Bouton>
+              <Bouton bloc onClick={annuler} disabled={occupe}>{occupe ? t("Annulation…") : t("Oui, annuler")}</Bouton>
             </div>
-            <button type="button" className="cl-lien simple" onClick={() => setConfirmerAnnulation(false)}>Garder mon rendez-vous</button>
+            <button type="button" className="cl-lien simple" onClick={() => setConfirmerAnnulation(false)}>{t("Garder mon rendez-vous")}</button>
           </div>
         </div>
       ) : null}

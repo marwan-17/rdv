@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 
 const etoile = (
   <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
@@ -14,20 +15,20 @@ export function Etoiles({ nom, avis, instagram }: { nom: string; avis: string | 
   if (!avis && !instagram) return null;
   return (
     <div className="cl-avis">
-      <span className="t">Votre avis compte pour {nom}</span>
+      <span className="t">{t("Votre avis compte pour {nom}", { nom })}</span>
       {avis ? (
         <>
           <div className="etoiles">
             {[1, 2, 3, 4, 5].map((n) => (
-              <a key={n} href={avis} target="_blank" rel="noopener" aria-label={`${n} étoile${n > 1 ? "s" : ""} sur Google`}>{etoile}</a>
+              <a key={n} href={avis} target="_blank" rel="noopener" aria-label={n > 1 ? t("{n} étoiles sur Google", { n }) : t("1 étoile sur Google")}>{etoile}</a>
             ))}
           </div>
-          <span className="l">Touchez une étoile pour nous noter sur Google.</span>
+          <span className="l">{t("Touchez une étoile pour nous noter sur Google.")}</span>
         </>
       ) : (
         <>
-          <span className="l">Suivez le salon pour voir ses dernières réalisations.</span>
-          <a className="btn secondaire" href={instagram} target="_blank" rel="noopener">Suivre sur Instagram</a>
+          <span className="l">{t("Suivez le salon pour voir ses dernières réalisations.")}</span>
+          <a className="btn secondaire" href={instagram} target="_blank" rel="noopener">{t("Suivre sur Instagram")}</a>
         </>
       )}
     </div>

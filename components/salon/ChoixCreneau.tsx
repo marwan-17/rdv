@@ -3,6 +3,7 @@ import { Creneaux } from "@/components/ui/Choix";
 import { useEffect, useState } from "react";
 import { grouperCreneaux, etiquetteJour, moisAnnee, type CreneauBrut, type JourDispo } from "@/lib/creneaux";
 import { parisDay } from "@/lib/time";
+import { t } from "@/lib/i18n";
 
 export type MembrePublic = { id: string; first_name: string };
 export type Selection = { starts_at: string; jour: string; heure: string; membreChoisi: string | null; membresLibres: string[] };
@@ -56,8 +57,8 @@ export function ChoixCreneau({ membres, membreInitial = null, resume, charger, s
     <>
       {membres.length > 1 ? (
         <div className="cl-bloc">
-          <span className="cl-libelle">Avec qui ?</span>
-          <div className="cl-membres" role="radiogroup" aria-label="Avec qui ?">
+          <span className="cl-libelle">{t("Avec qui ?")}</span>
+          <div className="cl-membres" role="radiogroup" aria-label={t("Avec qui ?")}>
             {membres.map((m) => (
               <button key={m.id} type="button" role="radio" aria-checked={membre === m.id} className="cl-membre"
                 onClick={() => { setMembre(m.id); onSelection(null); }}>
@@ -66,7 +67,7 @@ export function ChoixCreneau({ membres, membreInitial = null, resume, charger, s
             ))}
             <button type="button" role="radio" aria-checked={membre === null} className="cl-membre"
               onClick={() => { setMembre(null); onSelection(null); }}>
-              <span className="rond clair" aria-hidden="true">?</span>Peu importe
+              <span className="rond clair" aria-hidden="true">?</span>{t("Peu importe")}
             </button>
           </div>
         </div>
@@ -77,13 +78,13 @@ export function ChoixCreneau({ membres, membreInitial = null, resume, charger, s
           <strong>{jour ? moisAnnee(jour) : "\u00a0"}</strong>
           <span>{resume}</span>
         </div>
-        {erreur ? <p className="message erreur">Impossible de charger les horaires. Vérifiez votre connexion.</p> : null}
-        {jours === null && !erreur ? <p className="cl-libelle">Recherche des horaires…</p> : null}
+        {erreur ? <p className="message erreur">{t("Impossible de charger les horaires. Vérifiez votre connexion.")}</p> : null}
+        {jours === null && !erreur ? <p className="cl-libelle">{t("Recherche des horaires…")}</p> : null}
         {jours && jours.length === 0 ? (
-          <p className="message">Aucun horaire libre dans les deux prochaines semaines{membre ? " avec cette personne" : ""}. {membre && membres.length > 1 ? "Essayez « Peu importe »." : "Appelez le salon."}</p>
+          <p className="message">{membre ? t("Aucun horaire libre dans les deux prochaines semaines avec cette personne.") : t("Aucun horaire libre dans les deux prochaines semaines.")} {membre && membres.length > 1 ? t("Essayez « Peu importe ».") : t("Appelez le salon.")}</p>
         ) : null}
         {bande.length ? (
-          <div className="cl-jours" role="tablist" aria-label="Jour">
+          <div className="cl-jours" role="tablist" aria-label={t("Jour")}>
             {bande.map((j) => {
               const e = etiquetteJour(j);
               const libre = libres.has(j);
@@ -101,8 +102,8 @@ export function ChoixCreneau({ membres, membreInitial = null, resume, charger, s
       {duJour ? (
         <div className="cl-bloc">
           <div className="cl-horaires-tete">
-            <span>Horaires disponibles</span>
-            {duJour.horaires.length > 6 ? <span>Faites glisser →</span> : null}
+            <span>{t("Horaires disponibles")}</span>
+            {duJour.horaires.length > 6 ? <span>{t("Faites glisser")} →</span> : null}
           </div>
           <Creneaux heures={duJour.horaires.map((h) => h.heure)} choisi={choisie}
             onChoisir={(heure) => {

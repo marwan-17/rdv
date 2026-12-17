@@ -2,9 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { GestionRdv, type RdvClient } from "./GestionRdv";
+import { tServeur } from "@/lib/i18n/serveur";
+import { estLangue } from "@/lib/i18n";
+import { FournisseurLangue } from "@/components/i18n/Langue";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Votre rendez-vous", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await tServeur();
+  return { title: t("Votre rendez-vous"), robots: { index: false, follow: false }, referrer: "no-referrer" };
+}
 
 // Lien personnel du client (dans l'e-mail) : voir, déplacer ou annuler son rendez-vous, sans compte.
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
@@ -19,5 +25,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
   const membres = ((salon as { members?: { id: string; first_name: string; services: string[] }[] } | null)?.members ?? [])
     .filter((m) => !rdv.service_id || m.services.includes(rdv.service_id))
     .map(({ id, first_name }) => ({ id, first_name }));
-  return <GestionRdv token={token} rdvInitial={rdv} membres={membres} />;
+  const lg = (salon as { langue?: string } | null)?.langue;
+  const { langue } = await tServeur(estLangue(lg) ? lg : undefined);
+  return <FournisseurLangue langue={langue}><GestionRdv token={token} rdvInitial={rdv} membres={membres} /></FournisseurLangue>;
 }

@@ -1,5 +1,5 @@
 "use client";
-import { locale } from "@/lib/i18n";
+import { locale, t, type Langue } from "@/lib/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Bouton, Retour } from "@/components/ui/Bouton";
@@ -22,6 +22,7 @@ export type SalonData = {
   services: PrestationPublique[];
   members: { id: string; first_name: string; slug: string; services: string[] }[];
   hours: { weekday: number; starts: string; ends: string }[];
+  langue?: Langue; pays?: string;
 };
 
 type Etape = "salon" | "creneau" | "coordonnees" | "recap" | "confirme";
@@ -117,7 +118,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
     window.scrollTo({ top: 0 });
   }
 
-  const membreAffiche = sel ? (sel.membreChoisi ? nomMembre(sel.membreChoisi) : sel.membresLibres.length === 1 ? nomMembre(sel.membresLibres[0]) : "Peu importe") : "";
+  const membreAffiche = sel ? (sel.membreChoisi ? nomMembre(sel.membreChoisi) : sel.membresLibres.length === 1 ? nomMembre(sel.membresLibres[0]) : t("Peu importe")) : "";
 
   async function confirmer() {
     if (!sel || !service) return;
@@ -135,7 +136,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
     setOccupe(false);
     if (error || !data) {
       const code = Object.keys(MESSAGES).find((k) => error?.message?.includes(k));
-      setErreur(code ? MESSAGES[code] : "La réservation n'a pas abouti. Vérifiez votre connexion et réessayez.");
+      setErreur(code ? t(MESSAGES[code]) : t("La réservation n'a pas abouti. Vérifiez votre connexion et réessayez."));
       if (code === "SLOT_TAKEN") { setSel(null); setEtape("creneau"); }
       return;
     }
@@ -150,8 +151,8 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
   return (
     <div className="page-client ordi">
       <Galerie salon={salon} resume={etape === "salon" || etape === "confirme" || !prestation ? null : [
-        { label: "Prestation", valeur: `${prestation.title} · ${libelleDuree(prestation.duration_min)}${prestation.price_cents != null ? ` · ${fmtPrice(prestation.price_cents)}` : ""}` },
-        ...(sel && etape !== "creneau" ? [{ label: "Créneau", valeur: `${capitaliser(fmtDayLong(sel.starts_at))} · ${heureAffichee(sel.heure)}` }, { label: "Avec", valeur: membreAffiche }] : []),
+        { label: t("Prestation"), valeur: `${prestation.title} · ${libelleDuree(prestation.duration_min)}${prestation.price_cents != null ? ` · ${fmtPrice(prestation.price_cents)}` : ""}` },
+        ...(sel && etape !== "creneau" ? [{ label: t("Créneau"), valeur: `${capitaliser(fmtDayLong(sel.starts_at))} · ${heureAffichee(sel.heure)}` }, { label: t("Avec"), valeur: membreAffiche }] : []),
       ]} />
       <div className="colonne-resa">
         {etape === "salon" && (
@@ -160,11 +161,11 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
             prestations={salon.services} choisie={service}
             onChoisir={(id) => { setService(id); setSel(null); }}
             pied={fermee ? (
-              <div className="message">La réservation en ligne est fermée pour le moment.{telephone ? <> Appelez le salon : <a href={`tel:${telephone}`}>{salon.phone}</a>.</> : null}</div>
+              <div className="message">{t("La réservation en ligne est fermée pour le moment.")}{telephone ? <> {t("Appelez le salon :")} <a href={`tel:${telephone}`}>{salon.phone}</a>.</> : null}</div>
             ) : service ? (
               <div className="cl-pied">
-                <DoublePilule gauche="Prochain créneau" droite={prochain === undefined ? "…" : prochain ? `${quandRelatif(prochain.jour, aujourdhui)} ${heureAffichee(prochain.heure)}` : "aucun"}>
-                  <Bouton bloc onClick={() => aller("creneau")} disabled={prochain === null}>Choisir un créneau</Bouton>
+                <DoublePilule gauche={t("Prochain créneau")} droite={prochain === undefined ? "…" : prochain ? `${quandRelatif(prochain.jour, aujourdhui)} ${heureAffichee(prochain.heure)}` : t("aucun")}>
+                  <Bouton bloc onClick={() => aller("creneau")} disabled={prochain === null}>{t("Choisir un créneau")}</Bouton>
                 </DoublePilule>
               </div>
             ) : null}
@@ -182,13 +183,13 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
 
             {etape === "creneau" && prestation && (
               <div className="cl-corps">
-                <TitreDegressif texte={"Quand venez-vous\u00a0?"} className="cl-titre" />
+                <TitreDegressif texte={t("Quand venez-vous\u00a0?")} className="cl-titre" />
                 <ChoixCreneau membres={membres} membreInitial={membres.some((x) => x.id === membrePerso) ? membrePerso : null} resume={`${prestation.title} · ${libelleDuree(prestation.duration_min)}`}
                   charger={charger} selection={sel} onSelection={setSel} />
                 {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
                 <div className="cl-pied">
-                  <DoublePilule gauche={sel ? `${jourCourt(sel.jour)}${membreAffiche ? ` · ${membreAffiche}` : ""}` : "Choisissez un horaire"} droite={sel ? heureAffichee(sel.heure) : undefined}>
-                    <Bouton bloc disabled={!sel} onClick={() => aller("coordonnees")}>Continuer</Bouton>
+                  <DoublePilule gauche={sel ? `${jourCourt(sel.jour)}${membreAffiche ? ` · ${membreAffiche}` : ""}` : t("Choisissez un horaire")} droite={sel ? heureAffichee(sel.heure) : undefined}>
+                    <Bouton bloc disabled={!sel} onClick={() => aller("coordonnees")}>{t("Continuer")}</Bouton>
                   </DoublePilule>
                 </div>
               </div>
@@ -197,22 +198,22 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
             {etape === "coordonnees" && sel && (
               <form className="cl-corps g16" onSubmit={(e) => {
                 e.preventDefault();
-                if (!client.prenom.trim()) return setErreur("Indiquez votre prénom.");
-                if (client.tel.replace(/\D/g, "").length < 9) return setErreur("Indiquez un numéro de téléphone complet.");
-                if (client.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(client.email.trim())) return setErreur("Cette adresse e-mail ne semble pas valide.");
+                if (!client.prenom.trim()) return setErreur(t("Indiquez votre prénom."));
+                if (client.tel.replace(/\D/g, "").length < 9) return setErreur(t("Indiquez un numéro de téléphone complet."));
+                if (client.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(client.email.trim())) return setErreur(t("Cette adresse e-mail ne semble pas valide."));
                 aller("recap");
               }}>
-                <TitreDegressif texte="Vos coordonnées" className="cl-titre" />
+                <TitreDegressif texte={t("Vos coordonnées")} className="cl-titre" />
                 <div className="grille-2">
-                  <Champ label="Prénom" value={client.prenom} onChange={(e) => setClient({ ...client, prenom: e.target.value })} autoComplete="given-name" required maxLength={60} />
-                  <Champ label="Nom" value={client.nom} onChange={(e) => setClient({ ...client, nom: e.target.value })} autoComplete="family-name" maxLength={60} />
+                  <Champ label={t("Prénom")} value={client.prenom} onChange={(e) => setClient({ ...client, prenom: e.target.value })} autoComplete="given-name" required maxLength={60} />
+                  <Champ label={t("Nom")} value={client.nom} onChange={(e) => setClient({ ...client, nom: e.target.value })} autoComplete="family-name" maxLength={60} />
                 </div>
-                <Champ label="Téléphone" type="tel" inputMode="tel" value={client.tel} onChange={(e) => setClient({ ...client, tel: e.target.value })} autoComplete="tel" required />
-                <Champ label="E-mail (pour la confirmation)" type="email" value={client.email} onChange={(e) => setClient({ ...client, email: e.target.value })} autoComplete="email" />
+                <Champ label={t("Téléphone")} type="tel" inputMode="tel" value={client.tel} onChange={(e) => setClient({ ...client, tel: e.target.value })} autoComplete="tel" required />
+                <Champ label={t("E-mail (pour la confirmation)")} type="email" value={client.email} onChange={(e) => setClient({ ...client, email: e.target.value })} autoComplete="email" />
                 {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
                 <div className="cl-pied">
                   <DoublePilule gauche={`${jourCourt(sel.jour)} · ${heureAffichee(sel.heure)}`} droite={membreAffiche}>
-                    <Bouton type="submit" bloc>Continuer</Bouton>
+                    <Bouton type="submit" bloc>{t("Continuer")}</Bouton>
                   </DoublePilule>
                 </div>
               </form>
@@ -220,21 +221,21 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
 
             {etape === "recap" && sel && prestation && (
               <div className="cl-corps">
-                <TitreDegressif texte={"On vérifie\u00a0?"} className="cl-titre" />
+                <TitreDegressif texte={t("On vérifie\u00a0?")} className="cl-titre" />
                 <dl className="cl-recap">
                   <div className="quand">
                     <span className="heure">{heureAffichee(sel.heure)}</span>
                     <span className="date">{dateDeuxLignes(sel.starts_at)}</span>
                   </div>
-                  <div className="ligne"><dt>Prestation</dt><dd>{prestation.title}, {libelleDuree(prestation.duration_min)}</dd></div>
-                  <div className="ligne"><dt>Lieu</dt><dd>{salon.name}{salon.address ? `, ${salon.address}` : ""}</dd></div>
-                  <div className="ligne"><dt>Avec</dt><dd>{membreAffiche}</dd></div>
-                  <div className="ligne"><dt>Au nom de</dt><dd>{`${client.prenom} ${client.nom}`.trim()}</dd></div>
+                  <div className="ligne"><dt>{t("Prestation")}</dt><dd>{prestation.title}, {libelleDuree(prestation.duration_min)}</dd></div>
+                  <div className="ligne"><dt>{t("Lieu")}</dt><dd>{salon.name}{salon.address ? `, ${salon.address}` : ""}</dd></div>
+                  <div className="ligne"><dt>{t("Avec")}</dt><dd>{membreAffiche}</dd></div>
+                  <div className="ligne"><dt>{t("Au nom de")}</dt><dd>{`${client.prenom} ${client.nom}`.trim()}</dd></div>
                 </dl>
                 {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
                 <div className="cl-pied">
-                  <DoublePilule gauche="Tout est bon ?" droite="1 dernier geste">
-                    <Bouton bloc onClick={confirmer} disabled={occupe}>{occupe ? "Réservation…" : "Confirmer le rendez-vous"}</Bouton>
+                  <DoublePilule gauche={t("Tout est bon ?")} droite={t("1 dernier geste")}>
+                    <Bouton bloc onClick={confirmer} disabled={occupe}>{occupe ? t("Réservation…") : t("Confirmer le rendez-vous")}</Bouton>
                   </DoublePilule>
                 </div>
               </div>
@@ -246,17 +247,17 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
           <div className="cl-ecran">
             <div className="cl-confirme">
               <Illustration />
-              <TitreDegressif texte="C'est réservé." anime className="cl-titre" />
-              <p className="quoi">{capitaliser(fmtDayLong(resultat.starts_at))} à {heureAffichee(parisTime(new Date(resultat.starts_at)))} avec {resultat.member}<br />{salon.name}{salon.address ? `, ${salon.address}` : ""}</p>
-              {client.email ? <p className="cl-libelle">Confirmation envoyée à {client.email}</p> : null}
+              <TitreDegressif texte={t("C'est réservé.")} anime className="cl-titre" />
+              <p className="quoi">{t("{jour} à {heure} avec {nom}", { jour: capitaliser(fmtDayLong(resultat.starts_at)), heure: heureAffichee(parisTime(new Date(resultat.starts_at))), nom: resultat.member })}<br />{salon.name}{salon.address ? `, ${salon.address}` : ""}</p>
+              {client.email ? <p className="cl-libelle">{t("Confirmation envoyée à {email}", { email: client.email })}</p> : null}
               <Etoiles nom={salon.name} avis={salon.google_review_url} instagram={salon.socials?.instagram} />
             </div>
             <div className="cl-pied">
-              <a className="btn bloc" href={demo ? "#" : `/rdv/${resultat.token}/agenda.ics`}>Ajouter à mon agenda</a>
+              <a className="btn bloc" href={demo ? "#" : `/rdv/${resultat.token}/agenda.ics`}>{t("Ajouter à mon agenda")}</a>
               <div className="duo">
                 <a className="btn" target="_blank" rel="noopener"
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${salon.name} ${salon.address} ${salon.city}`)}`}>Itinéraire</a>
-                <a className="btn" href={demo ? "/design/rdv" : `/rdv/${resultat.token}`}>Modifier ou annuler</a>
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${salon.name} ${salon.address} ${salon.city}`)}`}>{t("Itinéraire")}</a>
+                <a className="btn" href={demo ? "/design/rdv" : `/rdv/${resultat.token}`}>{t("Modifier ou annuler")}</a>
               </div>
             </div>
           </div>
@@ -296,7 +297,7 @@ function Galerie({ salon, resume }: { salon: SalonData; resume: { label: string;
     <div className="galerie">
       <div className="une">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {une ? <img src={une} alt={`Photo de ${salon.name}`} /> : <span className="vide">{salon.name}</span>}
+        {une ? <img src={une} alt={t("Photo de {nom}", { nom: salon.name })} /> : <span className="vide">{salon.name}</span>}
         {salon.photos.length > 1 ? <span className="compteur">1 / {salon.photos.length}</span> : null}
       </div>
       {autres.length ? (
@@ -322,9 +323,9 @@ function creneauxDemo(salon: SalonData, membre: string | null): CreneauBrut[] {
     for (let min = 9 * 60; min < 18 * 60; min += 15) {
       if ((min / 15 + j) % 3 === 0) continue; // quelques trous, comme un vrai agenda
       const hh = `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
-      const t = new Date(`${jour}T${hh}:00+01:00`);
-      if (t.getTime() < Date.now() + 3600000) continue;
-      ids.forEach((id, k) => { if ((min / 15 + k) % 4 !== 0) out.push({ starts_at: t.toISOString(), member_id: id }); });
+      const quand = new Date(`${jour}T${hh}:00+01:00`);
+      if (quand.getTime() < Date.now() + 3600000) continue;
+      ids.forEach((id, k) => { if ((min / 15 + k) % 4 !== 0) out.push({ starts_at: quand.toISOString(), member_id: id }); });
     }
   }
   return out;
