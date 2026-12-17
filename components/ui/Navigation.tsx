@@ -18,7 +18,7 @@ export function BarreOnglets({ onglets, actif, statique = false }: { onglets: On
 }
 
 /** Menu latéral de l'ordinateur. */
-export function MenuLateral({ onglets, actif, marque }: { onglets: Onglet[]; actif: string; marque: ReactNode }) {
+export function MenuLateral({ onglets, actif, marque, bas }: { onglets: Onglet[]; actif: string; marque: ReactNode; bas?: ReactNode }) {
   return (
     <nav className="menu-lateral" aria-label="Menu">
       <div className="marque">{marque}</div>
@@ -28,6 +28,7 @@ export function MenuLateral({ onglets, actif, marque }: { onglets: Onglet[]; act
           {o.label}
         </a>
       ))}
+      {bas}
     </nav>
   );
 }

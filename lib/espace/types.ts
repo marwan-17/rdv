@@ -34,6 +34,8 @@ export type Ligne = { weekday: number; starts: string; ends: string };
 export type Client = {
   id: string; first_name: string; last_name: string; phone: string | null; email: string | null; note: string;
   visites: number; absences: number; dernier: string | null; prochain: string | null; created_at: string;
+  /** Absents tant que la migration 0009 n'est pas appliquée. */
+  depense_cents?: number; barbier?: string | null;
 };
 
 export type Contexte = {
@@ -71,7 +73,7 @@ export type Api = {
   clients(): Promise<Client[]>;
   majNoteClient(id: string, note: string): Promise<void>;
   rdvClient(id: string): Promise<Rdv[]>;
-  stats(debut: string, fin: string, membre: string | null): Promise<{ vues: number; reservations: number }>;
+  stats(debut: string, fin: string, membre: string | null): Promise<Stats>;
   envoyerPhoto(f: Blob): Promise<string>;
   notifier(evenement: "annulation_salon" | "deplacement_salon", id: string, ancien?: string): void;
 };
@@ -96,3 +98,5 @@ export function messageErreur(e: unknown): string {
   const cle = Object.keys(ERREURS).find((k) => brut.includes(k));
   return cle ? ERREURS[cle] : "Ça n'a pas marché. Vérifiez votre connexion et réessayez.";
 }
+
+export type Stats = { vues: number; reservations: number; parJour?: { jour: string; vues: number; reservations: number }[] };

@@ -43,9 +43,11 @@ function Entete({ titre, intro, retour }: { titre: string; intro?: ReactNode; re
 export function Reglages({ section, sousSection }: { section: Section | null; sousSection?: string }) {
   const { ctx, lien } = useEspace();
   const retour = lien("reglages");
-  if (section) {
+  const defaut: Section = ctx.gerant ? "horaires" : "profil";
+  const ouverte = section ?? defaut;
+  const contenu = (() => {
     const props = { retour };
-    switch (section) {
+    switch (ouverte) {
       case "horaires": return <HorairesSalon {...props} />;
       case "fermetures": return <Fermetures {...props} />;
       case "absences": return <Fermetures {...props} />;
@@ -58,7 +60,8 @@ export function Reglages({ section, sousSection }: { section: Section | null; so
       case "abonnement": return <Abonnement {...props} />;
       case "profil": return <Profil {...props} />;
     }
-  }
+  })();
+  const actif = lien(`reglages/${ouverte}`);
   const n = ctx.membres.length;
   const ouvre = (ctx.salon.options.hours ?? []).map((h) => h.weekday);
   const jours = ORDRE_JOURS.filter((j) => ouvre.includes(j));
@@ -67,6 +70,7 @@ export function Reglages({ section, sousSection }: { section: Section | null; so
   const membreLabel = metier(ctx.salon.trade).membre;
   const alertes = [ctx.salon.options.alerts?.push ? "téléphone" : "", ctx.salon.options.alerts?.email === false ? "" : "e-mail"].filter(Boolean).join(", ") || "aucune";
   return (
+    <div className={`es-reglages-cadre${section ? " avec-section" : ""}`}>
     <div className="es-reglages">
       <div className="es-entete">
         <div className="textes">
@@ -77,33 +81,35 @@ export function Reglages({ section, sousSection }: { section: Section | null; so
       {ctx.gerant ? (
         <>
           <Groupe titre="Votre salon">
-            <Item href={lien("reglages/horaires")} titre="Horaires" detail={resumeJours} />
-            <Item href={lien("reglages/fermetures")} titre="Fermetures, congés" />
-            <Item href={lien("reglages/prestations")} titre="Prestations" detail={String(ctx.prestations.length)} />
-            <Item href={lien("reglages/equipe")} titre="Équipe" detail={`${n} ${n > 1 ? membresLabel : membreLabel}`} />
-            <Item href={lien("reglages/infos")} titre="Infos et photos" />
-            <Item href={lien("reglages/regles")} titre="Règles de réservation" />
+            <Item actif={actif} href={lien("reglages/horaires")} titre="Horaires" detail={resumeJours} />
+            <Item actif={actif} href={lien("reglages/fermetures")} titre="Fermetures, congés" />
+            <Item actif={actif} href={lien("reglages/prestations")} titre="Prestations" detail={String(ctx.prestations.length)} />
+            <Item actif={actif} href={lien("reglages/equipe")} titre="Équipe" detail={`${n} ${n > 1 ? membresLabel : membreLabel}`} />
+            <Item actif={actif} href={lien("reglages/infos")} titre="Infos et photos" />
+            <Item actif={actif} href={lien("reglages/regles")} titre="Règles de réservation" />
           </Groupe>
           <Groupe titre="Compte">
-            <Item href={lien("reglages/alertes")} titre="Alertes" detail={alertes} />
-            <Item href={lien("reglages/abonnement")} titre="Abonnement" detail={n >= 4 ? "29,99 € / mois" : "19,99 € / mois"} />
+            <Item actif={actif} href={lien("reglages/alertes")} titre="Alertes" detail={alertes} />
+            <Item actif={actif} href={lien("reglages/abonnement")} titre="Abonnement" detail={n >= 4 ? "29,99 € / mois" : "19,99 € / mois"} />
             <Deconnexion />
           </Groupe>
         </>
       ) : (
         <>
           <Groupe titre="Vous">
-            <Item href={lien("reglages/profil")} titre="Mon profil" detail={ctx.moi.first_name} />
-            <Item href={lien("reglages/mes-horaires")} titre="Mes horaires" detail={resumeJours} />
-            <Item href={lien("reglages/absences")} titre="Mes absences" />
+            <Item actif={actif} href={lien("reglages/profil")} titre="Mon profil" detail={ctx.moi.first_name} />
+            <Item actif={actif} href={lien("reglages/mes-horaires")} titre="Mes horaires" detail={resumeJours} />
+            <Item actif={actif} href={lien("reglages/absences")} titre="Mes absences" />
           </Groupe>
           <Groupe titre="Compte">
-            <Item href={lien("reglages/alertes")} titre="Alertes" detail={alertes} />
+            <Item actif={actif} href={lien("reglages/alertes")} titre="Alertes" detail={alertes} />
             <Deconnexion />
           </Groupe>
-          <p className="es-vide">Horaires du salon, prestations, équipe et abonnement sont gérés par {ctx.membres.find((m) => m.role === "owner")?.first_name ?? "le gérant"}.</p>
+          <p className="es-info gris es-verrou"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg><span>Horaires du salon, prestations, équipe et abonnement sont gérés par {ctx.membres.find((m) => m.role === "owner")?.first_name ?? "le gérant"}.</span></p>
         </>
       )}
+    </div>
+    <div className="es-reglages-section">{contenu}</div>
     </div>
   );
 }
@@ -117,8 +123,8 @@ function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
   );
 }
 const CHEVRON = <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none" }}><path d="M9 6l6 6-6 6" fill="none" stroke="#5F6064" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-function Item({ href, titre, detail }: { href: string; titre: string; detail?: string }) {
-  return <a href={href}><span className="t">{titre}</span>{detail ? <span className="d">{detail}</span> : null}{CHEVRON}</a>;
+function Item({ href, titre, detail, actif }: { href: string; titre: string; detail?: string; actif?: string }) {
+  return <a href={href} aria-current={actif === href ? "page" : undefined}><span className="t">{titre}</span>{detail ? <span className="d">{detail}</span> : null}{CHEVRON}</a>;
 }
 function Deconnexion() {
   return <form action="/auth/deconnexion" method="post"><button><span className="t">Se déconnecter</span>{CHEVRON}</button></form>;

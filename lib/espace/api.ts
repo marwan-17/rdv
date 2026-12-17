@@ -1,6 +1,6 @@
 "use client";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { addDays, parisToDate } from "@/lib/time";
+import { addDays, parisToDate, parisDay } from "@/lib/time";
 import type { Api, Contexte, Ligne, Membre, Prestation, Rdv } from "./types";
 
 const COLONNES_RDV = "id, member_id, service_id, customer_id, starts_at, ends_at, service_title, price_cents, status, source, notes, created_at, customers(first_name, last_name, phone, email)";
@@ -108,13 +108,20 @@ export function apiSupabase(ctx: Contexte): Api {
       return ok(await sb.from("appointments").select(COLONNES_RDV).eq("customer_id", id).order("starts_at", { ascending: false }).limit(50).returns<Rdv[]>()) ?? [];
     },
     async stats(debut, fin, membre) {
-      let v = sb.from("page_views").select("views").eq("business_id", b).gte("day", debut).lte("day", fin);
+      let v = sb.from("page_views").select("day, views").eq("business_id", b).gte("day", debut).lte("day", fin);
       v = membre ? v.eq("member_id", membre) : v.is("member_id", null);
-      let r = sb.from("appointments").select("id", { count: "exact", head: true }).eq("business_id", b).eq("source", "web")
-        .gte("created_at", parisToDate(debut, "00:00").toISOString()).lt("created_at", parisToDate(addDays(fin, 1), "00:00").toISOString());
+      let r = sb.from("appointments").select("created_at").eq("business_id", b).eq("source", "web")
+        .gte("created_at", parisToDate(debut, "00:00").toISOString()).lt("created_at", parisToDate(addDays(fin, 1), "00:00").toISOString()).limit(5000);
       if (membre) r = r.eq("member_id", membre);
       const [vues, resas] = await Promise.all([v, r]);
-      return { vues: (ok(vues) ?? []).reduce((s: number, x: { views: number }) => s + x.views, 0), reservations: resas.count ?? 0 };
+      const lv = (ok(vues) ?? []) as { day: string; views: number }[];
+      const lr = (ok(resas) ?? []) as { created_at: string }[];
+      const parJour: { jour: string; vues: number; reservations: number }[] = [];
+      for (let j = debut; j <= fin && parJour.length < 400; j = addDays(j, 1)) parJour.push({ jour: j, vues: 0, reservations: 0 });
+      const idx = new Map(parJour.map((x, i) => [x.jour, i]));
+      for (const x of lv) { const i = idx.get(x.day); if (i !== undefined) parJour[i].vues += x.views; }
+      for (const x of lr) { const i = idx.get(parisDay(new Date(x.created_at))); if (i !== undefined) parJour[i].reservations += 1; }
+      return { vues: lv.reduce((s2, x) => s2 + x.views, 0), reservations: lr.length, parJour };
     },
     notifier(evenement, id, ancien) {
       fetch("/api/notifier", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ evenement, id, ancien }) }).catch(() => {});

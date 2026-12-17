@@ -162,13 +162,23 @@ export function apiDemo(ctx: Contexte): Api {
         return {
           id: `c${i}`, first_name: c[0], last_name: c[1], phone: "+33" + c[2].slice(1), email: null, note: i === 0 ? "Dégradé bas, toujours le même." : "",
           visites: passes.filter((r) => r.status === "done").length, absences: passes.filter((r) => r.status === "no_show").length,
-          dernier: passes.at(-1)?.starts_at ?? null, prochain: futurs[0]?.starts_at ?? null, created_at: new Date().toISOString(),
+          dernier: passes.at(-1)?.starts_at ?? null, prochain: futurs[0]?.starts_at ?? null, created_at: new Date(Date.now() - (i % 4) * 90 * 86400000).toISOString(),
+          depense_cents: passes.filter((r) => r.status === "done").reduce((s, r) => s + (r.price_cents ?? 0), 0),
+          barbier: ctx.membres.find((m) => m.id === (l[0]?.member_id ?? ""))?.first_name ?? null,
         };
       });
     },
     async majNoteClient() { await attendre(); },
     async rdvClient(id) { return rdv.filter((r) => r.customer_id === id).reverse(); },
-    async stats(_d, _f, m) { await attendre(); return m ? { vues: 48, reservations: 9 } : { vues: 132, reservations: 18 }; },
+    async stats(d, f, m) {
+      await attendre();
+      const parJour: { jour: string; vues: number; reservations: number }[] = [];
+      for (let j = d, i = 0; j <= f && i < 400; j = addDays(j, 1), i++) {
+        const v = 8 + ((i * 7 + 3) % 13) * 2;
+        parJour.push({ jour: j, vues: m ? Math.round(v / 3) : v, reservations: Math.round(v * (m ? 0.06 : 0.14)) });
+      }
+      return { vues: parJour.reduce((s, x) => s + x.vues, 0), reservations: parJour.reduce((s, x) => s + x.reservations, 0), parJour };
+    },
     notifier() {},
     async envoyerPhoto(f) { await attendre(); return URL.createObjectURL(f); },
   };

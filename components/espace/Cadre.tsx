@@ -2,6 +2,8 @@
 import type { ReactNode } from "react";
 import { BarreOnglets, MenuLateral, type Onglet } from "@/components/ui/Navigation";
 import { useEspace } from "./Contexte";
+import { BRAND } from "@/lib/config";
+import { Icone } from "@/components/ui/Icone";
 
 export type Vue = "accueil" | "agenda" | "clients" | "page" | "reglages";
 
@@ -19,17 +21,24 @@ export function Cadre({ vue, children, sousPage = false }: { vue: Vue; children:
   return (
     <div className="espace">
       <div className="ordi-seul">
-        <MenuLateral onglets={onglets} actif={actif} marque={
-          <div className="pile serree" style={{ gap: 2 }}>
-            <span className="titre-s">{ctx.salon.name}</span>
-            <span className="legende">{ctx.gerant ? "Gérant" : ctx.moi.first_name}{demo ? " · démo" : ""}</span>
+        <MenuLateral onglets={onglets} actif={actif} marque={<span className="es-marque">{BRAND}</span>} bas={
+          <div className="es-menu-bas">
+            <a className="es-nouveau" href={`${lien("agenda")}#planifier`} onClick={(e) => {
+              if (vue === "accueil" || vue === "agenda") { e.preventDefault(); window.dispatchEvent(new Event("espace:planifier")); }
+            }}><Icone nom="plus" />Nouveau rendez-vous</a>
+            <a className="es-salon-carte" href={`/${ctx.salon.slug}${!ctx.gerant && ctx.moi.slug ? `/${ctx.moi.slug}` : ""}`} target="_blank" rel="noreferrer">
+              {ctx.salon.photos[0] ? <img src={ctx.salon.photos[0]} alt="" /> : <span className="vide">{ctx.salon.name[0]}</span>}
+              <span><b>{ctx.salon.name}</b><small>{(process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "") || "goct.fr"}/{ctx.salon.slug}{demo ? " · démo" : ""}</small></span>
+            </a>
           </div>
         } />
       </div>
       <main className={`espace-contenu${sousPage ? " sous-page" : ""}`}>{children}</main>
-      <div className={sousPage ? "ordi-seul" : "mobile-seul"} hidden={sousPage || undefined}>
-        <BarreOnglets onglets={onglets.filter((o) => !o.ordiSeul)} actif={actif} />
-      </div>
+      {sousPage ? null : (
+        <div className="mobile-seul">
+          <BarreOnglets onglets={onglets.filter((o) => !o.ordiSeul)} actif={actif} />
+        </div>
+      )}
     </div>
   );
 }

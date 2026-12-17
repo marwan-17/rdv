@@ -11,6 +11,13 @@ import { FicheRdv, Planifier } from "./FicheRdv";
 
 const PX_HEURE = 64;
 
+const FLECHE_G = <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
+const FLECHE_D = <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
+function titreJour(j: string) {
+  const t = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${j}T12:00:00Z`));
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 function lundi(jour: string): string {
   return addDays(jour, -((weekday(jour) + 6) % 7));
 }
@@ -27,7 +34,21 @@ export function Agenda() {
   const [heures, setHeures] = useState<Record<string, Ligne[]>>({});
   const [ouvert, setOuvert] = useState<Rdv | null>(null);
   const [planifier, setPlanifier] = useState(false);
+  useEffect(() => {
+    const ouvrir = () => setPlanifier(true);
+    window.addEventListener("espace:planifier", ouvrir);
+    if (window.location.hash === "#planifier") { setPlanifier(true); history.replaceState(null, "", window.location.pathname + window.location.search); }
+    return () => window.removeEventListener("espace:planifier", ouvrir);
+  }, []);
   const debutSemaine = lundi(jour);
+  const [ordi, setOrdi] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 900px)");
+    const maj = () => setOrdi(mq.matches);
+    maj(); mq.addEventListener("change", maj);
+    return () => mq.removeEventListener("change", maj);
+  }, []);
+  const pxHeure = ordi ? 46 : PX_HEURE;
 
   const charger = useCallback(() => {
     setRdv(null);
@@ -59,7 +80,8 @@ export function Agenda() {
     return { debut: Math.floor(d / 60) * 60, fin: Math.ceil(f / 60) * 60 };
   }, [colonnes, heures, jour, duJour]);
 
-  const y = (min: number) => ((min - debut) / 60) * PX_HEURE;
+  const prochainRdv = (rdv ?? []).filter((r) => r.status === "confirmed" && new Date(r.ends_at).getTime() > Date.now()).sort((x, z) => x.starts_at.localeCompare(z.starts_at))[0];
+  const y = (min: number) => ((min - debut) / 60) * pxHeure;
   const maintenant = toMin(parisTime(new Date()));
 
   return (
@@ -67,9 +89,15 @@ export function Agenda() {
       <div className="es-entete">
         <div className="textes">
           <span className="date">{moisAnnee(jour)}</span>
-          <TitreDegressif texte="Agenda" className="es-titre" />
+          <TitreDegressif texte="Agenda" className="es-titre mobile-titre" />
+          <TitreDegressif texte={`${titreJour(jour)}.`} className="es-titre ordi-titre" />
         </div>
         <div className="es-actions">
+          <div className="es-nav-jour">
+            <button type="button" className="es-rond" aria-label="Jour précédent" onClick={() => setJour(addDays(jour, -1))}>{FLECHE_G}</button>
+            <button type="button" className="es-rond" aria-label="Jour suivant" onClick={() => setJour(addDays(jour, 1))}>{FLECHE_D}</button>
+            <button type="button" className="es-auj" disabled={jour === auj} onClick={() => setJour(auj)}>Aujourd&apos;hui</button>
+          </div>
           <div className="es-vues" role="tablist" aria-label="Affichage de l'agenda">
             <button role="tab" aria-selected={mode === "liste"} aria-label="Liste" onClick={() => setMode("liste")}>
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
@@ -118,6 +146,7 @@ export function Agenda() {
       {rdv === null ? <p className="legende">Chargement…</p> : null}
 
       {rdv && mode === "liste" ? (
+        <div className="es-liste-agenda">
         <div className="pile serree">
           {duJour.length === 0 ? <p className="message">Aucun rendez-vous ce jour-là.</p> : null}
           {duJour.map((r, i) => {
@@ -140,6 +169,26 @@ export function Agenda() {
             );
           })}
         </div>
+        {!ctx.gerant ? (
+          <aside className="es-aside es-ordi">
+            {prochainRdv ? (
+              <button type="button" className="es-noire es-prochain" onClick={() => setOuvert(prochainRdv)}>
+                <span className="haut"><span>Prochain client</span></span>
+                <strong>{heure(prochainRdv.starts_at)}</strong>
+                <span>{nomClient(prochainRdv)} · {prochainRdv.service_title}</span>
+                <small>{libelleDuree(dureeMin(prochainRdv))}{prochainRdv.price_cents != null ? ` · ${Math.round(prochainRdv.price_cents / 100)} €` : ""}</small>
+              </button>
+            ) : null}
+            <div className="es-bloc">
+              <div className="es-section"><strong>Cette semaine</strong></div>
+              {Array.from({ length: 7 }, (_, k) => addDays(debutSemaine, k)).filter((j) => j >= auj && parJour(j) > 0).map((j) => (
+                <div key={j} className="es-semaine-ligne"><span>{etiquetteJour(j).court} {etiquetteJour(j).numero}</span><span>{parJour(j)} RDV</span></div>
+              ))}
+            </div>
+            <p className="es-note">Les réglages, l&apos;équipe et l&apos;abonnement sont gérés par {ctx.membres.find((m) => m.role === "owner")?.first_name ?? "le gérant"}.</p>
+          </aside>
+        ) : null}
+        </div>
       ) : null}
 
       {rdv && mode === "calendrier" ? (
@@ -147,7 +196,7 @@ export function Agenda() {
           <div className="cal-entete">
             <span />
             {colonnes.map((m) => (
-              <span key={m.id}>{m.first_name}</span>
+              <span key={m.id}><i className="mini-rond" aria-hidden="true">{m.first_name[0]}</i>{m.first_name}</span>
             ))}
           </div>
           <div className="cal-corps" style={{ height: y(fin) + 8 }}>
@@ -180,7 +229,7 @@ export function Agenda() {
                     return (
                       <button key={r.id} className="cal-rdv" data-statut={r.status} data-encours={jour === auj && maintenant >= a && maintenant < a + dureeMin(r) ? "true" : undefined} style={{ top: y(a) + 1, height: h }} onClick={() => setOuvert(r)}>
                         <strong>{nomClient(r)}</strong>
-                        {h > 36 ? <span>{heure(r.starts_at)} · {r.service_title}</span> : null}
+                        {ordi ? <span>{r.service_title}</span> : h > 36 ? <span>{heure(r.starts_at)} · {r.service_title}</span> : null}
                       </button>
                     );
                   })}
