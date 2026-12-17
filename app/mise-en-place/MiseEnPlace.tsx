@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MAX_PHOTOS, photoEnDataUrl } from "@/lib/photos";
+import { t, langueCourante, paysDeLaLangue } from "@/lib/i18n";
+import { SelecteurLangue } from "@/components/i18n/Langue";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Bouton, Retour } from "@/components/ui/Bouton";
@@ -11,11 +13,12 @@ import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { PageSalon } from "@/components/salon/PageSalon";
 import { EditeurSemaine } from "@/components/espace/EditeurSemaine";
 import {
-  METIERS, metier, DUREES, libelleDuree, SEMAINE_TYPE, JOURS, ORDRE_JOURS,
+  metiers, metier, DUREES, libelleDuree, SEMAINE_TYPE, JOURS, ORDRE_JOURS,
   verifierSemaine, semaineDepuisGoogle, type Semaine,
 } from "@/lib/metiers";
 import { etatOuverture, semaineDepuisLignes } from "@/lib/ouverture";
 import { BRAND } from "@/lib/config";
+import { fmtPrice } from "@/lib/time";
 import { ILLUSTRATIONS } from "@/components/mise-en-place/illustrations";
 
 export type SalonCree = {
@@ -59,18 +62,18 @@ function brouillonInitial(prenom: string): Brouillon {
 }
 
 function versPrix(s: string): number | null {
-  const t = s.replace(/\s|€/g, "").replace(",", ".");
-  if (!t) return null;
-  const n = Number(t);
+  const v = s.replace(/\s|€/g, "").replace(",", ".");
+  if (!v) return null;
+  const n = Number(v);
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : NaN;
 }
 
-const MESSAGES: Record<string, string> = {
-  ALREADY_OWNER: "Vous avez déjà un salon. Ouvrez votre espace pour le modifier.",
-  INVALID_NAME: "Le nom du salon doit faire entre 2 et 80 caractères.",
-  NO_SERVICE: "Ajoutez au moins une prestation.",
-  NO_HOURS: "Indiquez au moins un jour d'ouverture.",
-};
+const MESSAGES = (): Record<string, string> => ({
+  ALREADY_OWNER: t("Vous avez déjà un salon. Ouvrez votre espace pour le modifier."),
+  INVALID_NAME: t("Le nom du salon doit faire entre 2 et 80 caractères."),
+  NO_SERVICE: t("Ajoutez au moins une prestation."),
+  NO_HOURS: t("Indiquez au moins un jour d'ouverture."),
+});
 
 export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }: {
   salonCree: SalonCree | null; prenomCompte: string; site?: string; demo?: boolean; paiement?: "attente" | "publie";
@@ -132,7 +135,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
 
   const m = metier(b.trade);
   const groupe = GROUPE[b.etape];
-  const prixAffiche = b.equipe.filter((x) => x.first_name.trim()).length >= 4 ? "29,99 €" : "19,99 €";
+  const prixAffiche = fmtPrice(b.equipe.filter((x) => x.first_name.trim()).length >= 4 ? 2999 : 1999);
 
   async function creer() {
     const prestations = b.prestations.filter((p) => p.actif !== false).map((p) => ({ title: p.title.trim(), duration_min: p.duration_min, price_cents: versPrix(p.prix) }));
@@ -143,7 +146,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
       ? Promise.resolve({ data: { id: "demo", slug: "maison-fade" }, error: null as { message: string } | null })
       : supabaseBrowser().rpc("creer_salon", {
       p: {
-        trade: b.trade, name: b.nom.trim(), address: b.adresse, postal_code: b.cp, city: b.ville, phone: b.tel,
+        trade: b.trade, language: langueCourante(), country: paysDeLaLangue(langueCourante()), name: b.nom.trim(), address: b.adresse, postal_code: b.cp, city: b.ville, phone: b.tel,
         google_place_id: b.ficheId, hours, services: prestations,
         team: b.equipe.filter((x) => x.first_name.trim()).map((x) => ({ first_name: x.first_name.trim(), me: x.me })),
         alerts: b.alertes,
@@ -153,9 +156,9 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
     // Animation d'au moins 2,4 s : le gérant voit que la page se construit.
     await new Promise((r) => setTimeout(r, Math.max(0, 2400 - (Date.now() - debut))));
     if (error || !data) {
-      const code = Object.keys(MESSAGES).find((k) => error?.message?.includes(k));
+      const code = Object.keys(MESSAGES()).find((k) => error?.message?.includes(k));
       setB((x) => ({ ...x, etape: "alertes" }));
-      setErreur(code ? MESSAGES[code] : "La création n'a pas abouti. Vérifiez votre connexion et réessayez.");
+      setErreur(code ? MESSAGES()[code] : t("La création n'a pas abouti. Vérifiez votre connexion et réessayez."));
       return;
     }
     const res = data as { id: string; slug: string };
@@ -181,11 +184,11 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
       // Abonnement d'abord : Stripe publie la page dès le paiement reçu.
       const r = await fetch("/api/abonnement/checkout", { method: "POST" }).then((x) => x.json()).catch(() => null);
       if (r?.url) { window.location.href = r.url; return; }
-      if (!r || (!r.sansStripe && !r.dejaPaye)) { setOccupe(false); return setErreur("Le paiement n'a pas pu s'ouvrir. Réessayez dans un instant."); }
+      if (!r || (!r.sansStripe && !r.dejaPaye)) { setOccupe(false); return setErreur(t("Le paiement n'a pas pu s'ouvrir. Réessayez dans un instant.")); }
     }
     const { error } = demo ? { error: null } : await supabaseBrowser().rpc("publier_salon", { b: cree.id });
     setOccupe(false);
-    if (error) return setErreur("La publication n'a pas abouti. Réessayez dans un instant.");
+    if (error) return setErreur(t("La publication n'a pas abouti. Réessayez dans un instant."));
     aller("enligne");
   }
 
@@ -209,17 +212,17 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
       <section className="gp-etape" ref={titreRef}>
         {groupe || retourVisible || b.etape === "metier" ? (
           <div className="gp-tete">
-            {retourVisible ? <Retour onClick={retour} /> : b.etape === "metier" ? <Retour href="/" /> : b.etape === "apercu" ? <Retour href="/espace" label="Retour à mon espace" /> : null}
+            {retourVisible ? <Retour onClick={retour} /> : b.etape === "metier" ? <div className="rang" style={{ justifyContent: "space-between" }}><Retour href="/" /><SelecteurLangue /></div> : b.etape === "apercu" ? <Retour href="/espace" label={t("Retour à mon espace")} /> : null}
             {groupe ? <Progression etape={groupe[1]} total={3} /> : null}
           </div>
         ) : null}
 
         {b.etape === "metier" && (
           <div className="gp-corps">
-            <TitreDegressif texte={"Quel est votre métier\u00a0?"} className="gp-titre" />
-            <p className="gp-sous">On prépare vos prestations et vos réglages selon votre métier.</p>
+            <TitreDegressif texte={t("Quel est votre métier\u00a0?")} className="gp-titre" />
+            <p className="gp-sous">{t("On prépare vos prestations et vos réglages selon votre métier.")}</p>
             <div className="gp-grille">
-              {METIERS.map((x) => (
+              {metiers().map((x) => (
                 <button key={x.cle} type="button" className="gp-option" aria-pressed={b.trade === x.cle} onClick={() => {
                   const change = x.cle !== b.trade || b.prestations.length === 0;
                   aller("fiche", {
@@ -237,25 +240,25 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
         {b.etape === "infos" && (
           <form className="gp-corps g12" onSubmit={(e) => {
             e.preventDefault();
-            if (b.nom.trim().length < 2) return setErreur("Indiquez le nom de votre salon.");
-            if (b.tel && b.tel.replace(/\D/g, "").length < 9) return setErreur("Ce numéro de téléphone semble incomplet.");
+            if (b.nom.trim().length < 2) return setErreur(t("Indiquez le nom de votre salon."));
+            if (b.tel && b.tel.replace(/\D/g, "").length < 9) return setErreur(t("Ce numéro de téléphone semble incomplet."));
             aller("assemblage");
           }}>
-            <TitreDegressif texte={"Tout est juste\u00a0?"} className="gp-titre" />
-            {b.ficheId ? <span className="gp-puce">Repris de votre fiche Google</span> : <p className="gp-sous">Ces informations s&apos;affichent sur votre page.</p>}
+            <TitreDegressif texte={t("Tout est juste\u00a0?")} className="gp-titre" />
+            {b.ficheId ? <span className="gp-puce">{t("Repris de votre fiche Google")}</span> : <p className="gp-sous">{t("Ces informations s'affichent sur votre page.")}</p>}
             <PhotosSalon photos={b.photos ?? []} onChange={(photos) => setB((x) => ({ ...x, photos }))} />
-            <Champ label="Nom" value={b.nom} onChange={(e) => setB({ ...b, nom: e.target.value })} required maxLength={80} autoComplete="organization" />
-            <Champ label="Adresse" value={adresseComplete(b)} placeholder="8 rue Mercière, 69002 Lyon"
+            <Champ label={t("Nom")} value={b.nom} onChange={(e) => setB({ ...b, nom: e.target.value })} required maxLength={80} autoComplete="organization" />
+            <Champ label={t("Adresse")} value={adresseComplete(b)} placeholder={t("8 rue Mercière, 69002 Lyon")}
               onChange={(e) => setB({ ...b, ...decouperAdresse(e.target.value) })} autoComplete="street-address" />
-            <Champ label="Téléphone" value={b.tel} onChange={(e) => setB({ ...b, tel: e.target.value })} type="tel" inputMode="tel" autoComplete="tel" />
+            <Champ label={t("Téléphone")} value={b.tel} onChange={(e) => setB({ ...b, tel: e.target.value })} type="tel" inputMode="tel" autoComplete="tel" />
             {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
-            <div className="cl-pied"><DoublePilule gauche="Votre salon" droite="1 sur 3"><Bouton type="submit" bloc>Oui, continuer</Bouton></DoublePilule></div>
+            <div className="cl-pied"><DoublePilule gauche={t("Votre salon")} droite={t("{n} sur {total}", { n: 1, total: 3 })}><Bouton type="submit" bloc>{t("Oui, continuer")}</Bouton></DoublePilule></div>
           </form>
         )}
 
         {b.etape === "assemblage" && (
-          <Assemblage titre={"Votre page est en cours de création."} sousTitre="Quelques secondes, on assemble tout pour vous."
-            lignes={[b.ficheId ? "Fiche Google importée" : "Informations du salon ajoutées", "Adresse et téléphone ajoutés", `Prestations préparées pour un ${m.membre}`]}
+          <Assemblage titre={t("Votre page est en cours de création.")} sousTitre={t("Quelques secondes, on assemble tout pour vous.")}
+            lignes={[b.ficheId ? t("Fiche Google importée") : t("Informations du salon ajoutées"), t("Adresse et téléphone ajoutés"), t("Prestations préparées pour votre métier")]}
             fin={() => aller("horaires")} />
         )}
 
@@ -265,50 +268,51 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
 
         {b.etape === "alertes" && (
           <div className="gp-corps g12">
-            <TitreDegressif texte={"Comment vous prévenir\u00a0?"} className="gp-titre" />
-            <p className="gp-sous">À chaque nouveau rendez-vous ou annulation.</p>
+            <TitreDegressif texte={t("Comment vous prévenir\u00a0?")} className="gp-titre" />
+            <p className="gp-sous">{t("À chaque nouveau rendez-vous ou annulation.")}</p>
             <label className="gp-ligne">
-              <span className="texte"><strong><span className="mobile-seul-inline">Sur ce téléphone</span><span className="ordi-seul-inline">Sur cet ordinateur</span></strong><span>Une alerte instantanée, gratuite</span></span>
+              <span className="texte"><strong><span className="mobile-seul-inline">{t("Sur ce téléphone")}</span><span className="ordi-seul-inline">{t("Sur cet ordinateur")}</span></strong><span>{t("Une alerte instantanée, gratuite")}</span></span>
               <span className="bascule"><input type="checkbox" role="switch" checked={b.alertes.push} onChange={(e) => setB({ ...b, alertes: { ...b.alertes, push: e.target.checked } })} /><span className="piste" aria-hidden="true" /></span>
             </label>
             <label className="gp-ligne">
-              <span className="texte"><strong>Par e-mail</strong><span>Un récapitulatif à chaque réservation</span></span>
+              <span className="texte"><strong>{t("Par e-mail")}</strong><span>{t("Un récapitulatif à chaque réservation")}</span></span>
               <span className="bascule"><input type="checkbox" role="switch" checked={b.alertes.email} onChange={(e) => setB({ ...b, alertes: { ...b.alertes, email: e.target.checked } })} /><span className="piste" aria-hidden="true" /></span>
             </label>
             {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
-            <div className="cl-pied"><DoublePilule gauche="Publier" droite="3 sur 3"><Bouton bloc onClick={creer}>Continuer</Bouton></DoublePilule></div>
+            <div className="cl-pied"><DoublePilule gauche={t("Publier")} droite={t("{n} sur {total}", { n: 3, total: 3 })}><Bouton bloc onClick={creer}>{t("Continuer")}</Bouton></DoublePilule></div>
           </div>
         )}
 
         {b.etape === "creation" && (
-          <Assemblage titre={"Nous améliorons votre page avec vos infos."} sousTitre="Quelques secondes, vos horaires arrivent sur votre page."
-            lignes={["Horaires ajoutés", "Créneaux calculés", "Page mise à jour"]} />
+          <Assemblage titre={t("Nous améliorons votre page avec vos infos.")} sousTitre={t("Quelques secondes, vos horaires arrivent sur votre page.")}
+            lignes={[t("Horaires ajoutés"), t("Créneaux calculés"), t("Page mise à jour")]} />
         )}
 
         {b.etape === "apercu" && cree && (
           <div className="gp-corps g10">
-            <TitreDegressif texte="Voici votre page." className="gp-titre" />
-            <p className="gp-sous petit">C&apos;est exactement ce que verront vos clients.</p>
+            <TitreDegressif texte={t("Voici votre page.")} className="gp-titre" />
+            <p className="gp-sous petit">{t("C'est exactement ce que verront vos clients.")}</p>
             <ApercuTelephone salon={cree} />
             <div className="cl-pied">
-              <div className="double-pilule seul rose"><Bouton bloc variante="rose" onClick={() => aller("paiement")}>Publier ma page</Bouton></div>
+              <div className="double-pilule seul rose"><Bouton bloc variante="rose" onClick={() => aller("paiement")}>{t("Publier ma page")}</Bouton></div>
             </div>
           </div>
         )}
 
         {b.etape === "paiement" && cree && (
           <div className="gp-corps g12">
-            <TitreDegressif texte="Activez votre page." className="gp-titre" />
-            <Offre equipe={nbMembres >= 4 || prixAffiche === "29,99 €"} membres={m.membres} />
-            <p className="gp-note">{CADENAS}Paiement sécurisé par Stripe. Facture envoyée par e-mail.</p>
-            <p className="gp-note">TVA non applicable, art. 293 B du CGI.</p>
+            <TitreDegressif texte={t("Activez votre page.")} className="gp-titre" />
+            <Offre equipe={nbMembres >= 4} membres={m.membres} />
+
+            <p className="gp-note">{CADENAS}{t("Paiement sécurisé par Stripe. Facture envoyée par e-mail.")}</p>
+            <p className="gp-note">{t("TVA non applicable, art. 293 B du CGI.")}</p>
             {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
             {paiement === "attente" ? (
-              <p className="message" role="status">Paiement reçu. Votre page se met en ligne, cela prend quelques secondes…</p>
+              <p className="message" role="status">{t("Paiement reçu. Votre page se met en ligne, cela prend quelques secondes…")}</p>
             ) : (
               <div className="cl-pied">
-                <DoublePilule gauche="À payer aujourd'hui" droite={prixAffiche}>
-                  <Bouton bloc onClick={publier} disabled={occupe}>{occupe ? "Ouverture du paiement…" : "Payer et publier"}</Bouton>
+                <DoublePilule gauche={t("À payer aujourd'hui")} droite={prixAffiche}>
+                  <Bouton bloc onClick={publier} disabled={occupe}>{occupe ? t("Ouverture du paiement…") : t("Payer et publier")}</Bouton>
                 </DoublePilule>
               </div>
             )}
@@ -353,15 +357,15 @@ function PhotosSalon({ photos, onChange }: { photos: string[]; onChange: (p: str
   }
   const bouton = (texte: string) => (
     <label className="gp-photo-bouton">
-      {envoi ? "Ajout…" : texte}
+      {envoi ? t("Ajout…") : texte}
       <input type="file" accept="image/*" multiple className="sr" disabled={envoi} onChange={(e) => { ajouter(e.target.files); e.target.value = ""; }} />
     </label>
   );
   if (!photos.length) {
     return (
       <div className="gp-photos-vide">
-        <span>Ajoutez jusqu&apos;à {MAX_PHOTOS} photos du salon ou de vos coupes.</span>
-        {bouton("Ajouter des photos")}
+        <span>{t("Ajoutez jusqu'à {n} photos du salon ou de vos réalisations.", { n: MAX_PHOTOS })}</span>
+        {bouton(t("Ajouter des photos"))}
       </div>
     );
   }
@@ -371,14 +375,14 @@ function PhotosSalon({ photos, onChange }: { photos: string[]; onChange: (p: str
         {photos.map((p, i) => (
           <div key={i} className="photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p} alt={`Photo ${i + 1}`} />
-            <button type="button" className="suppr" aria-label={`Retirer la photo ${i + 1}`} onClick={() => onChange(photos.filter((_, j) => j !== i))}>×</button>
+            <img src={p} alt={t("Photo {n}", { n: i + 1 })} />
+            <button type="button" className="suppr" aria-label={t("Retirer la photo {n}", { n: i + 1 })} onClick={() => onChange(photos.filter((_, j) => j !== i))}>×</button>
           </div>
         ))}
       </div>
       <div className="es-photos-pied">
-        <span>{photos.length} photo{photos.length > 1 ? "s" : ""} sur {MAX_PHOTOS}</span>
-        {photos.length < MAX_PHOTOS ? bouton("Ajouter") : null}
+        <span>{t("{n} sur {total}", { n: photos.length, total: MAX_PHOTOS })}</span>
+        {photos.length < MAX_PHOTOS ? bouton(t("Ajouter")) : null}
       </div>
     </div>
   );
@@ -407,14 +411,14 @@ function Offre({ equipe, membres }: { equipe: boolean; membres: string }) {
   return (
     <div className="gp-offre">
       <div className="haut">
-        <span className="nom"><strong>Offre {equipe ? "Équipe" : "Salon"}</strong><span>{equipe ? `4 ${membres} ou plus` : `1 à 3 ${membres}`}</span>{equipe ? <span>Offre Salon, de 1 à 3 {membres} : 19,99 € / mois</span> : null}</span>
-        <span><span className="prix">{equipe ? "29,99 €" : "19,99 €"}</span><span className="mois"> / mois</span></span>
+        <span className="nom"><strong>{equipe ? t("Offre Équipe") : t("Offre Salon")}</strong><span>{equipe ? t("4 {membres} ou plus", { membres }) : t("1 à 3 {membres}", { membres })}</span>{equipe ? <span>{t("Offre Salon, de 1 à 3 {membres} : {prix} / mois", { membres, prix: fmtPrice(1999) })}</span> : null}</span>
+        <span><span className="prix">{fmtPrice(equipe ? 2999 : 1999)}</span><span className="mois"> {t("/ mois")}</span></span>
       </div>
       <div className="trait" />
-      {["Votre page de réservation en ligne", "Agenda et alertes à chaque rendez-vous", "Rappel e-mail à vos clients la veille", "Sans engagement, résiliable en un clic"].map((t) => (
-        <div key={t} className="avantage"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.2l2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>{t}</div>
+      {[t("Votre page de réservation en ligne"), t("Agenda et alertes à chaque rendez-vous"), t("Rappel e-mail à vos clients la veille"), t("Sans engagement, résiliable en un clic")].map((x) => (
+        <div key={x} className="avantage"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.2l2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>{x}</div>
       ))}
-      {!equipe ? <div className="encart"><span>4 {membres} ou plus : <b>offre Équipe</b></span><strong>29,99 € / mois</strong></div> : null}
+      {!equipe ? <div className="encart"><span>{t("4 {membres} ou plus", { membres })} : <b>{t("offre Équipe")}</b></span><strong>{fmtPrice(2999)} {t("/ mois")}</strong></div> : null}
     </div>
   );
 }
@@ -442,20 +446,21 @@ function Panneau({ etape, b, cree, prix }: { etape: Etape; b: Brouillon; cree: S
       {etape === "enligne" && cree ? (
         <div className="centre">
           <ApercuTelephone salon={cree} petit />
-          <TitreDegressif texte={`${cree.nom} est en ligne.`} as="p" className="titre petit" />
+          <TitreDegressif texte={t("{nom} est en ligne.", { nom: cree.nom })} as="p" className="titre petit" />
           <p className="lien-salon">{typeof window !== "undefined" ? `${window.location.host}/${cree.slug}` : `/${cree.slug}`}</p>
         </div>
       ) : p ? (
         <>
           <div className="texte">
             <div aria-hidden="true" style={{ lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: ILLUSTRATIONS[p[2]] }} />
-            <TitreDegressif texte={p[0].replace("%prix%", prix)} as="p" className="titre" />
-            <p className="sous">{p[1].replace("%membre%", metier(b.trade).membre)}</p>
+            <TitreDegressif texte={t(p[0]).replace("%prix%", prix)} as="p" className="titre" />
+            <p className="sous">{t(p[1]).replace("%membre%", metier(b.trade).membre)}</p>
           </div>
           <ol className="etapes">
-            {["Votre salon", "Horaires et prestations", "Publier"].map((t, i) => (
-              <li key={t} data-etat={i + 1 < groupe ? "fait" : i + 1 === groupe ? "courant" : "a-venir"}>
-                <span className="num">{i + 1 < groupe ? <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg> : i + 1}</span>{t}
+            {[t("Votre salon"), t("Horaires et prestations"), t("Publier")].map((x, i) => (
+              <li key={x} data-etat={i + 1 < groupe ? "fait" : i + 1 === groupe ? "courant" : "a-venir"}>
+                <span className="num">{i + 1 < groupe ? <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg> : i + 1}</span>{x}
+
               </li>
             ))}
           </ol>
@@ -485,12 +490,12 @@ function ApercuTelephone({ salon, petit = false }: { salon: SalonCree; petit?: b
   }, [petit]);
   const taille = k ? { width: Math.round(366 * k), height: Math.round(820 * k), "--k": k } as React.CSSProperties : undefined;
   return (
-    <div ref={ref} className={`gp-apercu${petit ? " petit" : ""}`} style={taille} aria-label="Aperçu de votre page sur un téléphone">
+    <div ref={ref} className={`gp-apercu${petit ? " petit" : ""}`} style={taille} aria-label={t("Aperçu de votre page sur un téléphone")}>
       <div className="ecran-tel">
         <PageSalon apercu
           salon={{ nom: salon.nom, metier: metier(salon.trade).label, ville: salon.ville, adresse: salon.adresse, telephone: salon.telephone, photos: salon.photos, ouverture: etatOuverture(semaine) }}
           prestations={salon.prestations} choisie={salon.prestations[1]?.id ?? salon.prestations[0]?.id}
-          pied={<div className="cl-pied"><DoublePilule gauche="Prochain créneau" droite="aujourd'hui 17:15"><span className="btn bloc">Choisir un créneau</span></DoublePilule></div>} />
+          pied={<div className="cl-pied"><DoublePilule gauche={t("Prochain créneau")} droite={t("aujourd'hui {heure}", { heure: "17:15" })}><span className="btn bloc">{t("Choisir un créneau")}</span></DoublePilule></div>} />
       </div>
     </div>
   );
@@ -552,10 +557,10 @@ function EtapeFiche({ b, m, aller }: { b: Brouillon; m: ReturnType<typeof metier
     const r = await fetch(`/api/fiche-google?q=${encodeURIComponent(q.trim())}`);
     const d = await r.json().catch(() => ({}));
     setCherche(false);
-    if (!r.ok || d.erreur) return setErreur("La recherche Google ne répond pas. Vous pouvez continuer sans fiche.");
+    if (!r.ok || d.erreur) return setErreur(t("La recherche Google ne répond pas. Vous pouvez continuer sans fiche."));
     setResultats(d.resultats ?? []);
     if (d.resultats?.length) setChoisi(d.resultats[0].id);
-    else setErreur("Aucune fiche trouvée. Essayez avec le nom et la ville, ou continuez sans fiche.");
+    else setErreur(t("Aucune fiche trouvée. Essayez avec le nom et la ville, ou continuez sans fiche."));
   }
 
   async function confirmer() {
@@ -565,7 +570,7 @@ function EtapeFiche({ b, m, aller }: { b: Brouillon; m: ReturnType<typeof metier
     const d = await r.json().catch(() => ({}));
     setCherche(false);
     const f = d.fiche;
-    if (!f) return setErreur("Impossible de lire cette fiche. Continuez sans fiche.");
+    if (!f) return setErreur(t("Impossible de lire cette fiche. Continuez sans fiche."));
     const semaine = semaineDepuisGoogle(f.periods);
     aller("infos", {
       ficheId: f.id, nom: f.nom, adresse: f.adresse, cp: f.code_postal, ville: f.ville, tel: f.telephone,
@@ -578,25 +583,25 @@ function EtapeFiche({ b, m, aller }: { b: Brouillon; m: ReturnType<typeof metier
 
   return (
     <div className="gp-corps">
-      <TitreDegressif texte="Retrouvons votre salon." className="gp-titre" />
+      <TitreDegressif texte={t("Retrouvons votre salon.")} className="gp-titre" />
       {dispo === false ? (
         <>
-          <p className="gp-sous">Indiquez le nom de votre {m.cle === "barbier" ? "salon" : "établissement"} : vous compléterez l&apos;adresse juste après.</p>
+          <p className="gp-sous">{t("Indiquez le nom de votre établissement : vous compléterez l'adresse juste après.")}</p>
           <form className="gp-corps-sans" onSubmit={(e) => { e.preventDefault(); if (q.trim().length >= 2) aller("infos", { nom: q.trim(), ficheId: null }); }}>
-            <Champ label="Nom du salon" value={q} onChange={(e) => setQ(e.target.value)} autoFocus maxLength={80} />
-            <div className="cl-pied"><DoublePilule gauche="Votre salon" droite="1 sur 3"><Bouton type="submit" bloc disabled={q.trim().length < 2}>Continuer</Bouton></DoublePilule></div>
+            <Champ label={t("Nom du salon")} value={q} onChange={(e) => setQ(e.target.value)} autoFocus maxLength={80} />
+            <div className="cl-pied"><DoublePilule gauche={t("Votre salon")} droite={t("{n} sur {total}", { n: 1, total: 3 })}><Bouton type="submit" bloc disabled={q.trim().length < 2}>{t("Continuer")}</Bouton></DoublePilule></div>
           </form>
         </>
       ) : (
         <>
-          <p className="gp-sous">On reprend votre nom, adresse et horaires depuis Google.</p>
+          <p className="gp-sous">{t("On reprend votre nom, adresse et horaires depuis Google.")}</p>
           <form onSubmit={chercher} className="gp-recherche">
-            <Champ label="Nom du salon et ville" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Maison Fade Lyon" autoFocus enterKeyHint="search" />
-            <button type="submit" className="loupe" aria-label="Rechercher" disabled={cherche || q.trim().length < 3}>
+            <Champ label={t("Nom du salon et ville")} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Maison Fade Lyon" autoFocus enterKeyHint="search" />
+            <button type="submit" className="loupe" aria-label={t("Rechercher")} disabled={cherche || q.trim().length < 3}>
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M16 16l4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
             </button>
           </form>
-          {cherche && !resultats.length ? <p className="cl-libelle">Recherche…</p> : null}
+          {cherche && !resultats.length ? <p className="cl-libelle">{t("Recherche…")}</p> : null}
           {resultats.map((r) => (
             <button key={r.id} type="button" className="gp-fiche" aria-pressed={choisi === r.id} onClick={() => setChoisi(r.id)}>
               <span className="vignette" aria-hidden="true" />
@@ -605,9 +610,9 @@ function EtapeFiche({ b, m, aller }: { b: Brouillon; m: ReturnType<typeof metier
             </button>
           ))}
           {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
-          <button type="button" className="cl-lien simple souligne" onClick={sansFiche}>Je n&apos;ai pas de fiche Google</button>
+          <button type="button" className="cl-lien simple souligne" onClick={sansFiche}>{t("Je n'ai pas de fiche Google")}</button>
           {ficheChoisie ? (
-            <div className="cl-pied"><DoublePilule gauche="Fiche trouvée" droite={ficheChoisie.nom}><Bouton bloc onClick={confirmer} disabled={cherche}>{cherche ? "Lecture de la fiche…" : "C'est bien moi"}</Bouton></DoublePilule></div>
+            <div className="cl-pied"><DoublePilule gauche={t("Fiche trouvée")} droite={ficheChoisie.nom}><Bouton bloc onClick={confirmer} disabled={cherche}>{cherche ? t("Lecture de la fiche…") : t("C'est bien moi")}</Bouton></DoublePilule></div>
           ) : null}
         </>
       )}
@@ -624,14 +629,14 @@ type PropsEtape = {
 function EtapeHoraires({ b, setB, aller, erreur, setErreur }: PropsEtape) {
   return (
     <div className="gp-corps g12">
-      <TitreDegressif texte={"Vos horaires d’ouverture."} className="gp-titre" />
-      {b.horairesGoogle ? <span className="gp-puce">Repris de votre fiche Google</span> : null}
+      <TitreDegressif texte={t("Vos horaires d’ouverture.")} className="gp-titre" />
+      {b.horairesGoogle ? <span className="gp-puce">{t("Repris de votre fiche Google")}</span> : null}
       <EditeurSemaine semaine={b.semaine} onChange={(semaine) => setB({ ...b, semaine })} onErreur={setErreur} />
-      <p className="gp-note gauche">Touchez une heure pour la changer. Congés et jours fériés : plus tard.</p>
+      <p className="gp-note gauche">{t("Touchez une heure pour la changer. Congés et jours fériés : plus tard.")}</p>
       {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
       <div className="cl-pied">
-        <DoublePilule gauche="Horaires et prestations" droite="2 sur 3">
-          <Bouton bloc onClick={() => { const e = verifierSemaine(b.semaine); if (e) return setErreur(e); aller("prestations"); }}>Continuer</Bouton>
+        <DoublePilule gauche={t("Horaires et prestations")} droite={t("{n} sur {total}", { n: 2, total: 3 })}>
+          <Bouton bloc onClick={() => { const e = verifierSemaine(b.semaine); if (e) return setErreur(e); aller("prestations"); }}>{t("Continuer")}</Bouton>
         </DoublePilule>
       </div>
     </div>
@@ -646,51 +651,51 @@ function EtapePrestations({ b, setB, m, aller, erreur, setErreur }: PropsEtape &
   }
   function valider() {
     const actives = b.prestations.filter((p) => p.actif !== false);
-    if (actives.length === 0) return setErreur("Cochez au moins une prestation.");
+    if (actives.length === 0) return setErreur(t("Cochez au moins une prestation."));
     for (const p of actives) {
-      if (!p.title.trim()) return setErreur("Chaque prestation doit avoir un nom.");
-      if (Number.isNaN(versPrix(p.prix))) return setErreur(`Prix de « ${p.title} » : un nombre, par exemple 20 ou 22,50.`);
+      if (!p.title.trim()) return setErreur(t("Chaque prestation doit avoir un nom."));
+      if (Number.isNaN(versPrix(p.prix))) return setErreur(t("Prix de « {nom} » : un nombre, par exemple 20 ou 22,50.", { nom: p.title }));
     }
     aller("equipe");
   }
   return (
     <div className="gp-corps g10">
-      <TitreDegressif texte={"Que proposez-vous\u00a0?"} className="gp-titre" />
-      <p className="gp-sous">Suggestions pour un {m.membre}. Touchez un nom pour le modifier, puis la durée et le prix.</p>
+      <TitreDegressif texte={t("Que proposez-vous\u00a0?")} className="gp-titre" />
+      <p className="gp-sous">{t("Suggestions pour votre métier. Touchez un nom pour le modifier, puis la durée et le prix.")}</p>
       {b.prestations.map((p) => {
         const actif = p.actif !== false;
         return (
           <div key={p.cle} className="gp-presta" data-actif={actif ? "true" : "false"}>
             <div className="haut">
               <label className="nom">
-                <input aria-label="Nom de la prestation" value={p.title} maxLength={80} onChange={(e) => maj(p.cle, { title: e.target.value })} placeholder="Nom de la prestation" />
+                <input aria-label={t("Nom de la prestation")} value={p.title} maxLength={80} onChange={(e) => maj(p.cle, { title: e.target.value })} placeholder={t("Nom de la prestation")} />
                 <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
               </label>
               <label className="prix">
-                <input aria-label={`Prix de ${p.title || "la prestation"} en euros`} inputMode="decimal" value={p.prix} placeholder="—" size={3}
+                <input aria-label={t("Prix en euros")} inputMode="decimal" value={p.prix} placeholder="—" size={3}
                   onChange={(e) => maj(p.cle, { prix: e.target.value.replace(/[^0-9,.]/g, "") })} />
                 <span aria-hidden="true">€</span>
               </label>
               <button type="button" className={actif ? "coche-noire" : "rond-vide"} aria-pressed={actif}
-                aria-label={actif ? `Retirer ${p.title || "cette prestation"}` : `Proposer ${p.title || "cette prestation"}`}
+                aria-label={actif ? t("Retirer {nom}", { nom: p.title }) : t("Proposer {nom}", { nom: p.title })}
                 onClick={() => maj(p.cle, { actif: !actif })}>
                 {actif ? <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" /></svg> : null}
               </button>
             </div>
-            <div className="durees" role="group" aria-label={`Durée de ${p.title || "la prestation"}`}>
+            <div className="durees" role="group" aria-label={t("Durée")}>
               {DUREES.filter((d) => toutes.includes(p.cle) || [20, 30, 45, 60].includes(d) || d === p.duration_min).map((d) => (
                 <button key={d} type="button" aria-pressed={p.duration_min === d} onClick={() => maj(p.cle, { duration_min: d })}>{libelleDuree(d)}</button>
               ))}
-              {!toutes.includes(p.cle) ? <button type="button" aria-label="Autres durées" onClick={() => setToutes([...toutes, p.cle])}>…</button> : null}
+              {!toutes.includes(p.cle) ? <button type="button" aria-label={t("Autres durées")} onClick={() => setToutes([...toutes, p.cle])}>…</button> : null}
             </div>
           </div>
         );
       })}
       <button type="button" className="gp-ajout" onClick={() => setB({ ...b, prestations: [...b.prestations, { cle: nouvelleCle(), title: "", duration_min: 30, prix: "", actif: true }] })}>
-        + Ajouter une prestation
+        {t("+ Ajouter une prestation")}
       </button>
       {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
-      <div className="cl-pied"><DoublePilule gauche="Horaires et prestations" droite="2 sur 3"><Bouton bloc onClick={valider}>Continuer</Bouton></DoublePilule></div>
+      <div className="cl-pied"><DoublePilule gauche={t("Horaires et prestations")} droite={t("{n} sur {total}", { n: 2, total: 3 })}><Bouton bloc onClick={valider}>{t("Continuer")}</Bouton></DoublePilule></div>
     </div>
   );
 }
@@ -707,35 +712,35 @@ function EtapeEquipe({ b, setB, m, aller, erreur, setErreur }: PropsEtape & { m:
   return (
     <div className="gp-corps g10">
       <TitreDegressif texte={m.quiQuestion.replace(/ \?$/, "\u00a0?")} className="gp-titre" />
-      <p className="gp-sous">Vos clients pourront choisir leur {m.membre}. Chacun a son agenda, que vous pourrez ensuite adapter à ses propres horaires.</p>
+      <p className="gp-sous">{t("Vos clients pourront choisir avec qui. Chacun a son agenda, que vous pourrez ensuite adapter à ses propres horaires.")}</p>
       {b.equipe.map((x, i) => (
         <div key={x.cle} className="gp-membre">
           <span className="rond" aria-hidden="true">{(x.first_name.trim()[0] ?? "?").toUpperCase()}</span>
           {edite === x.cle ? (
             <>
-              <input autoFocus aria-label={x.me ? "Votre prénom" : `Prénom du ${m.membre} ${i + 1}`} value={x.first_name} maxLength={60} placeholder={x.me ? "Votre prénom" : "Prénom"}
+              <input autoFocus aria-label={x.me ? t("Votre prénom") : t("Prénom {n}", { n: i + 1 })} value={x.first_name} maxLength={60} placeholder={x.me ? t("Votre prénom") : t("Prénom")}
                 onChange={(e) => setB({ ...b, equipe: b.equipe.map((y) => y.cle === x.cle ? { ...y, first_name: e.target.value } : y) })}
                 onKeyDown={(e) => { if (e.key === "Enter") setEdite(null); }} />
-              {!x.me ? <button type="button" className="action" onClick={() => { setB({ ...b, equipe: b.equipe.filter((y) => y.cle !== x.cle) }); setEdite(null); }}>Retirer</button> : null}
+              {!x.me ? <button type="button" className="action" onClick={() => { setB({ ...b, equipe: b.equipe.filter((y) => y.cle !== x.cle) }); setEdite(null); }}>{t("Retirer")}</button> : null}
               <button type="button" className="action noir" onClick={() => setEdite(null)}>OK</button>
             </>
           ) : (
             <>
-              <span className="nom">{x.first_name || <span className="vide">Sans prénom</span>}{x.me ? " (moi)" : ""}</span>
-              <button type="button" className="action" onClick={() => setEdite(x.cle)} aria-label={`Modifier ${x.first_name || "ce membre"}`}>Modifier</button>
+              <span className="nom">{x.first_name || <span className="vide">{t("Sans prénom")}</span>}{x.me ? ` ${t("(moi)")}` : ""}</span>
+              <button type="button" className="action" onClick={() => setEdite(x.cle)} aria-label={t("Modifier {nom}", { nom: x.first_name })}>{t("Modifier")}</button>
             </>
           )}
         </div>
       ))}
-      <button type="button" className="gp-ajout" onClick={ajouter}>+ Ajouter un {m.membre}</button>
+      <button type="button" className="gp-ajout" onClick={ajouter}>{t("+ Ajouter un {membre}", { membre: m.membre })}</button>
       {!b.equipe.some((x) => x.me) ? (
-        <button type="button" className="cl-lien simple souligne" onClick={() => setB({ ...b, equipe: [{ cle: nouvelleCle(), first_name: "", me: true }, ...b.equipe] })}>Je prends aussi des clients</button>
+        <button type="button" className="cl-lien simple souligne" onClick={() => setB({ ...b, equipe: [{ cle: nouvelleCle(), first_name: "", me: true }, ...b.equipe] })}>{t("Je prends aussi des clients")}</button>
       ) : null}
-      {n >= 4 ? <p className="gp-note gauche">À partir de 4 {m.membres}, c&apos;est l&apos;offre Équipe : 29,99 € / mois.</p> : null}
+      {n >= 4 ? <p className="gp-note gauche">{t("À partir de 4 {membres}, c'est l'offre Équipe : {prix} / mois.", { membres: m.membres, prix: fmtPrice(2999) })}</p> : null}
       {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
       <div className="cl-pied">
-        <DoublePilule gauche="Horaires et prestations" droite="2 sur 3">
-          <Bouton bloc onClick={() => { if (n === 0) return setErreur(`Ajoutez au moins une personne qui reçoit les clients.`); aller("alertes"); }}>Continuer</Bouton>
+        <DoublePilule gauche={t("Horaires et prestations")} droite={t("{n} sur {total}", { n: 2, total: 3 })}>
+          <Bouton bloc onClick={() => { if (n === 0) return setErreur(t("Ajoutez au moins une personne qui reçoit les clients.")); aller("alertes"); }}>{t("Continuer")}</Bouton>
         </DoublePilule>
       </div>
     </div>
@@ -747,25 +752,25 @@ function EnLigne({ salon, prix, demo }: { salon: SalonCree; prix: string; demo: 
   const [copie, setCopie] = useState(false);
   // Démo : la « page » est la démo de page salon, remplie avec ce qui a été saisi.
   const url = useMemo(() => `${window.location.origin}/${demo ? "design/salon" : salon.slug}`, [salon.slug, demo]);
-  const texte = `Prenez rendez-vous chez ${salon.nom} en ligne : ${url}`;
+  const texte = t("Prenez rendez-vous chez {nom} en ligne : {url}", { nom: salon.nom, url });
   const copier = async () => { await navigator.clipboard.writeText(url).catch(() => {}); setCopie(true); setTimeout(() => setCopie(false), 2000); };
   return (
     <div className="gp-enligne">
       <div aria-hidden="true" style={{ lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: ILLU_ENLIGNE }} />
-      <TitreDegressif texte="Votre page est en ligne." className="gp-titre grand" anime />
+      <TitreDegressif texte={t("Votre page est en ligne.")} className="gp-titre grand" anime />
       <div className="gp-lien">
         <span>{url.replace(/^https?:\/\//, "")}</span>
-        <button type="button" onClick={copier}>{copie ? "Copié" : "Copier"}</button>
+        <button type="button" onClick={copier}>{copie ? t("Copié") : t("Copier")}</button>
       </div>
-      <p className="gp-sous">Partagez-la pour recevoir vos premiers rendez-vous :</p>
+      <p className="gp-sous">{t("Partagez-la pour recevoir vos premiers rendez-vous :")}</p>
       <div className="gp-partage">
         <button type="button" onClick={async () => { await copier(); window.open("https://www.instagram.com/accounts/edit/", "_blank", "noopener"); }}>
           <span className="rond">{ICONES.instagram}</span>Instagram</button>
         <a href={`https://wa.me/?text=${encodeURIComponent(texte)}`} target="_blank" rel="noopener"><span className="rond">{ICONES.whatsapp}</span>WhatsApp</a>
-        <a href={demo ? "/design/espace/page" : "/espace/page"}><span className="rond">{ICONES.qr}</span>QR comptoir</a>
-        <a href="https://business.google.com/" target="_blank" rel="noopener"><span className="rond">{ICONES.google}</span>Fiche Google</a>
+        <a href={demo ? "/design/espace/page" : "/espace/page"}><span className="rond">{ICONES.qr}</span>{t("QR comptoir")}</a>
+        <a href="https://business.google.com/" target="_blank" rel="noopener"><span className="rond">{ICONES.google}</span>{t("Fiche Google")}</a>
       </div>
-      <div className="cl-pied"><DoublePilule gauche="Abonnement actif" droite={`${prix} / mois`}><a className="btn bloc" href={demo ? "/design/espace" : "/espace"}>Voir mon agenda</a></DoublePilule></div>
+      <div className="cl-pied"><DoublePilule gauche={t("Abonnement actif")} droite={`${prix} ${t("/ mois")}`}><a className="btn bloc" href={demo ? "/design/espace" : "/espace"}>{t("Voir mon agenda")}</a></DoublePilule></div>
     </div>
   );
 }

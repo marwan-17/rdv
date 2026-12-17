@@ -1,4 +1,5 @@
 "use client";
+import { locale } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
@@ -139,7 +140,7 @@ const CHEVRON = <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="tru
 function Graphique({ jours }: { jours: { jour: string; vues: number; reservations: number }[] }) {
   const max = Math.max(1, ...jours.map((j) => j.vues));
   const etroit = jours.length > 10;
-  const fmt = new Intl.DateTimeFormat("fr-FR", etroit ? { day: "numeric", timeZone: "UTC" } : { weekday: "short", timeZone: "UTC" });
+  const fmt = new Intl.DateTimeFormat(locale(), etroit ? { day: "numeric", timeZone: "UTC" } : { weekday: "short", timeZone: "UTC" });
   return (
     <div className="es-graphique es-ordi" role="img" aria-label="Visites et réservations par jour">
       <div className="legende-g"><span><i className="v" />Visites</span><span><i className="r" />Réservations</span></div>

@@ -1,4 +1,5 @@
 "use client";
+import { locale } from "@/lib/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { addDays, fromMin, parisDay, parisTime, toMin, weekday } from "@/lib/time";
@@ -14,7 +15,7 @@ const PX_HEURE = 64;
 const FLECHE_G = <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
 const FLECHE_D = <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
 function titreJour(j: string) {
-  const t = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${j}T12:00:00Z`));
+  const t = new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${j}T12:00:00Z`));
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 

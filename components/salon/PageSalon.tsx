@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { fmtPrice } from "@/lib/time";
 import { libelleDuree } from "@/lib/metiers";
+import { t } from "@/lib/i18n";
 
 export type SalonPublic = {
   nom: string;
@@ -44,7 +45,7 @@ export function PageSalon({ salon, prestations, choisie, onChoisir, pied, apercu
 
   return (
     <div className="page-salon" data-apercu={apercu ? "true" : undefined}>
-      <div className="photos" aria-label="Photos du salon">
+      <div className="photos" aria-label={t("Photos du salon")}>
         {salon.photos.length ? (
           <>
             <div className="piste-photos" onScroll={(e) => {
@@ -53,7 +54,7 @@ export function PageSalon({ salon, prestations, choisie, onChoisir, pied, apercu
             }}>
               {salon.photos.map((src, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt={i === 0 ? `Photo de ${salon.nom}` : ""} loading={i === 0 ? "eager" : "lazy"} />
+                <img key={src} src={src} alt={i === 0 ? t("Photo de {nom}", { nom: salon.nom }) : ""} loading={i === 0 ? "eager" : "lazy"} />
               ))}
             </div>
             {salon.photos.length > 1 ? (
@@ -73,17 +74,17 @@ export function PageSalon({ salon, prestations, choisie, onChoisir, pied, apercu
           <p className="surtitre" style={{ margin: 0 }}>{salon.metier}{salon.ville ? ` · ${salon.ville}` : ""}</p>
           <TitreDegressif texte={salon.nom} as={apercu ? "p" : "h1"} className="nom-salon" />
           <p className="statut">
-            <span className={`badge ${salon.ouverture.ouvert ? "vert" : "rouge"}`}><span className="point" />{salon.ouverture.ouvert ? "Ouvert" : "Fermé"}</span>
+            <span className={`badge ${salon.ouverture.ouvert ? "vert" : "rouge"}`}><span className="point" />{salon.ouverture.ouvert ? t("Ouvert") : t("Fermé")}</span>
             <span>{salon.ouverture.texte}{salon.adresse ? ` · ${salon.adresse}` : ""}</span>
           </p>
         </div>
 
         <div className="actions">
-          <a href={apercu ? undefined : itineraire} target="_blank" rel="noopener" tabIndex={apercu ? -1 : undefined}>Itinéraire</a>
-          {tel ? <a href={apercu ? undefined : `tel:${tel}`} tabIndex={apercu ? -1 : undefined}>Appeler</a> : null}
+          <a href={apercu ? undefined : itineraire} target="_blank" rel="noopener" tabIndex={apercu ? -1 : undefined}>{t("Itinéraire")}</a>
+          {tel ? <a href={apercu ? undefined : `tel:${tel}`} tabIndex={apercu ? -1 : undefined}>{t("Appeler")}</a> : null}
         </div>
 
-        <h2 className="cl-libelle" style={{ fontWeight: 400 }}>Choisissez une prestation</h2>
+        <h2 className="cl-libelle" style={{ fontWeight: 400 }}>{t("Choisissez une prestation")}</h2>
         <div className="liste-prestations">
           {prestations.map((p) => (
             <button key={p.id} type="button" className="choix" aria-pressed={choisie === p.id}

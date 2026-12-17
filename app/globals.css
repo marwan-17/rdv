@@ -1316,3 +1316,9 @@ img { max-width: 100%; display: block; }
   .es-liste-agenda:has(.es-aside) { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: start; }
   .es-haut .es-chiffres:has(> div:nth-child(2):last-child) { grid-template-columns: 1fr; }
 }
+
+/* ---------- Sélecteur de langue ---------- */
+.selecteur-langue { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: var(--r-pilule); border: 1px solid var(--perle); background: var(--blanc); color: var(--graphite); font-size: 13px; cursor: pointer; }
+.selecteur-langue select { appearance: none; -webkit-appearance: none; border: 0; background: none; font: inherit; color: inherit; padding: 0; cursor: pointer; }
+.selecteur-langue select:focus-visible { outline: none; }
+.selecteur-langue:focus-within { outline: 2px solid var(--noir); outline-offset: 1px; }

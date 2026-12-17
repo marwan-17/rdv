@@ -1,4 +1,5 @@
 "use client";
+import { locale } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { addDays, parisDay, weekday } from "@/lib/time";
@@ -135,7 +136,7 @@ export function Accueil() {
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function jourAbrege(iso: string) {
-  return new Intl.DateTimeFormat("fr-FR", { weekday: "short", timeZone: "Europe/Paris" }).format(new Date(iso));
+  return new Intl.DateTimeFormat(locale(), { weekday: "short", timeZone: "Europe/Paris" }).format(new Date(iso));
 }
 function ilYa(iso: string, maintenant: number) {
   const min = Math.max(1, Math.round((maintenant - new Date(iso).getTime()) / 60000));

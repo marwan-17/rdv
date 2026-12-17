@@ -1,5 +1,6 @@
 "use client";
 import { JOURS, ORDRE_JOURS, type Semaine } from "@/lib/metiers";
+import { t } from "@/lib/i18n";
 import type { Ligne } from "@/lib/espace/types";
 
 export function lignesDepuisSemaine(s: Semaine): Ligne[] {
@@ -47,19 +48,19 @@ export function EditeurSemaine({ semaine, onChange, jours = ORDRE_JOURS }: {
           <div key={j} className="semaine-jour" data-ouvert={ouvert ? "true" : "false"}>
             <div className="ligne">
               <span className="nom">{JOURS[j]}</span>
-              {!ouvert ? <span className="ferme">Fermé</span> : null}
+              {!ouvert ? <span className="ferme">{t("Fermé")}</span> : null}
               {ouvert ? (
                 <div className="edition">
                   {plages.map((p, i) => (
                     <div key={i} className="plage">
-                      <Heure label={`${JOURS[j]}, ouverture${plages.length > 1 ? ` ${i + 1}` : ""}`} valeur={p.starts}
+                      <Heure label={`${t("{jour}, ouverture", { jour: JOURS[j] })}${plages.length > 1 ? ` ${i + 1}` : ""}`} valeur={p.starts}
                         onChange={(v) => maj(j, plages.map((x, k) => k === i ? { ...x, starts: v } : x))} />
                       <span className="tiret" aria-hidden="true">–</span>
-                      <Heure label={`${JOURS[j]}, fermeture${plages.length > 1 ? ` ${i + 1}` : ""}`} valeur={p.ends}
+                      <Heure label={`${t("{jour}, fermeture", { jour: JOURS[j] })}${plages.length > 1 ? ` ${i + 1}` : ""}`} valeur={p.ends}
                         onChange={(v) => maj(j, plages.map((x, k) => k === i ? { ...x, ends: v } : x))} />
                       {i > 0 ? (
-                        <button type="button" className="croix" aria-label={`Retirer la pause du ${JOURS[j]}`}
-                          onClick={() => maj(j, [{ starts: plages[0].starts, ends: plages[plages.length - 1].ends }])} title="Retirer la pause">
+                        <button type="button" className="croix" aria-label={t("Retirer la pause du {jour}", { jour: JOURS[j] })}
+                          onClick={() => maj(j, [{ starts: plages[0].starts, ends: plages[plages.length - 1].ends }])} title={t("Retirer la pause")}>
                           <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
                         </button>
                       ) : null}
@@ -73,18 +74,18 @@ export function EditeurSemaine({ semaine, onChange, jours = ORDRE_JOURS }: {
                         const finPause = debutPause === "12:00" ? (p.ends > "14:00" ? "14:00" : "13:00") : p.ends;
                         if (debutPause === p.starts) return;
                         maj(j, [{ starts: p.starts, ends: debutPause }, { starts: finPause, ends: p.ends }]);
-                      }}>+ Pause</button>
+                      }}>{t("+ Pause")}</button>
                     ) : null}
                     {j === premierOuvert && jours.filter((x) => (semaine[x] ?? []).length > 0).length > 1 ? (
                       <button type="button" onClick={() => onChange(semaine.map((x, k) => jours.includes(k) && x.length > 0 ? plages.map((p) => ({ ...p })) : [...x]))}>
-                        Copier sur tous les jours ouverts
+                        {t("Copier sur tous les jours ouverts")}
                       </button>
                     ) : null}
                   </div>
                 </div>
               ) : null}
               <label className="bascule">
-                <input type="checkbox" role="switch" aria-label={`${JOURS[j]} ouvert`} checked={ouvert}
+                <input type="checkbox" role="switch" aria-label={t("{jour} ouvert", { jour: JOURS[j] })} checked={ouvert}
                   onChange={(e) => maj(j, e.target.checked ? modele.map((p) => ({ ...p })) : [])} />
                 <span className="piste" aria-hidden="true" />
               </label>

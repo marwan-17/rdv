@@ -1,5 +1,6 @@
 import { parisDay, parisTime, weekday, addDays } from "./time";
 import { JOURS, type Semaine } from "./metiers";
+import { t, langueCourante } from "./i18n";
 
 /** "09:00" → "9:00", "14:30:00" → "14:30" (format des maquettes) */
 export function heureCourte(hhmm: string): string {
@@ -16,18 +17,21 @@ export function etatOuverture(semaine: Semaine, maintenant = new Date()): { ouve
   const heure = parisTime(maintenant);
   const plagesDuJour = semaine[weekday(jour)] ?? [];
   const enCours = plagesDuJour.find((p) => p.starts.slice(0, 5) <= heure && heure < p.ends.slice(0, 5));
-  if (enCours) return { ouvert: true, texte: `jusqu'à ${heureCourte(enCours.ends)}` };
+  if (enCours) return { ouvert: true, texte: t("jusqu'à {heure}", { heure: heureCourte(enCours.ends) }) };
   const plusTard = plagesDuJour.find((p) => p.starts.slice(0, 5) > heure);
   if (plusTard) {
     const dejaOuvert = plagesDuJour.some((p) => p.ends.slice(0, 5) <= heure);
-    return { ouvert: false, texte: `${dejaOuvert ? "rouvre" : "ouvre"} à ${heureCourte(plusTard.starts)}` };
+    return { ouvert: false, texte: t(dejaOuvert ? "rouvre à {heure}" : "ouvre à {heure}", { heure: heureCourte(plusTard.starts) }) };
   }
   for (let n = 1; n <= 7; n++) {
     const j = addDays(jour, n);
     const p = (semaine[weekday(j)] ?? [])[0];
-    if (p) return { ouvert: false, texte: `ouvre ${n === 1 ? "demain" : JOURS[weekday(j)].toLowerCase()} à ${heureCourte(p.starts)}` };
+    if (p) {
+      const nom = ["en", "de"].includes(langueCourante()) ? JOURS[weekday(j)] : JOURS[weekday(j)].toLowerCase();
+      return { ouvert: false, texte: n === 1 ? t("ouvre demain à {heure}", { heure: heureCourte(p.starts) }) : t("ouvre {jour} à {heure}", { jour: nom, heure: heureCourte(p.starts) }) };
+    }
   }
-  return { ouvert: false, texte: "fermé pour le moment" };
+  return { ouvert: false, texte: t("fermé pour le moment") };
 }
 
 /** Lignes de type « member_hours » → semaine (index = jour). */

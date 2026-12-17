@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 // Métiers proposés à l'inscription, avec les prestations suggérées.
 // Le moteur est le même pour tous ; seul le vocabulaire et les suggestions changent.
 
@@ -57,16 +59,22 @@ export const METIERS: Metier[] = [
     ] },
 ];
 
+/** Métier traduit dans la langue courante (libellés, vocabulaire, prestations suggérées). */
 export function metier(cle: string | null | undefined): Metier {
-  return METIERS.find((m) => m.cle === cle) ?? METIERS[0];
+  return traduireMetier(METIERS.find((m) => m.cle === cle) ?? METIERS[0]);
 }
+export function traduireMetier(m: Metier): Metier {
+  return { ...m, label: t(m.label), membre: t(m.membre), membres: t(m.membres), quiQuestion: t(m.quiQuestion),
+    prestations: m.prestations.map((p) => ({ ...p, title: t(p.title) })) };
+}
+export function metiers(): Metier[] { return METIERS.map(traduireMetier); }
 
 export const DUREES = [15, 20, 30, 45, 60, 90, 120];
 
 export function libelleDuree(min: number): string {
-  if (min < 60) return `${min} min`;
+  if (min < 60) return t("{n} min", { n: min });
   const h = Math.floor(min / 60), r = min % 60;
-  return r ? `${h} h ${r}` : `${h} h`;
+  return r ? t("{h} h {m}", { h, m: r }) : t("{h} h", { h });
 }
 
 // Horaires proposés par défaut (comme sur la maquette) : 0 = dimanche.
@@ -81,7 +89,11 @@ export const SEMAINE_TYPE: Semaine = [
   [{ starts: "09:00", ends: "12:00" }, { starts: "14:00", ends: "19:00" }],
   [{ starts: "09:00", ends: "18:00" }],
 ];
-export const JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+const JOURS_FR = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+/** Noms des jours, traduits à la lecture (JOURS[1] = « Lundi » ou « Monday »…). */
+export const JOURS: readonly string[] = new Proxy(JOURS_FR, {
+  get: (cible, cle) => (typeof cle === "string" && /^\d+$/.test(cle) ? t(cible[Number(cle)]) : Reflect.get(cible, cle)),
+});
 export const ORDRE_JOURS = [1, 2, 3, 4, 5, 6, 0]; // affichage du lundi au dimanche
 
 /** Vérifie une semaine : plages valides, dans l'ordre, sans chevauchement. Renvoie un message ou null. */
@@ -91,14 +103,14 @@ export function verifierSemaine(s: Semaine): string | null {
     const plages = s[j] ?? [];
     let fin = "";
     for (const p of plages) {
-      if (!/^\d{2}:\d{2}$/.test(p.starts) || !/^\d{2}:\d{2}$/.test(p.ends)) return `${JOURS[j]} : heure incomplète.`;
-      if (p.ends <= p.starts) return `${JOURS[j]} : la fin doit être après le début.`;
-      if (fin && p.starts < fin) return `${JOURS[j]} : deux plages se chevauchent.`;
+      if (!/^\d{2}:\d{2}$/.test(p.starts) || !/^\d{2}:\d{2}$/.test(p.ends)) return t("{jour} : heure incomplète.", { jour: JOURS[j] });
+      if (p.ends <= p.starts) return t("{jour} : la fin doit être après le début.", { jour: JOURS[j] });
+      if (fin && p.starts < fin) return t("{jour} : deux plages se chevauchent.", { jour: JOURS[j] });
       fin = p.ends;
       ouvert = true;
     }
   }
-  return ouvert ? null : "Indiquez au moins un jour d'ouverture.";
+  return ouvert ? null : t("Indiquez au moins un jour d'ouverture.");
 }
 
 /** Convertit les horaires d'une fiche Google (periods) en semaine. */

@@ -1,5 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
+import { t } from "@/lib/i18n";
 
 export function Coche() {
   return (
@@ -30,7 +31,7 @@ export function Progression({ etape, total }: { etape: number; total: number }) 
 /** Créneaux sur 2 lignes qui défilent horizontalement ; la dernière colonne est coupée exprès. */
 export function Creneaux({ heures, choisi, pris = [], onChoisir }: { heures: string[]; choisi?: string; pris?: string[]; onChoisir: (h: string) => void }) {
   return (
-    <div className="creneaux" role="listbox" aria-label="Créneaux disponibles">
+    <div className="creneaux" role="listbox" aria-label={t("Créneaux disponibles")}>
       {heures.map((h) => (
         <button key={h} type="button" className="creneau" role="option" aria-selected={choisi === h} aria-pressed={choisi === h}
           disabled={pris.includes(h)} onClick={() => onChoisir(h)}>

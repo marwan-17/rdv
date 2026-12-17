@@ -1,4 +1,5 @@
 "use client";
+import { locale } from "@/lib/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Bouton, Retour } from "@/components/ui/Bouton";
@@ -267,7 +268,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
 
 /** « mardi » / « 16 décembre » sous la grande heure du récapitulatif. */
 function dateDeuxLignes(iso: string) {
-  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", ...o }).format(new Date(iso));
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), { timeZone: "Europe/Paris", ...o }).format(new Date(iso));
   return <>{f({ weekday: "long" })}<br />{f({ day: "numeric", month: "long" })}</>;
 }
 

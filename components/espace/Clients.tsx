@@ -1,4 +1,5 @@
 "use client";
+import { locale } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import type { Client, Rdv } from "@/lib/espace/types";
@@ -159,7 +160,7 @@ function FicheClient({ client, maintenant, onFermer, onNote }: { client: Client;
     catch { setEtat("Pas enregistré, réessayez."); }
   }
   const st = statut(client, maintenant);
-  const depuis = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date(client.created_at));
+  const depuis = new Intl.DateTimeFormat(locale(), { month: "long", year: "numeric" }).format(new Date(client.created_at));
   const membre = (id: string) => ctx.membres.find((m) => m.id === id)?.first_name ?? "";
   const histo = (hist ?? []).filter((r) => r.status !== "cancelled");
   return (

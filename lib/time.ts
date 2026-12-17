@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { TZ } from "./config";
 
 /*
@@ -38,7 +39,7 @@ export function parisDay(d: Date): string {
 
 /** Instant -> "HH:MM" à Paris. */
 export function parisTime(d: Date): string {
-  return new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+  return new Intl.DateTimeFormat(locale(), { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
 }
 
 export function addDays(day: string, n: number): string {
@@ -69,12 +70,12 @@ export function fmtHour(d: Date | string): string {
 
 /** "mardi 16 décembre" */
 export function fmtDayLong(d: Date | string): string {
-  return new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" }).format(new Date(d));
+  return new Intl.DateTimeFormat(locale(), { timeZone: TZ, weekday: "long", day: "numeric", month: "long" }).format(new Date(d));
 }
 
 /** Prix en centimes -> "20 €" ou "22,50 €" */
 export function fmtPrice(cents: number | null | undefined): string {
   if (cents == null) return "";
   const euros = cents / 100;
-  return new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: cents % 100 ? 2 : 0 }).format(euros);
+  return new Intl.NumberFormat(locale(), { style: "currency", currency: "EUR", minimumFractionDigits: cents % 100 ? 2 : 0 }).format(euros);
 }

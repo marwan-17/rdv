@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { parisDay, parisTime } from "./time";
 
 export type CreneauBrut = { starts_at: string; member_id: string };
@@ -22,7 +23,7 @@ export function grouperCreneaux(liste: CreneauBrut[]): JourDispo[] {
     .map(([jour, m]) => ({ jour, horaires: [...m.values()].sort((a, b) => a.heure.localeCompare(b.heure)) }));
 }
 
-const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", ...opts });
+const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), { timeZone: "Europe/Paris", ...opts });
 
 /** "lun." / "15" pour la bande des jours */
 export function etiquetteJour(jour: string): { court: string; numero: string } {

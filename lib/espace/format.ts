@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { TZ } from "@/lib/config";
 import { parisDay, parisTime } from "@/lib/time";
 import type { Rdv } from "./types";
@@ -7,12 +8,12 @@ export const heure = (iso: string) => parisTime(new Date(iso));
 
 /** "mer. 16 déc." */
 export function jourCourtIso(iso: string | Date): string {
-  return new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(new Date(iso));
+  return new Intl.DateTimeFormat(locale(), { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(new Date(iso));
 }
 
 /** "Mercredi 16 décembre" */
 export function jourLong(d: Date | string): string {
-  const s = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" }).format(new Date(d));
+  const s = new Intl.DateTimeFormat(locale(), { timeZone: TZ, weekday: "long", day: "numeric", month: "long" }).format(new Date(d));
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
