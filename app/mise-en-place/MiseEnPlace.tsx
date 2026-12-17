@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { MAX_PHOTOS, photoEnDataUrl } from "@/lib/photos";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Bouton, Retour } from "@/components/ui/Bouton";
@@ -32,6 +33,7 @@ type Brouillon = {
   semaine: Semaine; horairesGoogle: boolean;
   prestations: PrestationSaisie[]; equipe: Membre[];
   alertes: { email: boolean; push: boolean };
+  photos?: string[]; // data URL (réduites), envoyées dans le bucket « photos » après la création du salon
 };
 
 const CLE_BROUILLON = "mise-en-place-v1";
@@ -100,7 +102,10 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
     setCharge(true);
   }, [salonCree, prenomCompte, cleBrouillon, paiement]);
   useEffect(() => {
-    if (charge && !cree) localStorage.setItem(cleBrouillon, JSON.stringify(b));
+    if (charge && !cree) {
+      try { localStorage.setItem(cleBrouillon, JSON.stringify(b)); }
+      catch { try { localStorage.setItem(cleBrouillon, JSON.stringify({ ...b, photos: [] })); } catch { /* stockage plein */ } }
+    }
   }, [b, charge, cree, cleBrouillon]);
 
   // Retour du téléphone = étape précédente.
@@ -153,10 +158,11 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
       setErreur(code ? MESSAGES[code] : "La création n'a pas abouti. Vérifiez votre connexion et réessayez.");
       return;
     }
-    localStorage.removeItem(cleBrouillon);
     const res = data as { id: string; slug: string };
+    const photos = demo ? (b.photos ?? []) : await envoyerPhotos(res.id, b.photos ?? []);
+    localStorage.removeItem(cleBrouillon);
     setCree({
-      id: res.id, slug: res.slug, nom: b.nom.trim(), trade: b.trade, adresse: b.adresse, ville: b.ville, telephone: b.tel, photos: demo ? ["/demo/maison-fade-1.jpg", "/demo/maison-fade-2.jpg", "/demo/maison-fade-3.jpg", "/demo/maison-fade-4.jpg"] : [],
+      id: res.id, slug: res.slug, nom: b.nom.trim(), trade: b.trade, adresse: b.adresse, ville: b.ville, telephone: b.tel, photos,
       prestations: prestations.map((p, i) => ({ id: String(i), ...p })), heures: hours,
     });
     setB((x) => ({ ...x, etape: "apercu" }));
@@ -233,6 +239,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
           }}>
             <TitreDegressif texte={"Tout est juste\u00a0?"} className="gp-titre" />
             {b.ficheId ? <span className="gp-puce">Repris de votre fiche Google</span> : <p className="gp-sous">Ces informations s&apos;affichent sur votre page.</p>}
+            <PhotosSalon photos={b.photos ?? []} onChange={(photos) => setB((x) => ({ ...x, photos }))} />
             <Champ label="Nom" value={b.nom} onChange={(e) => setB({ ...b, nom: e.target.value })} required maxLength={80} autoComplete="organization" />
             <Champ label="Adresse" value={adresseComplete(b)} placeholder="8 rue Mercière, 69002 Lyon"
               onChange={(e) => setB({ ...b, ...decouperAdresse(e.target.value) })} autoComplete="street-address" />
@@ -307,6 +314,69 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
         {b.etape === "enligne" && cree && <EnLigne salon={cree} prix={prixAffiche} />}
       </section>
     </main>
+  );
+}
+
+/** Envoie les photos du brouillon dans le dossier du salon et les enregistre sur sa page. Une photo qui échoue est ignorée (ajout possible plus tard dans Réglages). */
+async function envoyerPhotos(salonId: string, photos: string[]): Promise<string[]> {
+  if (!photos.length) return [];
+  const sb = supabaseBrowser();
+  const urls: string[] = [];
+  for (const p of photos.slice(0, MAX_PHOTOS)) {
+    try {
+      const blob = await (await fetch(p)).blob();
+      const chemin = `${salonId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const { error } = await sb.storage.from("photos").upload(chemin, blob, { contentType: "image/jpeg", upsert: false });
+      if (!error) urls.push(sb.storage.from("photos").getPublicUrl(chemin).data.publicUrl);
+    } catch { /* photo ignorée */ }
+  }
+  if (urls.length) await sb.from("businesses").update({ photos: urls }).eq("id", salonId);
+  return urls;
+}
+
+/** Photos du salon (4 max) : la 1re est la grande photo de la page. */
+function PhotosSalon({ photos, onChange }: { photos: string[]; onChange: (p: string[]) => void }) {
+  const [envoi, setEnvoi] = useState(false);
+  async function ajouter(files: FileList | null) {
+    if (!files?.length) return;
+    setEnvoi(true);
+    const nouvelles: string[] = [];
+    for (const f of Array.from(files).slice(0, MAX_PHOTOS - photos.length)) {
+      try { nouvelles.push(await photoEnDataUrl(f)); } catch { /* format non lu */ }
+    }
+    onChange([...photos, ...nouvelles]);
+    setEnvoi(false);
+  }
+  const bouton = (texte: string) => (
+    <label className="gp-photo-bouton">
+      {envoi ? "Ajout…" : texte}
+      <input type="file" accept="image/*" multiple className="sr" disabled={envoi} onChange={(e) => { ajouter(e.target.files); e.target.value = ""; }} />
+    </label>
+  );
+  if (!photos.length) {
+    return (
+      <div className="gp-photos-vide">
+        <span>Ajoutez jusqu&apos;à {MAX_PHOTOS} photos du salon ou de vos coupes.</span>
+        {bouton("Ajouter des photos")}
+      </div>
+    );
+  }
+  return (
+    <div className="gp-photos">
+      <div className="es-photos">
+        {photos.map((p, i) => (
+          <div key={i} className="photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p} alt={`Photo ${i + 1}`} />
+            <button type="button" className="suppr" aria-label={`Retirer la photo ${i + 1}`} onClick={() => onChange(photos.filter((_, j) => j !== i))}>×</button>
+          </div>
+        ))}
+      </div>
+      <div className="es-photos-pied">
+        <span>{photos.length} photo{photos.length > 1 ? "s" : ""} sur {MAX_PHOTOS}</span>
+        {photos.length < MAX_PHOTOS ? bouton("Ajouter") : null}
+      </div>
+    </div>
   );
 }
 
@@ -393,8 +463,25 @@ function Panneau({ etape, b, cree, prix }: { etape: Etape; b: Brouillon; cree: S
 
 function ApercuTelephone({ salon, petit = false }: { salon: SalonCree; petit?: boolean }) {
   const semaine = semaineDepuisLignes(salon.heures);
+  // Le téléphone tient en entier entre le titre et le bouton « Publier », sans défilement.
+  const ref = useRef<HTMLDivElement>(null);
+  const [k, setK] = useState<number | null>(null);
+  useEffect(() => {
+    if (petit) return;
+    const calculer = () => {
+      const el = ref.current;
+      if (!el) return;
+      const haut = el.getBoundingClientRect().top + (el.closest(".gp-etape")?.scrollTop ?? 0) + window.scrollY;
+      const bas = window.innerWidth >= 900 ? 150 : 128;
+      setK(Math.max(0.4, Math.min(0.65, (window.innerHeight - haut - bas) / 820)));
+    };
+    calculer();
+    window.addEventListener("resize", calculer);
+    return () => window.removeEventListener("resize", calculer);
+  }, [petit]);
+  const taille = k ? { width: Math.round(366 * k), height: Math.round(820 * k), "--k": k } as React.CSSProperties : undefined;
   return (
-    <div className={`gp-apercu${petit ? " petit" : ""}`} aria-label="Aperçu de votre page sur un téléphone">
+    <div ref={ref} className={`gp-apercu${petit ? " petit" : ""}`} style={taille} aria-label="Aperçu de votre page sur un téléphone">
       <div className="ecran-tel">
         <PageSalon apercu
           salon={{ nom: salon.nom, metier: metier(salon.trade).label, ville: salon.ville, adresse: salon.adresse, telephone: salon.telephone, photos: salon.photos, ouverture: etatOuverture(semaine) }}

@@ -821,11 +821,12 @@ img { max-width: 100%; display: block; }
 .gp.sombre .progression span, .gp.sombre .progression span.fait { background: var(--blanc); }
 .gp.sombre .gp-sous { color: #B9BAC0; }
 .gp-apercu { margin: 6px auto 0; width: 238px; height: 533px; flex: none; }
-.gp-apercu .ecran-tel { width: 366px; height: 820px; transform: scale(.65); transform-origin: top left; pointer-events: none; color: var(--noir); border-radius: 46px; overflow: hidden; background: var(--blanc-casse); box-shadow: 0 30px 70px rgba(255,79,139,.22); position: relative; }
+.gp-apercu .ecran-tel { width: 366px; height: 820px; transform: scale(var(--k, .65)); transform-origin: top left; pointer-events: none; color: var(--noir); border-radius: 46px; overflow: hidden; background: var(--blanc-casse); box-shadow: 0 30px 70px rgba(255,79,139,.22); position: relative; }
 .gp-apercu .page-salon { min-height: 820px; }
 .gp-apercu .page-salon .feuille { padding-bottom: 130px; }
 .gp-apercu .cl-pied { position: absolute; }
 .gp.sombre .cl-pied { left: 44px; right: 44px; bottom: 24px; }
+.gp.sombre .gp-etape { padding-bottom: 110px; }
 .double-pilule.rose { background: var(--graphite); padding: 6px; border-radius: 32px; }
 .double-pilule.rose .btn { background: linear-gradient(110deg, #FF4F8B 0%, #FF86AE 55%, #FFC2D6 100%); color: var(--noir); padding: 13px; font-weight: 600; }
 
@@ -869,11 +870,11 @@ img { max-width: 100%; display: block; }
   .gp-panneau .etapes li[data-etat="fait"] .num { background: var(--noir); border-color: var(--noir); }
   .gp-panneau .centre { flex: 1; display: flex; align-items: center; justify-content: center; }
   .gp-apercu.petit { width: 183px; height: 410px; margin: 0; border-radius: 24px; overflow: hidden; box-shadow: 0 24px 50px rgba(15,15,16,.16); }
-  .gp-apercu.petit .ecran-tel { transform: scale(.5); box-shadow: none; }
+  .gp-apercu.petit .ecran-tel { transform: scale(.5) !important; box-shadow: none; }
   .gp-etape { width: calc(60% - 16px); flex: none; margin: 16px 16px 16px 0; min-height: 0; padding: 0 94px; border-radius: 24px; background: var(--blanc-casse); box-shadow: 0 0 0 1px rgba(15,15,16,.05); overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; }
-  .gp.sombre .gp-etape { background: var(--noir); }
+  .gp.sombre .gp-etape { background: var(--noir); padding-bottom: 0; }
   .gp-tete { display: contents; }
-  .gp-tete .progression { order: 1; padding: 26px 22px 0; }
+  .gp-tete .progression { order: 1; padding: 26px 22px 28px; }
   .gp-tete .retour { order: 2; margin: auto 0 0 22px; }
   .gp-etape > .gp-corps, .gp-etape > form.gp-corps { order: 3; margin-bottom: auto; padding-bottom: 24px; }
   .gp-etape > .gp-tete + .gp-corps, .gp-etape > .gp-tete + form.gp-corps { padding-top: 14px; }
@@ -1049,10 +1050,17 @@ img { max-width: 100%; display: block; }
 .semaine .plages.repos { color: var(--gris); }
 .es-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .es-photos .photo { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--brume); }
-.es-photos .photo:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.es-photos .photo:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
 .es-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .es-photos .suppr { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); font-size: 15px; line-height: 1; cursor: pointer; }
 .es-photos-pied { display: flex; justify-content: space-between; font-size: 13px; color: var(--gris); }
+.gp-photos-vide { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 150px; padding: 20px; border-radius: 18px; border: 1px dashed rgba(15,15,16,.22); background: var(--blanc); text-align: center; font-size: 14px; color: var(--gris); }
+.gp-photo-bouton { flex: none; white-space: nowrap; display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: var(--r-pilule); background: var(--noir); color: var(--blanc); font-size: 14px; font-weight: 500; cursor: pointer; }
+.gp-photos { display: flex; flex-direction: column; gap: 8px; }
+.gp-photos .es-photos { grid-template-columns: repeat(4, 1fr); }
+.gp-photos .es-photos .photo:first-child { grid-column: auto; aspect-ratio: 1; }
+.gp-photos-vide { min-height: 0; flex-direction: row; justify-content: space-between; text-align: left; padding: 14px 14px 14px 18px; }
+.gp-photos .es-photos-pied .gp-photo-bouton { height: 30px; padding: 0 14px; font-size: 13px; text-decoration: none; color: var(--blanc); }
 .es-photos-pied label { color: var(--noir); text-decoration: underline; cursor: pointer; }
 .es-abo { gap: 10px; padding: 18px; border-radius: 22px; }
 .es-abo .haut { align-items: center; font-size: 15px; color: var(--blanc); font-weight: 500; }

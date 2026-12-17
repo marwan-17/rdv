@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { MAX_PHOTOS, reduirePhoto } from "@/lib/photos";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { Bouton, Retour } from "@/components/ui/Bouton";
 import { Champ, Interrupteur } from "@/components/ui/Champs";
@@ -565,14 +566,7 @@ const HORLOGE = <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="tru
 const ENVELOPPE = <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none" }}><path d="M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7" fill="none" stroke="#5F6064" strokeWidth="1.7" strokeLinejoin="round" /></svg>;
 
 /* ---------- Infos et photos ---------- */
-async function reduire(f: File): Promise<Blob> {
-  const img = await createImageBitmap(f);
-  const k = Math.min(1, 1600 / Math.max(img.width, img.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-  return new Promise((r, x) => c.toBlob((b) => (b ? r(b) : x(new Error("photo"))), "image/jpeg", 0.85));
-}
+const reduire = (f: File) => reduirePhoto(f);
 
 function Infos({ retour }: { retour: string }) {
   const { ctx, api, setCtx } = useEspace();
@@ -602,7 +596,7 @@ function Infos({ retour }: { retour: string }) {
     setEnvoi(true);
     await enregistrer(async () => {
       const urls: string[] = [];
-      for (const f of Array.from(files).slice(0, 8 - photos.length)) urls.push(await api.envoyerPhoto(await reduire(f)));
+      for (const f of Array.from(files).slice(0, MAX_PHOTOS - photos.length)) urls.push(await api.envoyerPhoto(await reduire(f)));
       const p = [...photos, ...urls];
       await api.majSalon({ photos: p });
       setCtx((c) => ({ ...c, salon: { ...c.salon, photos: p } }));
@@ -622,8 +616,8 @@ function Infos({ retour }: { retour: string }) {
         {photos.length === 0 ? <p className="es-note" style={{ gridColumn: "1 / -1" }}>Ajoutez des photos du salon et de vos coupes : elles s&apos;affichent en haut de votre page.</p> : null}
       </div>
       <div className="es-photos-pied">
-        <span>{photos.length} photo{photos.length > 1 ? "s" : ""} sur 8</span>
-        {photos.length < 8 ? (
+        <span>{photos.length} photo{photos.length > 1 ? "s" : ""} sur {MAX_PHOTOS}</span>
+        {photos.length < MAX_PHOTOS ? (
           <label>
             {envoi ? "Envoi…" : "Ajouter des photos"}
             <input type="file" accept="image/*" multiple className="sr" onChange={(e) => ajouterPhotos(e.target.files)} disabled={envoi} />
