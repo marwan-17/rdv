@@ -36,9 +36,9 @@ export function PageSalon({ salon, prestations, choisie, onChoisir, pied, apercu
 
   const wa = /^(?:\+33|0)[67]/.test(tel) ? `https://wa.me/33${tel.replace(/^(?:\+33|0)/, "")}` : null;
   const reseaux = [
-    salon.reseaux?.instagram ? { nom: "Instagram", url: salon.reseaux.instagram, svg: RESEAUX.instagram } : null,
-    salon.reseaux?.tiktok ? { nom: "TikTok", url: salon.reseaux.tiktok, svg: RESEAUX.tiktok } : null,
-    salon.reseaux?.facebook ? { nom: "Facebook", url: salon.reseaux.facebook, svg: RESEAUX.facebook } : null,
+    salon.reseaux?.instagram ? { nom: "Instagram", url: lienReseau(salon.reseaux.instagram, "https://instagram.com/"), svg: RESEAUX.instagram } : null,
+    salon.reseaux?.tiktok ? { nom: "TikTok", url: lienReseau(salon.reseaux.tiktok, "https://www.tiktok.com/@"), svg: RESEAUX.tiktok } : null,
+    salon.reseaux?.facebook ? { nom: "Facebook", url: lienReseau(salon.reseaux.facebook, "https://www.facebook.com/"), svg: RESEAUX.facebook } : null,
     wa ? { nom: "WhatsApp", url: wa, svg: RESEAUX.whatsapp } : null,
   ].filter(Boolean) as { nom: string; url: string; svg: ReactNode }[];
 
@@ -118,3 +118,11 @@ const RESEAUX: Record<string, ReactNode> = {
   facebook: <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0F0F10" /><path fill="#FFFFFF" d="M13.3 22.4v-7.6h2.4l.4-3h-2.8V9.9c0-.9.3-1.4 1.5-1.4h1.4V5.8c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.6v2.5H8.3v3h2.3v7.4z" /></svg>,
   whatsapp: <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0F0F10" d="M12 1.8a10.2 10.2 0 0 0-8.8 15.4L1.8 22.2l5.1-1.3A10.2 10.2 0 1 0 12 1.8z" /><path fill="#FFFFFF" d="M8.6 6.9c.3 0 .5 0 .7.5l.9 2.1c.1.3 0 .5-.1.7l-.6.7c-.2.2-.2.4 0 .7.9 1.5 2 2.5 3.5 3.2.3.1.5.1.7-.1l.8-1c.2-.2.4-.3.7-.2l2 1c.3.1.5.3.4.6-.1 1.2-1.1 2.2-2.4 2.3-1 .1-2.3-.3-4.4-1.6-2.1-1.4-3.6-3.6-4-4.8-.4-1.3 0-2.5.9-3.3.3-.4.6-.8.9-.8z" /></svg>,
 };
+
+/** Accepte un lien complet ou un simple nom de compte (« maisonfade », « @maisonfade »). */
+function lienReseau(v: string, base: string): string {
+  const t = v.trim();
+  if (/^https?:\/\//i.test(t)) return t;
+  if (/^[\w.-]+\.[a-z]{2,}\//i.test(t)) return `https://${t}`;
+  return base + t.replace(/^@/, "");
+}
