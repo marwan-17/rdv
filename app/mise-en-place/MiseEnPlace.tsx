@@ -15,6 +15,7 @@ import {
 } from "@/lib/metiers";
 import { etatOuverture, semaineDepuisLignes } from "@/lib/ouverture";
 import { BRAND } from "@/lib/config";
+import { ILLUSTRATIONS } from "@/components/mise-en-place/illustrations";
 
 export type SalonCree = {
   id: string; slug: string; nom: string; trade: string; adresse: string; ville: string; telephone: string; photos: string[];
@@ -193,7 +194,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
   return (
     <main className={`gp${sombre ? " sombre" : ""}`}>
       <aside className="gp-panneau">
-        <Panneau etape={b.etape} b={b} cree={cree} />
+        <Panneau etape={b.etape} b={b} cree={cree} prix={prixAffiche} />
       </aside>
       <section className="gp-etape" ref={titreRef}>
         {groupe || retourVisible || b.etape === "metier" ? (
@@ -277,7 +278,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
           <div className="gp-corps g10">
             <TitreDegressif texte="Voici votre page." className="gp-titre" />
             <p className="gp-sous petit">C&apos;est exactement ce que verront vos clients.</p>
-            <div className="mobile-seul"><ApercuTelephone salon={cree} /></div>
+            <ApercuTelephone salon={cree} />
             <div className="cl-pied">
               <div className="double-pilule seul rose"><Bouton bloc variante="rose" onClick={() => aller("paiement")}>Publier ma page</Bouton></div>
             </div>
@@ -345,30 +346,55 @@ function Offre({ equipe, membres }: { equipe: boolean; membres: string }) {
 }
 
 /* ---------- Panneau de gauche (ordinateur) ---------- */
-function Panneau({ etape, b, cree }: { etape: Etape; b: Brouillon; cree: SalonCree | null }) {
-  if ((etape === "apercu" || etape === "paiement" || etape === "enligne") && cree) return <ApercuTelephone salon={cree} />;
-  const textes: Partial<Record<Etape, string>> = {
-    metier: "Votre page de réservation, prête en trois minutes.",
-    fiche: "On reprend ce que Google sait déjà de votre salon.",
-    infos: "Vos clients vous trouvent, vous appellent, viennent.",
-    horaires: "Les créneaux se calculent tout seuls à partir de vos horaires.",
-    prestations: "Prix et durées s'affichent clairement pour vos clients.",
-    equipe: "Chaque membre a son agenda. Vos clients choisissent avec qui.",
-    alertes: "Vous êtes prévenu à chaque rendez-vous, sans rien surveiller.",
-  };
+const PANNEAU: Partial<Record<Etape, [string, string, keyof typeof ILLUSTRATIONS]>> = {
+  metier: ["On prépare tout selon votre métier.", "Prestations, durées et réglages pré-remplis.", "salon"],
+  fiche: ["On part de votre fiche Google.", "Nom, adresse, photos et horaires repris automatiquement.", "salon"],
+  infos: ["Vérifiez, on s’occupe du reste.", "Tout reste modifiable plus tard.", "salon"],
+  assemblage: ["Vérifiez, on s’occupe du reste.", "Tout reste modifiable plus tard.", "salon"],
+  horaires: ["Vos clients réservent sur vos horaires.", "Avec vos pauses, jour par jour.", "agenda"],
+  prestations: ["Vos prestations, vos prix.", "Le nom, la durée et le prix de chaque prestation.", "agenda"],
+  equipe: ["Chacun son agenda.", "Vos clients choisissent leur %membre%.", "agenda"],
+  alertes: ["Prévenu à chaque rendez-vous.", "Sur votre téléphone et par e-mail.", "publier"],
+  creation: ["Votre page prend forme.", "Vos horaires arrivent sur votre page.", "agenda"],
+  apercu: ["Voici ce que verront vos clients.", "Sur téléphone comme sur ordinateur.", "publier"],
+  paiement: ["%prix% par mois, sans engagement.", "Résiliable en un clic.", "publier"],
+};
+function Panneau({ etape, b, cree, prix }: { etape: Etape; b: Brouillon; cree: SalonCree | null; prix: string }) {
+  const groupe = GROUPE[etape]?.[1] ?? (etape === "creation" ? 3 : etape === "assemblage" ? 1 : 3);
+  const p = PANNEAU[etape];
   return (
-    <div className="pile">
-      <p className="surtitre" style={{ margin: 0 }}>{BRAND}</p>
-      <p className="titre-l" style={{ maxWidth: 420, margin: 0 }}>{textes[etape] ?? "Encore quelques secondes."}</p>
-      {b.nom ? <p className="secondaire" style={{ margin: 0 }}>{b.nom}{b.ville ? ` · ${b.ville}` : ""}</p> : null}
-    </div>
+    <>
+      <p className="marque">{BRAND}</p>
+      {etape === "enligne" && cree ? (
+        <div className="centre">
+          <ApercuTelephone salon={cree} petit />
+          <TitreDegressif texte={`${cree.nom} est en ligne.`} as="p" className="titre petit" />
+          <p className="lien-salon">{typeof window !== "undefined" ? `${window.location.host}/${cree.slug}` : `/${cree.slug}`}</p>
+        </div>
+      ) : p ? (
+        <>
+          <div className="texte">
+            <div aria-hidden="true" style={{ lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: ILLUSTRATIONS[p[2]] }} />
+            <TitreDegressif texte={p[0].replace("%prix%", prix)} as="p" className="titre" />
+            <p className="sous">{p[1].replace("%membre%", metier(b.trade).membre)}</p>
+          </div>
+          <ol className="etapes">
+            {["Votre salon", "Horaires et prestations", "Publier"].map((t, i) => (
+              <li key={t} data-etat={i + 1 < groupe ? "fait" : i + 1 === groupe ? "courant" : "a-venir"}>
+                <span className="num">{i + 1 < groupe ? <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg> : i + 1}</span>{t}
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : null}
+    </>
   );
 }
 
-function ApercuTelephone({ salon }: { salon: SalonCree }) {
+function ApercuTelephone({ salon, petit = false }: { salon: SalonCree; petit?: boolean }) {
   const semaine = semaineDepuisLignes(salon.heures);
   return (
-    <div className="gp-apercu" aria-label="Aperçu de votre page sur un téléphone">
+    <div className={`gp-apercu${petit ? " petit" : ""}`} aria-label="Aperçu de votre page sur un téléphone">
       <div className="ecran-tel">
         <PageSalon apercu
           salon={{ nom: salon.nom, metier: metier(salon.trade).label, ville: salon.ville, adresse: salon.adresse, telephone: salon.telephone, photos: salon.photos, ouverture: etatOuverture(semaine) }}

@@ -865,3 +865,44 @@ img { max-width: 100%; display: block; }
 .gp-partage { display: flex; width: 100%; }
 .gp-partage > * { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font: inherit; font-size: 12px; line-height: 1.5; color: var(--noir); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
 .gp-partage .rond { width: 52px; height: 52px; border-radius: 50%; background: var(--blanc); border: 1px solid var(--perle); display: flex; align-items: center; justify-content: center; }
+@media (min-width: 900px) {
+  /* Maquettes « Parcours gérant » ordinateur : panneau gris à gauche, étape (60 %) en carte à droite */
+  .gp { display: flex; height: 100dvh; overflow: hidden; background: var(--brume); }
+  .gp.sombre { background: var(--brume); }
+  .gp-panneau { flex: 1; min-width: 0; margin: 16px; border-radius: 24px; padding: 40px; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(150deg, #DCDCE0 0%, #EBEBED 50%, #F6F6F5 100%); color: var(--noir); overflow: hidden; }
+  .gp-panneau .marque { font-family: var(--police-titre); font-size: 22px; font-weight: 600; margin: 0; }
+  .gp-panneau .texte { display: flex; flex-direction: column; gap: 18px; }
+  .gp-panneau .texte > div { align-self: flex-start; }
+  .gp-panneau .titre { font-family: var(--police-titre); font-size: 38px; line-height: 1.04; letter-spacing: -0.025em; max-width: 560px; margin: 0; font-weight: 600; }
+  .gp-panneau .sous { font-size: 17px; line-height: 1.5; color: var(--graphite); max-width: 480px; margin: 0; }
+  .gp-panneau .etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .gp-panneau .etapes li { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--gris); line-height: 1.5; }
+  .gp-panneau .etapes .num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; border: 1px solid rgba(15,15,16,.25); }
+  .gp-panneau .etapes li[data-etat="courant"] { color: var(--noir); font-weight: 600; }
+  .gp-panneau .etapes li[data-etat="courant"] .num { background: var(--blanc); border: 1.5px solid var(--noir); color: var(--noir); }
+  .gp-panneau .etapes li[data-etat="fait"] { color: var(--noir); }
+  .gp-panneau .etapes li[data-etat="fait"] .num { background: var(--noir); border-color: var(--noir); }
+  .gp-panneau .centre { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .gp-apercu.petit { width: 183px; height: 410px; margin: 0; border-radius: 24px; overflow: hidden; box-shadow: 0 24px 50px rgba(15,15,16,.16); }
+  .gp-apercu.petit .ecran-tel { transform: scale(.5); box-shadow: none; }
+  .gp-etape { width: calc(60% - 16px); flex: none; margin: 16px 16px 16px 0; min-height: 0; padding: 0 94px; border-radius: 24px; background: var(--blanc-casse); box-shadow: 0 0 0 1px rgba(15,15,16,.05); overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; }
+  .gp.sombre .gp-etape { background: var(--noir); }
+  .gp-tete { display: contents; }
+  .gp-tete .progression { order: 1; padding: 26px 22px 0; }
+  .gp-tete .retour { order: 2; margin: auto 0 0 22px; }
+  .gp-etape > .gp-corps, .gp-etape > form.gp-corps { order: 3; margin-bottom: auto; padding-bottom: 24px; }
+  .gp-etape > .gp-tete + .gp-corps, .gp-etape > .gp-tete + form.gp-corps { padding-top: 14px; }
+  .gp-etape > .gp-corps:first-child { margin-top: auto; }
+  .gp-etape .cl-pied { position: sticky; left: auto; right: auto; bottom: 22px; margin: 24px -6px 0; }
+  .gp-enligne { margin: auto 0; padding-bottom: 24px; }
+  .gp-enligne .cl-pied { align-self: stretch; }
+  .gp-assemble { order: 3; justify-content: center; }
+  .gp-assemble .maquette { margin-top: 0; }
+  .gp-assemble .barre { position: static; width: 60%; margin-top: 40px; }
+  .gp.sombre .cl-pied { left: auto; right: auto; }
+}
+@media (min-width: 900px) {
+  .gp-panneau .centre { flex-direction: column; gap: 22px; text-align: center; }
+  .gp-panneau .titre.petit { font-size: 26px; }
+  .gp-panneau .lien-salon { margin: -12px 0 0; font-size: 13px; color: var(--gris); }
+}
