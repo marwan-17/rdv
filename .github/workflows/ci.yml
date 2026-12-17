@@ -45,3 +45,4 @@ jobs:
           $P -f supabase/tests/inscription_test.sql
           $P -f supabase/tests/reservation_test.sql
           $P -f supabase/tests/espace_test.sql
+          $P -f supabase/tests/admin_test.sql

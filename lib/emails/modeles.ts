@@ -257,3 +257,18 @@ export function changementOffre(p: { salon: Salon; vers: "Salon" | "Équipe"; nb
   ].join("");
   return { sujet, html: enveloppe({ apercu: "Ajustement au prorata sur la prochaine facture.", corps, pied: piedPro }), texte: `${sujet}. Prorata sur la prochaine facture.` };
 }
+
+/** L'équipe du produit a modifié l'espace d'un gérant (mode admin) : on le prévient, avec la liste. */
+export function modificationsAdmin(p: { salon: Salon; lignes: string[]; lienEspace: string }): Email {
+  const sujet = `Nous avons mis à jour votre espace ${p.salon.nom}`;
+  const corps = [
+    surtitre(`${p.salon.nom} · votre espace`),
+    titreDegressif("Votre espace a été mis à jour."),
+    paragraphe(`Comme convenu, l'équipe ${esc(BRAND)} a fait ces changements pour vous :`, { gris: true }),
+    encadre(p.lignes.map((l) => `• ${esc(l)}`).join("<br>")),
+    bouton("Voir mon espace", p.lienEspace, "blanc"),
+    paragraphe("Une question ou un changement qui ne vous convient pas ? Répondez simplement à cet e-mail.", { gris: true, taille: 13, marge: 0 }),
+  ].join("");
+  return { sujet, html: enveloppe({ apercu: `${p.lignes.length} changement${p.lignes.length > 1 ? "s" : ""} dans votre espace.`, corps, pied: piedPro }),
+    texte: `${sujet}\n\n${p.lignes.map((l) => `- ${l}`).join("\n")}\n\n${p.lienEspace}` };
+}
