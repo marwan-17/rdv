@@ -240,7 +240,7 @@ export function Reservation({ salon, demo = false, membreSlug }: { salon: SalonD
               <div className="duo">
                 <a className="btn" target="_blank" rel="noopener"
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${salon.name} ${salon.address} ${salon.city}`)}`}>Itinéraire</a>
-                <a className="btn" href={demo ? "#" : `/rdv/${resultat.token}`}>Modifier ou annuler</a>
+                <a className="btn" href={demo ? "/design/rdv" : `/rdv/${resultat.token}`}>Modifier ou annuler</a>
               </div>
             </div>
           </div>
