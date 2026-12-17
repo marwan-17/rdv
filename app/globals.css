@@ -471,8 +471,8 @@ img { max-width: 100%; display: block; }
   .page-client.ordi .galerie .une img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .page-client.ordi .galerie .une .vide { position: absolute; left: 40px; bottom: 32px; font-family: var(--police-titre); font-size: 56px; font-weight: 300; letter-spacing: -0.02em; }
   .page-client.ordi .galerie .compteur { position: absolute; top: 18px; right: 18px; padding: 6px 12px; border-radius: 999px; background: rgba(15,15,16,.55); color: var(--blanc); font-size: 13px; }
-  .page-client.ordi .galerie .vignettes { height: 150px; flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .page-client.ordi .galerie .vignettes img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; display: block; }
+  .page-client.ordi .galerie .vignettes { height: clamp(90px, 18dvh, 150px); flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 12px; overflow: hidden; }
+  .page-client.ordi .galerie .vignettes img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; border-radius: 14px; display: block; }
   .page-client.ordi .galerie.resume { position: relative; margin: 16px; padding: 0; border-radius: 24px; overflow: hidden; background: linear-gradient(160deg, var(--perle), var(--graphite)); }
   .page-client.ordi .galerie.resume > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .page-client.ordi .galerie.resume .degrade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,15,16,0) 40%, rgba(15,15,16,.55)); }
