@@ -1169,7 +1169,10 @@ img { max-width: 100%; display: block; }
   .es-agenda .es-filtres { align-self: flex-start; gap: 6px; padding: 0; background: none; }
   .es-agenda .es-filtres button { flex: none; padding: 8px 13px; font-size: 13px; background: var(--blanc); border: 1px solid var(--perle); }
   .es-agenda .es-filtres button[aria-selected="true"] { border-color: var(--noir); background: var(--noir); color: var(--blanc); }
-  .es-agenda .calendrier { margin: 0; padding: 0; overflow: visible; }
+  .es-agenda .calendrier { margin: 0; padding: 20px 20px 16px; overflow: visible; background: var(--blanc); border: 1px solid var(--perle); border-radius: 24px; }
+  .es-agenda .cal-entete { background: var(--blanc); }
+  .es-agenda .cal-heures em { background: var(--blanc); }
+  .es-agenda .cal-ferme { background: repeating-linear-gradient(135deg, var(--brume) 0 6px, var(--blanc) 6px 12px); }
   .es-agenda .cal-entete, .es-agenda .cal-corps { grid-template-columns: 48px repeat(var(--colonnes), minmax(0, 1fr)); min-width: 0; column-gap: 8px; }
   .es-agenda .cal-entete > span { display: flex; align-items: center; gap: 8px; padding: 0 0 4px; font-size: 13px; font-weight: 500; color: var(--noir); }
   .es-agenda .cal-entete > span .mini-rond { display: flex; width: 24px; height: 24px; font-size: 11px; font-weight: 600; font-style: normal; }
