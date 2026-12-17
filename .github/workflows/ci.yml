@@ -43,3 +43,4 @@ jobs:
           $P -f supabase/seed/preprod.sql
           $P -f supabase/tests/rls_test.sql
           $P -f supabase/tests/inscription_test.sql
+          $P -f supabase/tests/reservation_test.sql

@@ -446,3 +446,44 @@ img { max-width: 100%; display: block; }
 .lien-page span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mobile-seul { display: block; }
 @media (min-width: 900px) { .mobile-seul { display: none; } }
+
+/* ---------- Réservation ---------- */
+.puces-membres { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.puces-membres::-webkit-scrollbar { display: none; }
+.puce-membre { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: var(--toucher); padding: 4px 14px 4px 4px; border-radius: var(--r-pilule); border: 1px solid var(--perle); background: var(--blanc); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; color: var(--noir); }
+.puce-membre[aria-checked="true"] { border: 1.5px solid var(--noir); }
+.puce-membre .avatar { width: 34px; height: 34px; font-size: 13px; }
+.avatar.clair { background: var(--brume); color: var(--noir); }
+.bande-jours { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.bande-jours::-webkit-scrollbar { display: none; }
+.jour-pastille { flex: none; width: 58px; height: 68px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 18px; border: 1px solid var(--perle); background: var(--blanc); cursor: pointer; font: inherit; color: var(--noir); }
+.jour-pastille .court { font-size: 12px; color: var(--gris); }
+.jour-pastille .numero { font-family: var(--police-titre); font-size: 20px; font-weight: 600; }
+.jour-pastille[aria-selected="true"] { background: var(--noir); border-color: var(--noir); color: var(--blanc); }
+.jour-pastille[aria-selected="true"] .court { color: var(--gris-clair); }
+.grande-heure { font-family: var(--police-titre); font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
+.recap { display: flex; flex-direction: column; border-radius: var(--r-carte); background: var(--blanc); border: 1px solid var(--perle); }
+.recap > div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 18px; border-bottom: 1px solid var(--brume); font-size: 15px; }
+.recap > div:last-child { border-bottom: 0; }
+.recap dt { color: var(--gris); }
+.recap dd { margin: 0; text-align: right; font-weight: 500; }
+.etoiles { display: flex; gap: 6px; }
+.etoiles a, .etoiles button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--noir); cursor: pointer; }
+.page-client { min-height: 100dvh; background: var(--blanc-casse); }
+@media (min-width: 900px) {
+  .page-client.ordi { display: grid; grid-template-columns: 1fr 480px; gap: var(--s4); padding: var(--s4); background: var(--brume); min-height: 100dvh; }
+}
+.pied-collant { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5; margin-top: auto; }
+.page-client .galerie { display: none; }
+.colonne-resa { min-height: 100dvh; display: flex; flex-direction: column; }
+.colonne-resa > .colonne { flex: 1; }
+@media (min-width: 900px) {
+  .page-client.ordi .galerie { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: var(--s4); height: calc(100dvh - 2 * var(--s4)); position: sticky; top: var(--s4); }
+  .page-client.ordi .galerie img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-carte); min-height: 0; }
+  .page-client.ordi .galerie img.grande { grid-column: 1 / -1; grid-row: span 2; }
+  .page-client.ordi .galerie-vide { grid-column: 1 / -1; grid-row: 1 / -1; border-radius: var(--r-carte); background: linear-gradient(160deg, var(--perle), var(--blanc-casse)); display: flex; align-items: flex-end; padding: var(--s10); }
+  .page-client.ordi .galerie-vide span { font-family: var(--police-titre); font-size: 56px; font-weight: 300; letter-spacing: -0.02em; color: var(--noir); }
+  .page-client.ordi .colonne-resa { min-height: calc(100dvh - 2 * var(--s4)); background: var(--blanc-casse); border-radius: var(--r-carte); overflow: hidden; }
+  .page-client.ordi .page-salon .photos { display: none; }
+  .page-client.ordi .page-salon .feuille { margin-top: 0; padding-top: var(--s8); }
+}
