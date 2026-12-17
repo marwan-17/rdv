@@ -627,7 +627,7 @@ function EtapeHoraires({ b, setB, aller, erreur, setErreur }: PropsEtape) {
       <TitreDegressif texte={"Vos horaires d’ouverture."} className="gp-titre" />
       {b.horairesGoogle ? <span className="gp-puce">Repris de votre fiche Google</span> : null}
       <EditeurSemaine semaine={b.semaine} onChange={(semaine) => setB({ ...b, semaine })} onErreur={setErreur} />
-      <p className="gp-note gauche">Ajoutez une pause en touchant un jour. Congés et jours fériés : plus tard.</p>
+      <p className="gp-note gauche">Touchez une heure pour la changer. Congés et jours fériés : plus tard.</p>
       {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
       <div className="cl-pied">
         <DoublePilule gauche="Horaires et prestations" droite="2 sur 3">

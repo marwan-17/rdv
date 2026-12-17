@@ -152,7 +152,7 @@ function HorairesSalon({ retour }: { retour: string }) {
   }
   return (
     <div className="pile colonne-reglage">
-      <Entete titre="Vos horaires." intro="Ajoutez une pause en touchant « + Pause ». Les barbiers aux horaires personnalisés ne changent pas." retour={retour} />
+      <Entete titre="Vos horaires." intro="Touchez une heure pour la changer. Les barbiers aux horaires personnalisés ne changent pas." retour={retour} />
       {s ? <EditeurSemaine semaine={s} onChange={changer} onErreur={setErreur} /> : <p className="legende">Chargement…</p>}
       {erreur ? <p className="message erreur" role="alert">{erreur}</p> : pied}
     </div>
