@@ -40,6 +40,13 @@ export function Accueil() {
         <TitreDegressif texte={`Bonjour ${ctx.moi.first_name}.`} />
       </div>
 
+      {ctx.gerant && ctx.abonnement && ctx.abonnement.etat !== "ok" && ctx.abonnement.status !== "offert" ? (
+        <a className="message erreur" href={lien("reglages/abonnement")} style={{ textDecoration: "none" }}>
+          {ctx.abonnement.etat === "relance" ? "Le dernier paiement n'est pas passé. Mettez à jour votre carte avant la fermeture des réservations. ›"
+            : "Réservation en ligne fermée : abonnement à régler. Vos rendez-vous restent visibles ici. ›"}
+        </a>
+      ) : null}
+
       <div className="tableau">
         <div className="pile">
           <div className="carte-noire">

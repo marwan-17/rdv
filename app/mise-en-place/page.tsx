@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 
 // Inscription du gérant après la connexion : métier, fiche, horaires, prestations, équipe, aperçu, publication.
 // Un salon déjà publié renvoie vers l'espace ; un salon créé mais pas publié reprend à l'aperçu.
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ paiement?: string }> }) {
+  const { paiement } = await searchParams;
   const supabase = await supabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/connexion");
@@ -24,7 +25,7 @@ export default async function Page() {
 
   type B = { id: string; slug: string; name: string; trade: string; address: string; postal_code: string; city: string; phone: string; photos: string[]; status: string };
   const b = (lien?.businesses ?? null) as unknown as B | null;
-  if (b?.status === "published") redirect("/espace");
+  if (b?.status === "published" && paiement !== "ok") redirect("/espace");
 
   let salon: SalonCree | null = null;
   if (b) {
@@ -45,5 +46,6 @@ export default async function Page() {
   const prenom = (user.user_metadata?.full_name as string | undefined)?.split(" ")[0]
     ?? (user.user_metadata?.name as string | undefined)?.split(" ")[0]
     ?? "";
-  return <MiseEnPlace salonCree={salon} prenomCompte={prenom} site={siteUrl()} />;
+  const etat = paiement === "ok" && b ? (b.status === "published" ? "publie" : "attente") : undefined;
+  return <MiseEnPlace salonCree={salon} prenomCompte={prenom} site={siteUrl()} paiement={etat} />;
 }

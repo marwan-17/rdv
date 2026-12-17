@@ -42,7 +42,7 @@ export type Contexte = {
   gerant: boolean;
   membres: Membre[];        // actifs, dans l'ordre
   prestations: Prestation[]; // actives
-  abonnement: { plan: "salon" | "equipe" | null; status: string; current_period_end: string | null } | null;
+  abonnement: { plan: "salon" | "equipe" | null; status: string; current_period_end: string | null; etat?: "ok" | "relance" | "ferme" | "hors_ligne" } | null;
 };
 
 /** Toutes les lectures et écritures de l'espace (Supabase en vrai, mémoire en démo). */

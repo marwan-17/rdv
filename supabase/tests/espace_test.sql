@@ -12,6 +12,7 @@ insert into public.members (id, business_id, user_id, first_name, role, slug, em
   ('61000000-0000-0000-0000-000000000002', '60000000-0000-0000-0000-000000000001', null, 'Yanis', 'staff', 'yanis', 'yanis@exemple.fr');
 insert into public.member_hours (member_id, weekday, starts, ends)
 select m, d, '09:00', '12:00' from unnest(array['61000000-0000-0000-0000-000000000001','61000000-0000-0000-0000-000000000002']::uuid[]) m, generate_series(0, 6) d;
+insert into public.billing (business_id, status) select id, 'offert' from public.businesses where slug in ('test-resa', 'test-brouillon', 'test-espace');
 insert into public.services (id, business_id, title, duration_min, price_cents) values
   ('62000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000001', 'Coupe', 30, 2000);
 

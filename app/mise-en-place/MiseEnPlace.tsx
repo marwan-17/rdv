@@ -69,7 +69,9 @@ const MESSAGES: Record<string, string> = {
   NO_HOURS: "Indiquez au moins un jour d'ouverture.",
 };
 
-export function MiseEnPlace({ salonCree, prenomCompte, demo = false }: { salonCree: SalonCree | null; prenomCompte: string; site?: string; demo?: boolean }) {
+export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }: {
+  salonCree: SalonCree | null; prenomCompte: string; site?: string; demo?: boolean; paiement?: "attente" | "publie";
+}) {
   const router = useRouter();
   const [b, setB] = useState<Brouillon>(() => brouillonInitial(prenomCompte));
   const [cree, setCree] = useState<SalonCree | null>(salonCree);
@@ -82,7 +84,8 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false }: { salonCr
   // Brouillon gardé sur l'appareil : on reprend là où on s'était arrêté.
   useEffect(() => {
     if (salonCree) {
-      setB((x) => ({ ...x, etape: "apercu" }));
+      setB((x) => ({ ...x, etape: paiement === "publie" ? "enligne" : "apercu" }));
+      if (paiement === "publie") localStorage.removeItem(cleBrouillon);
     } else {
       try {
         const brut = localStorage.getItem(cleBrouillon);
@@ -94,7 +97,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false }: { salonCr
       } catch { /* brouillon illisible : on repart de zéro */ }
     }
     setCharge(true);
-  }, [salonCree, prenomCompte, cleBrouillon]);
+  }, [salonCree, prenomCompte, cleBrouillon, paiement]);
   useEffect(() => {
     if (charge && !cree) localStorage.setItem(cleBrouillon, JSON.stringify(b));
   }, [b, charge, cree, cleBrouillon]);
@@ -123,6 +126,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false }: { salonCr
 
   const m = metier(b.trade);
   const groupe = GROUPE[b.etape];
+  const prixAffiche = b.equipe.filter((x) => x.first_name.trim()).length >= 4 ? "29,99 €" : "19,99 €";
 
   async function creer() {
     const prestations = b.prestations.map((p) => ({ title: p.title.trim(), duration_min: p.duration_min, price_cents: versPrix(p.prix) }));
@@ -162,11 +166,24 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false }: { salonCr
     if (!cree) return;
     setOccupe(true);
     setErreur("");
+    if (!demo) {
+      // Abonnement d'abord : Stripe publie la page dès le paiement reçu.
+      const r = await fetch("/api/abonnement/checkout", { method: "POST" }).then((x) => x.json()).catch(() => null);
+      if (r?.url) { window.location.href = r.url; return; }
+      if (!r || (!r.sansStripe && !r.dejaPaye)) { setOccupe(false); return setErreur("Le paiement n'a pas pu s'ouvrir. Réessayez dans un instant."); }
+    }
     const { error } = demo ? { error: null } : await supabaseBrowser().rpc("publier_salon", { b: cree.id });
     setOccupe(false);
     if (error) return setErreur("La publication n'a pas abouti. Réessayez dans un instant.");
     aller("enligne");
   }
+
+  // Retour de Stripe : on attend que le paiement soit confirmé (quelques secondes), puis la page est en ligne.
+  useEffect(() => {
+    if (paiement !== "attente") return;
+    const t = setInterval(() => router.refresh(), 2500);
+    return () => clearInterval(t);
+  }, [paiement, router]);
 
   if (!charge) return <main className="partage" />;
 
@@ -260,10 +277,16 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false }: { salonCr
               <p className="secondaire" style={{ margin: 0 }}>C&apos;est exactement ce que verront vos clients.</p>
               <div className="mobile-seul"><ApercuTelephone salon={cree} /></div>
               {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
-              <DoublePilule gauche="Votre page" droite={cree.slug}>
-                <Bouton bloc variante="rose" onClick={publier} disabled={occupe}>{occupe ? "Publication…" : "Publier ma page"}</Bouton>
-              </DoublePilule>
-              <p className="legende" style={{ margin: 0 }}>L&apos;abonnement (19,99 € / mois, 29,99 € dès 4 {m.membres}) sera demandé ici avant la mise en ligne définitive.</p>
+              {paiement === "attente" ? (
+                <p className="message" role="status">Paiement reçu. Votre page se met en ligne, cela prend quelques secondes…</p>
+              ) : (
+                <>
+                  <DoublePilule gauche="Votre page" droite={cree.slug}>
+                    <Bouton bloc variante="rose" onClick={publier} disabled={occupe}>{occupe ? "Ouverture du paiement…" : `Payer et publier · ${prixAffiche} / mois`}</Bouton>
+                  </DoublePilule>
+                  <p className="legende" style={{ margin: 0 }}>Sans engagement, résiliable à tout moment. {prixAffiche === "19,99 €" ? `29,99 € / mois dès 4 ${m.membres}. ` : ""}TVA non applicable, art. 293 B du CGI. Paiement sécurisé par Stripe.</p>
+                </>
+              )}
             </>
           )}
 

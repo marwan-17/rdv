@@ -593,23 +593,42 @@ function Regles({ retour }: { retour: string }) {
 
 /* ---------- Abonnement ---------- */
 function Abonnement({ retour }: { retour: string }) {
-  const { ctx } = useEspace();
-  const equipe = ctx.membres.length >= 4;
+  const { ctx, demo } = useEspace();
+  const [occupe, setOccupe] = useState(false);
+  const [erreur, setErreur] = useState("");
+  const equipe = ctx.membres.filter((m) => m.bookable).length >= 4;
   const a = ctx.abonnement;
-  const actif = a?.status === "active";
+  const etat = a?.etat ?? "ferme";
+  const libelle = a?.status === "offert" ? "Offert" : etat === "ok" ? "Actif" : etat === "relance" || a?.status === "past_due" || a?.status === "unpaid" ? "Paiement en échec" : "À activer";
+  async function ouvrir(chemin: "portail" | "checkout") {
+    if (demo) return setErreur("Démo : le paiement s'ouvre sur le vrai espace.");
+    setOccupe(true); setErreur("");
+    const r = await fetch(`/api/abonnement/${chemin}`, { method: "POST" }).then((x) => x.json()).catch(() => null);
+    if (r?.url) { window.location.href = r.url; return; }
+    setOccupe(false);
+    setErreur(r?.dejaPaye ? "Votre abonnement est déjà actif." : "Le paiement n'est pas encore disponible. Réessayez plus tard.");
+  }
   return (
     <div className="pile colonne-reglage">
       <Entete titre="Abonnement." retour={retour} />
       <div className="carte bord pile serree">
         <div className="rang" style={{ justifyContent: "space-between" }}>
           <span className="legende">Abonnement</span>
-          <span className={`badge ${actif ? "ouvert" : "ferme"}`}><span className="point" />{actif ? "Actif" : a?.status === "past_due" || a?.status === "unpaid" ? "Paiement en échec" : "À activer"}</span>
+          <span className={`badge ${etat === "ok" ? "ouvert" : "ferme"}`}><span className="point" />{libelle}</span>
         </div>
         <span className="titre-l chiffre">{equipe ? "29,99 €" : "19,99 €"} <span className="secondaire titre-s">/ mois</span></span>
-        <span className="legende">Offre {equipe ? "Équipe · dès 4 barbiers" : "Salon · 1 à 3 barbiers"}{a?.current_period_end ? ` · prochain prélèvement le ${jourCourtIso(a.current_period_end)}` : ""}</span>
+        <span className="legende">Offre {equipe ? "Équipe · dès 4 barbiers" : "Salon · 1 à 3 barbiers"}{a?.current_period_end && etat === "ok" ? ` · prochain prélèvement le ${jourCourtIso(a.current_period_end)}` : ""}</span>
       </div>
+      {etat === "relance" ? <p className="message erreur" style={{ margin: 0 }}>Le dernier paiement n&apos;est pas passé. Mettez à jour votre carte : sans paiement, la réservation en ligne se ferme 7 jours après l&apos;échec.</p> : null}
+      {etat === "ferme" && a?.status !== "none" ? <p className="message erreur" style={{ margin: 0 }}>Réservation en ligne fermée faute de paiement. Votre agenda reste accessible. Mettez à jour votre carte pour rouvrir.</p> : null}
       {!equipe ? <p className="secondaire" style={{ margin: 0 }}>Dès le 4<sup>e</sup> barbier, vous passez à l&apos;offre Équipe (29,99 € / mois). Le changement est automatique, au prorata.</p> : null}
-      <p className="legende" style={{ margin: 0 }}>Carte bancaire, factures et résiliation : bientôt ici. TVA non applicable, art. 293 B du CGI.</p>
+      {a?.status === "offert" ? null : a?.status === "none" || a?.status === "canceled" ? (
+        <Bouton bloc disabled={occupe} onClick={() => ouvrir("checkout")}>{occupe ? "Ouverture…" : "Activer l'abonnement"}</Bouton>
+      ) : (
+        <Bouton variante="secondaire" bloc disabled={occupe} onClick={() => ouvrir("portail")}>{occupe ? "Ouverture…" : "Carte bancaire, factures, résiliation"}</Bouton>
+      )}
+      {erreur ? <p className="message" role="status" style={{ margin: 0 }}>{erreur}</p> : null}
+      <p className="legende" style={{ margin: 0 }}>Paiement sécurisé par Stripe. TVA non applicable, art. 293 B du CGI.</p>
     </div>
   );
 }

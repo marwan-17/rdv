@@ -12,6 +12,8 @@ function ok<T>(r: { data: T | null; error: { message: string } | null }): T {
 }
 
 /** Accès réel : tout passe par les droits Supabase (RLS) et les fonctions de la migration 0005. */
+const synchroOffre = () => fetch("/api/abonnement/synchro", { method: "POST" }).catch(() => {});
+
 export function apiSupabase(ctx: Contexte): Api {
   const sb = supabaseBrowser();
   const b = ctx.salon.id;
@@ -79,13 +81,16 @@ export function apiSupabase(ctx: Contexte): Api {
     },
     async ajouterMembre(prenom, email) {
       const id = ok(await sb.rpc("ajouter_membre", { b, p_first_name: prenom, p_email: email || null })) as string;
+      await synchroOffre();
       return ok(await sb.from("members").select(COLONNES_MEMBRE).eq("id", id).single<Membre>());
     },
     async majMembre(id, p) {
       ok(await sb.from("members").update(p).eq("id", id));
+      if ("bookable" in p) await synchroOffre();
     },
     async retirerMembre(id) {
       ok(await sb.rpc("retirer_membre", { p_member: id }));
+      await synchroOffre();
     },
     async inviter(membre, email) {
       const r = await fetch("/api/equipe/inviter", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ membre, email }) });

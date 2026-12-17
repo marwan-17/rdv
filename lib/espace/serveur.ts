@@ -32,12 +32,13 @@ export async function chargerContexte(): Promise<Contexte | null> {
     const { data: h } = await sb.rpc("horaires_salon", { b: salon.id });
     salon.options = { ...(salon.options ?? {}), hours: h ?? [] };
   }
+  const etat = moi.role === "owner" ? (await sb.rpc("etat_abonnement", { b: salon.id })).data as string | null : null;
   return {
     salon,
     moi,
     gerant: moi.role === "owner",
     membres: membres ?? [moi],
     prestations: prestations ?? [],
-    abonnement: abonnement as Contexte["abonnement"],
+    abonnement: moi.role === "owner" ? { plan: null, status: "none", current_period_end: null, ...(abonnement ?? {}), etat: (etat ?? "ferme") as "ok" } : null,
   };
 }

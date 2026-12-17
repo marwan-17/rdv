@@ -124,6 +124,11 @@ begin
   end loop;
 end $$;
 
+-- Salons de démonstration : abonnement offert (sinon la réservation serait fermée).
+insert into public.billing (business_id, status)
+select id, 'offert' from public.businesses where slug in ('maison-fade', 'barbier-du-port')
+on conflict (business_id) do update set status = 'offert';
+
 select b.slug,
        (select count(*) from public.members where business_id = b.id) as membres,
        (select count(*) from public.customers where business_id = b.id) as clients,

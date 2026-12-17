@@ -10,6 +10,7 @@ insert into public.members (id, business_id, first_name, role, slug) values
   ('51000000-0000-0000-0000-000000000002', '50000000-0000-0000-0000-000000000001', 'Yanis', 'staff', 'yanis');
 insert into public.member_hours (member_id, weekday, starts, ends)
 select m, d, '09:00', '12:00' from unnest(array['51000000-0000-0000-0000-000000000001','51000000-0000-0000-0000-000000000002']::uuid[]) m, generate_series(0, 6) d;
+insert into public.billing (business_id, status) select id, 'offert' from public.businesses where slug in ('test-resa', 'test-brouillon', 'test-espace');
 insert into public.services (id, business_id, title, duration_min, price_cents) values
   ('52000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', 'Coupe', 30, 2000);
 
@@ -135,6 +136,24 @@ do $$ begin
   exception when insufficient_privilege then null; end;
   begin perform public.creneaux_libres('50000000-0000-0000-0000-000000000001', '52000000-0000-0000-0000-000000000001', null, current_date, current_date); assert false;
   exception when insufficient_privilege then null; end;
+end $$;
+
+-- Impayés : relance (< 7 j) tout marche ; 7 à 30 j réservation fermée ; > 30 j page retirée.
+reset role;
+do $$
+declare b uuid := '50000000-0000-0000-0000-000000000001';
+begin
+  update public.billing set status = 'past_due', past_due_since = now() - interval '2 days' where business_id = b;
+  assert public.etat_abonnement(b) = 'relance' and public.reservable(b);
+  update public.billing set past_due_since = now() - interval '10 days' where business_id = b;
+  assert public.etat_abonnement(b) = 'ferme' and not public.reservable(b);
+  assert public.salon_public('test-resa') is not null, 'page cachée trop tôt';
+  update public.billing set past_due_since = now() - interval '31 days' where business_id = b;
+  assert public.salon_public('test-resa') is null, 'page encore visible à J+31';
+  update public.billing set status = 'active', past_due_since = null where business_id = b;
+  assert public.reservable(b);
+  delete from public.billing where business_id = b;
+  assert public.etat_abonnement(b) = 'ferme' and not public.reservable(b), 'jamais payé = réservation fermée';
 end $$;
 
 select 'Tous les tests de réservation sont passés' as resultat;
