@@ -156,7 +156,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
     localStorage.removeItem(cleBrouillon);
     const res = data as { id: string; slug: string };
     setCree({
-      id: res.id, slug: res.slug, nom: b.nom.trim(), trade: b.trade, adresse: b.adresse, ville: b.ville, telephone: b.tel, photos: [],
+      id: res.id, slug: res.slug, nom: b.nom.trim(), trade: b.trade, adresse: b.adresse, ville: b.ville, telephone: b.tel, photos: demo ? ["/demo/maison-fade-1.jpg", "/demo/maison-fade-2.jpg", "/demo/maison-fade-3.jpg", "/demo/maison-fade-4.jpg"] : [],
       prestations: prestations.map((p, i) => ({ id: String(i), ...p })), heures: hours,
     });
     setB((x) => ({ ...x, etape: "apercu" }));

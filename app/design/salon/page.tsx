@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Démo page salon", robots: { index: 
 
 const SALON: SalonData = {
   id: "demo", slug: "maison-fade", name: "Maison Fade", trade: "barbier", address: "8 rue Mercière", postal_code: "69002", city: "Lyon 2e",
-  phone: "04 78 12 34 56", photos: [], socials: { instagram: "https://instagram.com/" }, google_review_url: "https://www.google.com/maps",
+  phone: "04 78 12 34 56", photos: ["/demo/maison-fade-1.jpg", "/demo/maison-fade-2.jpg", "/demo/maison-fade-3.jpg", "/demo/maison-fade-4.jpg"], socials: { instagram: "https://instagram.com/" }, google_review_url: "https://www.google.com/maps",
   booking_days: 30, cancel_notice_minutes: 120, reservable: true,
   services: [
     { id: "s1", title: "Coupe homme", duration_min: 30, price_cents: 2000 },

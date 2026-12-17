@@ -21,7 +21,7 @@ export function contexteDemo(qui: "gerant" | "barbier" = "gerant"): Contexte {
   return {
     salon: {
       id: "demo", slug: "maison-fade", name: "Maison Fade", trade: "barbier", address: "8 rue Mercière", postal_code: "69002", city: "Lyon",
-      phone: "0478123456", photos: [], socials: { instagram: "maisonfade" },
+      phone: "0478123456", photos: ["/demo/maison-fade-1.jpg", "/demo/maison-fade-2.jpg", "/demo/maison-fade-3.jpg", "/demo/maison-fade-4.jpg"], socials: { instagram: "maisonfade" },
       google_review_url: null, min_notice_minutes: 60, booking_days: 30, cancel_notice_minutes: 120,
       options: { alerts: { email: true, push: true }, hours: HEURES }, status: "published",
     },
