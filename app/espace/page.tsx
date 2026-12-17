@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 
 export const metadata: Metadata = { title: "Mon espace", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-type Lien = { id: string; business_id: string; first_name: string; role: "owner" | "staff"; businesses: { name: string; slug: string; city: string } | null };
+type Lien = { id: string; business_id: string; first_name: string; role: "owner" | "staff"; businesses: { name: string; slug: string; city: string; status: string } | null };
 
 // Espace provisoire de la phase 1 : vérifie la connexion et les données visibles selon le rôle.
 // L'accueil, l'agenda et les réglages arrivent en phase 4.
@@ -14,9 +15,12 @@ export default async function Espace() {
   const { data: { user } } = await supabase.auth.getUser();
   const { data: liens } = await supabase
     .from("members")
-    .select("id, business_id, first_name, role, businesses(name, slug, city)")
+    .select("id, business_id, first_name, role, businesses(name, slug, city, status)")
     .eq("user_id", user!.id)
     .returns<Lien[]>();
+  // Pas encore de salon, ou salon créé mais pas publié : on (re)part à la mise en place.
+  const proprio = (liens ?? []).find((l) => l.role === "owner");
+  if ((liens ?? []).length === 0 || proprio?.businesses?.status === "draft") redirect("/mise-en-place");
   const { data: admin } = await supabase.from("admins").select("user_id").maybeSingle();
 
   const compteurs = await Promise.all((liens ?? []).map(async (l) => {

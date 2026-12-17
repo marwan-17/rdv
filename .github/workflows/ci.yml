@@ -42,3 +42,4 @@ jobs:
           for f in supabase/migrations/*.sql; do $P -f "$f"; done
           $P -f supabase/seed/preprod.sql
           $P -f supabase/tests/rls_test.sql
+          $P -f supabase/tests/inscription_test.sql

@@ -8,10 +8,13 @@ export default function Accueil() {
       <div className="colonne" style={{ justifyContent: "center", flex: 1 }}>
         <p className="surtitre">{BRAND} · préproduction</p>
         <TitreDegressif texte="Vos clients réservent seuls." className="titre-xl" anime />
-        <p className="texte-l secondaire">Une page de réservation pour votre salon, prête en quelques minutes. Vos clients n&apos;installent rien.</p>
+        <p className="texte-l secondaire">Votre page de rendez-vous en ligne en 3 minutes. Sans engagement.</p>
         <div className="pile serree">
-          <a className="btn bloc" href="/connexion">Accéder à mon espace</a>
-          <a className="btn secondaire bloc" href="/design">Voir le design system</a>
+          <div className="double-pilule">
+            <div className="contexte"><span>Mise en place</span><strong>3 min</strong></div>
+            <a className="btn bloc" href="/connexion">Créer ma page</a>
+          </div>
+          <a className="btn lien" href="/connexion">J&apos;ai déjà un compte</a>
         </div>
       </div>
     </main>

@@ -34,7 +34,7 @@ export function Creneaux({ heures, choisi, pris = [], onChoisir }: { heures: str
       {heures.map((h) => (
         <button key={h} type="button" className="creneau" role="option" aria-selected={choisi === h} aria-pressed={choisi === h}
           disabled={pris.includes(h)} onClick={() => onChoisir(h)}>
-          {h.replace(/^0/, "").replace(":", "h").replace(/h00$/, "h")}
+          {h.replace(/^0/, "")}
         </button>
       ))}
     </div>
