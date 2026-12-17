@@ -430,7 +430,8 @@ img { max-width: 100%; display: block; }
 .lien-page { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 10px 18px; border-radius: var(--r-pilule); background: var(--blanc); border: 1px solid var(--perle); font-weight: 500; overflow: hidden; }
 .lien-page span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mobile-seul { display: block; }
-@media (min-width: 900px) { .mobile-seul { display: none; } }
+.mobile-seul-inline { display: inline; }
+@media (min-width: 900px) { .mobile-seul, .mobile-seul-inline { display: none; } }
 
 /* ---------- Réservation ---------- */
 .puces-membres { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }

@@ -257,7 +257,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
             <TitreDegressif texte={"Comment vous prévenir\u00a0?"} className="gp-titre" />
             <p className="gp-sous">À chaque nouveau rendez-vous ou annulation.</p>
             <label className="gp-ligne">
-              <span className="texte"><strong>Sur ce téléphone</strong><span>Une alerte instantanée, gratuite</span></span>
+              <span className="texte"><strong><span className="mobile-seul-inline">Sur ce téléphone</span><span className="ordi-seul-inline">Sur cet ordinateur</span></strong><span>Une alerte instantanée, gratuite</span></span>
               <span className="bascule"><input type="checkbox" role="switch" checked={b.alertes.push} onChange={(e) => setB({ ...b, alertes: { ...b.alertes, push: e.target.checked } })} /><span className="piste" aria-hidden="true" /></span>
             </label>
             <label className="gp-ligne">
