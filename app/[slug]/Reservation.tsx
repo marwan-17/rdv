@@ -35,7 +35,9 @@ const MESSAGES: Record<string, string> = {
   BOOKING_CLOSED: "La réservation en ligne est fermée pour le moment. Appelez le salon.",
 };
 
-export function Reservation({ salon, demo = false }: { salon: SalonData; demo?: boolean }) {
+export function Reservation({ salon, demo = false, membreSlug }: { salon: SalonData; demo?: boolean; membreSlug?: string }) {
+  // Lien perso d'un barbier (/salon/prenom) : il est présélectionné.
+  const membrePerso = salon.members.find((x) => x.slug === membreSlug)?.id ?? null;
   const [etape, setEtape] = useState<Etape>("salon");
   const [service, setService] = useState<string | null>(null);
   const [prochain, setProchain] = useState<{ jour: string; heure: string } | null | undefined>(undefined);
@@ -67,13 +69,19 @@ export function Reservation({ salon, demo = false }: { salon: SalonData; demo?: 
     if (!service) return;
     let annule = false;
     setProchain(undefined);
-    charger(null).then((l) => {
+    charger(membrePerso).then((l) => {
       if (annule) return;
       const p = l[0];
       setProchain(p ? { jour: parisDay(new Date(p.starts_at)), heure: parisTime(new Date(p.starts_at)) } : null);
     }).catch(() => !annule && setProchain(null));
     return () => { annule = true; };
-  }, [service, charger]);
+  }, [service, charger, membrePerso]);
+
+  // Visite de la page (statistiques de « Ma page »).
+  useEffect(() => {
+    if (demo) return;
+    supabaseBrowser().rpc("compter_vue", { p_slug: salon.slug, p_membre: membreSlug ?? null }).then(() => {}, () => {});
+  }, [demo, salon.slug, membreSlug]);
 
   // Retour du téléphone = étape précédente.
   useEffect(() => {
@@ -146,7 +154,7 @@ export function Reservation({ salon, demo = false }: { salon: SalonData; demo?: 
             {etape === "creneau" && prestation && (
               <>
                 <TitreDegressif texte={"Quand venez-vous\u00a0?"} />
-                <ChoixCreneau membres={membres} resume={`${prestation.title} · ${libelleDuree(prestation.duration_min)}`}
+                <ChoixCreneau membres={membres} membreInitial={membres.some((x) => x.id === membrePerso) ? membrePerso : null} resume={`${prestation.title} · ${libelleDuree(prestation.duration_min)}`}
                   charger={charger} selection={sel} onSelection={setSel} />
                 {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
                 <div className="pied-collant">

@@ -20,10 +20,12 @@ function messageErreur(e: { status?: number; message?: string } | null, etape: "
  * Connexion et inscription sur le même écran, sans mot de passe :
  * Google, ou code à 6 chiffres reçu par e-mail (vérifié tout seul au 6e chiffre).
  */
-export function Connexion({ erreurLien }: { erreurLien: boolean }) {
+export function Connexion({ erreurLien, suite = "/espace", emailInitial = "", invitation = false }: {
+  erreurLien: boolean; suite?: string; emailInitial?: string; invitation?: boolean;
+}) {
   const router = useRouter();
   const [etape, setEtape] = useState<"email" | "code">("email");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(emailInitial);
   const [code, setCode] = useState("");
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState(erreurLien ? "Ce lien de connexion a expiré ou a déjà servi. Demandez un nouveau code." : "");
@@ -40,7 +42,7 @@ export function Connexion({ erreurLien }: { erreurLien: boolean }) {
     setErreur("");
     const { error } = await supabaseBrowser().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback`, queryParams: { prompt: "select_account" } },
+      options: { redirectTo: `${window.location.origin}/auth/callback?suite=${encodeURIComponent(suite)}`, queryParams: { prompt: "select_account" } },
     });
     if (error) {
       setOccupe(false);
@@ -56,7 +58,7 @@ export function Connexion({ erreurLien }: { erreurLien: boolean }) {
     setErreur("");
     const { error } = await supabaseBrowser().auth.signInWithOtp({
       email: adresse,
-      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback?suite=${encodeURIComponent(suite)}` },
     });
     setOccupe(false);
     if (error) return setErreur(messageErreur(error, "email"));
@@ -75,7 +77,7 @@ export function Connexion({ erreurLien }: { erreurLien: boolean }) {
       setCode("");
       return setErreur(messageErreur(error, "code"));
     }
-    router.replace("/espace");
+    router.replace(suite);
     router.refresh();
   }
 
@@ -83,9 +85,13 @@ export function Connexion({ erreurLien }: { erreurLien: boolean }) {
     <div className="pile" style={{ gap: 20 }}>
       {etape === "email" ? (
         <>
-          <Retour href="/" />
-          <TitreDegressif texte="Créons votre compte." />
-          <p className="secondaire" style={{ margin: 0 }}>Même écran pour vous reconnecter plus tard. Pas de mot de passe à retenir.</p>
+          {!invitation ? (
+            <>
+              <Retour href="/" />
+              <TitreDegressif texte="Créons votre compte." />
+              <p className="secondaire" style={{ margin: 0 }}>Même écran pour vous reconnecter plus tard. Pas de mot de passe à retenir.</p>
+            </>
+          ) : null}
           <Bouton bloc onClick={google} disabled={occupe}>
             <LogoGoogle /> Continuer avec Google
           </Bouton>
@@ -97,7 +103,7 @@ export function Connexion({ erreurLien }: { erreurLien: boolean }) {
               {occupe ? "Envoi…" : "Recevoir un code par e-mail"}
             </Bouton>
           </form>
-          <p className="legende" style={{ margin: 0 }}>Recommandé : avec Google, on retrouve votre fiche et vos horaires tout seuls.</p>
+          {!invitation ? <p className="legende" style={{ margin: 0 }}>Recommandé : avec Google, on retrouve votre fiche et vos horaires tout seuls.</p> : null}
         </>
       ) : (
         <>

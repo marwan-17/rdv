@@ -8,6 +8,7 @@ import { Choix, Progression } from "@/components/ui/Choix";
 import { DoublePilule } from "@/components/ui/DoublePilule";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { PageSalon } from "@/components/salon/PageSalon";
+import { EditeurSemaine } from "@/components/espace/EditeurSemaine";
 import {
   METIERS, metier, DUREES, libelleDuree, SEMAINE_TYPE, JOURS, ORDRE_JOURS,
   verifierSemaine, semaineDepuisGoogle, type Semaine,
@@ -413,53 +414,11 @@ type PropsEtape = {
 };
 
 function EtapeHoraires({ b, setB, aller, erreur, setErreur }: PropsEtape) {
-  function maj(j: number, plages: Semaine[number]) {
-    const s = b.semaine.map((x) => [...x]);
-    s[j] = plages;
-    setB({ ...b, semaine: s });
-  }
   return (
     <>
       <TitreDegressif texte={"Vos horaires d'ouverture."} />
       <p className="secondaire" style={{ margin: 0 }}>{b.horairesGoogle ? "Repris de votre fiche Google." : "Ajustez vos jours et heures. Ajoutez une pause si besoin."}</p>
-      <div className="carte bord" style={{ padding: "4px 16px" }}>
-        {ORDRE_JOURS.map((j) => {
-          const plages = b.semaine[j] ?? [];
-          return (
-            <div key={j} className="jour">
-              <span className="nom">{JOURS[j]}</span>
-              <div className="plages">
-                {plages.length === 0 ? (
-                  <div className="plage">
-                    <span className="secondaire" style={{ flex: 1 }}>Fermé</span>
-                    <button type="button" className="mini" onClick={() => maj(j, [{ starts: "09:00", ends: "19:00" }])}>Ouvrir</button>
-                  </div>
-                ) : plages.map((p, i) => (
-                  <div key={i} className="plage">
-                    <input type="time" aria-label={`${JOURS[j]}, début de la plage ${i + 1}`} value={p.starts} step={300}
-                      onChange={(e) => maj(j, plages.map((x, k) => k === i ? { ...x, starts: e.target.value } : x))} />
-                    <span aria-hidden="true">–</span>
-                    <input type="time" aria-label={`${JOURS[j]}, fin de la plage ${i + 1}`} value={p.ends} step={300}
-                      onChange={(e) => maj(j, plages.map((x, k) => k === i ? { ...x, ends: e.target.value } : x))} />
-                    <button type="button" className="croix" aria-label={plages.length > 1 ? `Supprimer cette plage du ${JOURS[j]}` : `Fermer le ${JOURS[j]}`}
-                      onClick={() => maj(j, plages.filter((_, k) => k !== i))}>
-                      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-                    </button>
-                  </div>
-                ))}
-                {plages.length === 1 ? (
-                  <button type="button" className="mini" style={{ alignSelf: "flex-start" }} onClick={() => {
-                    const p = plages[0];
-                    // Coupe la journée autour de midi (modifiable ensuite).
-                    if (p.starts < "12:00" && p.ends > "14:00") maj(j, [{ starts: p.starts, ends: "12:00" }, { starts: "14:00", ends: p.ends }]);
-                    else setErreur(`${JOURS[j]} : modifiez les heures, la pause se place entre 12:00 et 14:00.`);
-                  }}>+ Pause</button>
-                ) : null}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <EditeurSemaine semaine={b.semaine} onChange={(semaine) => setB({ ...b, semaine })} onErreur={setErreur} />
       <p className="legende" style={{ margin: 0 }}>Congés et jours fériés : plus tard, dans vos réglages.</p>
       {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
       <DoublePilule gauche="Horaires et prestations" droite="2 sur 3">

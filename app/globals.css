@@ -487,3 +487,87 @@ img { max-width: 100%; display: block; }
   .page-client.ordi .page-salon .photos { display: none; }
   .page-client.ordi .page-salon .feuille { margin-top: 0; padding-top: var(--s8); }
 }
+
+/* ---------- Espace gérant / barbier ---------- */
+.espace { min-height: 100dvh; background: var(--blanc-casse); }
+.espace-contenu { padding: var(--s6) var(--s5) calc(110px + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; }
+.ordi-seul, .ordi-seul-inline { display: none; }
+@media (min-width: 900px) {
+  .espace { display: flex; gap: var(--s4); padding: var(--s4); background: var(--brume); }
+  .espace .ordi-seul { display: block; position: sticky; top: var(--s4); height: calc(100dvh - 2 * var(--s4)); }
+  .espace .ordi-seul .menu-lateral { height: 100%; }
+  .ordi-seul-inline { display: inline; }
+  .espace-contenu { flex: 1; min-width: 0; max-width: none; margin: 0; padding: var(--s8) var(--s10); background: var(--blanc-casse); border-radius: var(--r-carte); min-height: calc(100dvh - 2 * var(--s4)); }
+}
+.tableau { display: grid; gap: var(--s5); }
+@media (min-width: 1100px) { .tableau { grid-template-columns: 1fr 1fr; align-items: start; } }
+.carte-noire { background: var(--noir); color: var(--blanc); border-radius: var(--r-bloc); padding: var(--s6); display: flex; flex-direction: column; gap: var(--s4); }
+.carte-noire > .rang .chiffre { color: var(--blanc); }
+.gris-clair { color: var(--gris-clair); font-size: 14px; }
+.prochain { display: flex; align-items: center; gap: var(--s3); width: 100%; padding: 14px 16px; border: 0; border-radius: 20px; background: var(--blanc); color: var(--noir); cursor: pointer; font: inherit; }
+.prochain .badge { background: var(--brume); white-space: nowrap; }
+.ligne-rdv { display: flex; align-items: center; gap: var(--s3); width: 100%; padding: 12px 14px; border: 1px solid var(--perle); border-radius: 18px; background: var(--blanc); cursor: pointer; font: inherit; color: var(--noir); text-align: left; }
+.ligne-rdv:hover { border-color: var(--noir); }
+.ligne-rdv strong { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ligne-rdv .heure { font-family: var(--police-titre); font-weight: 600; font-size: 18px; width: 52px; flex: none; }
+.ligne-rdv[data-statut="no_show"] { opacity: .6; }
+.ligne-rdv[data-statut="done"] .heure { color: var(--gris); }
+.avatar.petit { width: 28px; height: 28px; font-size: 12px; }
+.grille-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: var(--s2); }
+.bascule { display: inline-flex; padding: 3px; border-radius: var(--r-pilule); background: var(--brume); }
+.bascule button { border: 0; background: transparent; border-radius: var(--r-pilule); padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 500; color: var(--gris); cursor: pointer; min-height: 36px; }
+.bascule button[aria-pressed="true"] { background: var(--blanc); color: var(--noir); box-shadow: var(--ombre-douce); }
+.bascule.large { display: flex; }
+.bascule.large button { flex: 1; }
+.puce-membre.sans-avatar { padding: 4px 16px; }
+.jour-pastille .points { font-size: 10px; line-height: 1; letter-spacing: 1px; color: var(--gris); height: 10px; }
+.jour-pastille[aria-selected="true"] .points { color: var(--gris-clair); }
+.jour-pastille[data-aujourdhui] { border-color: var(--noir); }
+.trou { padding: 4px 14px; display: flex; gap: 10px; }
+.calendrier { border-radius: var(--r-carte); background: var(--blanc); border: 1px solid var(--perle); overflow-x: auto; }
+.cal-entete, .cal-corps { display: grid; grid-template-columns: 52px repeat(var(--colonnes), minmax(140px, 1fr)); min-width: calc(52px + var(--colonnes) * 140px); }
+.cal-entete { position: sticky; top: 0; z-index: 2; background: var(--blanc); border-bottom: 1px solid var(--brume); }
+.cal-entete > span { padding: 10px 8px; font-size: 14px; font-weight: 500; }
+.cal-corps { position: relative; }
+.cal-heures { position: relative; }
+.cal-heures span { position: absolute; left: 8px; transform: translateY(-50%); font-size: 11px; color: var(--gris); font-variant-numeric: tabular-nums; }
+.cal-heures span:first-child { transform: none; }
+.cal-colonne { position: relative; border-left: 1px solid var(--brume); }
+.cal-ligne { position: absolute; left: 0; right: 0; border-top: 1px solid var(--brume); }
+.cal-ferme { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, var(--blanc-casse) 0 6px, var(--brume) 6px 7px); display: flex; align-items: center; justify-content: center; }
+.cal-ferme span { font-size: 11px; color: var(--gris); background: var(--blanc-casse); padding: 2px 8px; border-radius: var(--r-pilule); }
+.cal-rdv { position: absolute; left: 4px; right: 4px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 0; overflow: hidden; padding: 4px 8px; border: 0; border-radius: 10px; background: var(--noir); color: var(--blanc); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.cal-rdv strong { font-weight: 500; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cal-rdv span { color: var(--gris-clair); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cal-rdv[data-statut="done"] { background: var(--graphite); }
+.cal-rdv[data-statut="no_show"] { background: var(--perle); color: var(--noir); }
+.cal-maintenant { position: absolute; left: 0; right: 0; z-index: 3; border-top: 2px solid var(--rose); pointer-events: none; }
+.cal-maintenant::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--rose); }
+.liste-reglages { display: flex; flex-direction: column; background: var(--blanc); border: 1px solid var(--perle); border-radius: var(--r-carte); overflow: hidden; }
+.liste-reglages > a, .liste-reglages > button { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 56px; padding: 10px 18px; border: 0; border-bottom: 1px solid var(--brume); background: none; font: inherit; color: var(--noir); text-decoration: none; text-align: left; cursor: pointer; }
+.liste-reglages > :last-child { border-bottom: 0; }
+.liste-reglages > a:hover, .liste-reglages > button:hover { background: var(--blanc-casse); color: var(--noir); }
+.liste-reglages strong { font-weight: 500; display: block; }
+.colonne-reglage { max-width: 560px; }
+.table-clients { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table-clients th { text-align: left; font-weight: 500; color: var(--gris); font-size: 12px; padding: 14px 16px; border-bottom: 1px solid var(--brume); white-space: nowrap; }
+.table-clients td { padding: 12px 16px; border-bottom: 1px solid var(--brume); white-space: nowrap; }
+.table-clients tbody tr { cursor: pointer; }
+.table-clients tbody tr:hover { background: var(--blanc-casse); }
+.table-clients strong { font-weight: 500; }
+.grille-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--s2); }
+.grille-photos .photo { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--brume); }
+.grille-photos img { width: 100%; height: 100%; object-fit: cover; }
+.grille-photos .croix { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; background: rgba(255,255,255,.9); color: var(--noir); font-size: 16px; }
+.affiche-impression { display: none; }
+@media print {
+  body * { visibility: hidden; }
+  .affiche-impression, .affiche-impression * { visibility: visible; }
+  .affiche-impression { display: flex; position: fixed; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; background: #fff; }
+}
+.bande-jours.semaine { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; overflow: visible; }
+.bande-jours.semaine .jour-pastille { width: auto; min-width: 0; height: 64px; border-radius: 14px; }
+.bande-jours.semaine .jour-pastille .numero { font-size: 18px; }
+.barre-agenda { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; justify-content: space-between; }
+.barre-agenda .puces-membres { flex: 1 1 100%; }
+@media (min-width: 900px) { .barre-agenda .puces-membres { flex: 1 1 auto; } }
