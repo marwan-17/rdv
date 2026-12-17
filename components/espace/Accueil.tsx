@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
-import { Bouton } from "@/components/ui/Bouton";
 import { addDays, parisDay, weekday } from "@/lib/time";
 import type { Rdv } from "@/lib/espace/types";
 import { dans, heure, jourCourtIso, jourLong, nomClient } from "@/lib/espace/format";
@@ -34,10 +33,15 @@ export function Accueil() {
   const membre = (id: string) => ctx.membres.find((m) => m.id === id);
 
   return (
-    <div className="pile" style={{ gap: 20 }}>
-      <div className="pile serree">
-        <span className="surtitre">{jourLong(new Date(maintenant))}</span>
-        <TitreDegressif texte={`Bonjour ${ctx.moi.first_name}.`} />
+    <div className="es-accueil">
+      <div className="es-entete">
+        <div className="textes">
+          <span className="date">{cap(jourLong(new Date(maintenant)))}</span>
+          <TitreDegressif texte={`Bonjour ${ctx.moi.first_name}.`} className="es-titre" />
+        </div>
+        <button type="button" className="es-rond" onClick={() => setPlanifier(true)} aria-label="Planifier un rendez-vous">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+        </button>
       </div>
 
       {ctx.gerant && ctx.abonnement && ctx.abonnement.etat !== "ok" && ctx.abonnement.status !== "offert" ? (
@@ -47,50 +51,44 @@ export function Accueil() {
         </a>
       ) : null}
 
-      <div className="tableau">
-        <div className="pile">
-          <div className="carte-noire">
-            <div className="rang" style={{ justifyContent: "space-between" }}>
-              <span>Aujourd&apos;hui</span><span className="gris-clair">{jourCourtIso(new Date(maintenant))}</span>
-            </div>
-            <div className="rang" style={{ alignItems: "baseline", gap: 10 }}>
-              <span className="chiffre" style={{ fontSize: 72, lineHeight: 1 }}>{rdv ? duJour.length : "–"}</span>
-              <span className="gris-clair">rendez-vous</span>
-            </div>
+      <div className="es-tableau">
+        <div className="es-colonne">
+          <div className="es-noire">
+            <div className="haut"><span>Aujourd&apos;hui</span><span>{jourCourtIso(new Date(maintenant))}</span></div>
+            <div className="nombre"><strong>{rdv ? duJour.length : "–"}</strong><span>rendez-vous</span></div>
             {prochain ? (
               <button className="prochain" onClick={() => setOuvert(prochain)}>
-                <span className="chiffre titre-m">{heure(prochain.starts_at)}</span>
-                <span className="pile serree" style={{ gap: 0, flex: 1, textAlign: "left" }}>
-                  <strong style={{ fontWeight: 500 }}>{nomClient(prochain)}</strong>
-                  <span className="legende">{prochain.service_title}{ctx.gerant && ctx.membres.length > 1 ? ` · avec ${membre(prochain.member_id)?.first_name ?? ""}` : ""}</span>
+                <span className="h">{heure(prochain.starts_at)}</span>
+                <span className="qui">
+                  <strong>{nomClient(prochain)}</strong>
+                  <span>{prochain.service_title}{ctx.gerant && ctx.membres.length > 1 ? ` · avec ${membre(prochain.member_id)?.first_name ?? ""}` : ""}</span>
                 </span>
-                <span className="badge">{dans(prochain, maintenant)}</span>
+                <span className="dans">{dans(prochain, maintenant)}</span>
               </button>
-            ) : rdv ? <p className="gris-clair" style={{ margin: 0 }}>Plus de rendez-vous prévu cette semaine.</p> : null}
+            ) : rdv ? <p className="vide">Plus de rendez-vous prévu cette semaine.</p> : null}
           </div>
-          <div className="grille-2">
-            <div className="carte"><span className="chiffre titre-l">{rdv ? demain : "–"}</span> <span className="legende">demain</span></div>
-            <div className="carte"><span className="chiffre titre-l">{rdv ? semaine : "–"}</span> <span className="legende">cette semaine</span></div>
+          <div className="es-chiffres">
+            <div><strong>{rdv ? demain : "–"}</strong><span>demain</span></div>
+            <div><strong>{rdv ? semaine : "–"}</strong><span>cette semaine</span></div>
           </div>
         </div>
 
-        <div className="pile serree">
-          <div className="rang" style={{ justifyContent: "space-between" }}>
-            <span className="titre-s">Ensuite</span>
-            <a className="legende" href={lien("agenda")}>Tout voir</a>
-          </div>
-          {ensuite.length === 0 && rdv ? <p className="legende">Rien d&apos;autre pour le moment.</p> : null}
-          {ensuite.map((r) => (
-            <button key={r.id} className="ligne-rdv" onClick={() => setOuvert(r)}>
-              <span className="chiffre heure">{heure(r.starts_at)}</span>
-              <span className="pile serree" style={{ gap: 0, flex: 1, minWidth: 0 }}>
-                <strong>{nomClient(r)}</strong>
-                <span className="legende">{r.service_title}{parisDay(new Date(r.starts_at)) !== auj ? ` · ${jourCourtIso(r.starts_at)}` : ""}</span>
-              </span>
-              {ctx.gerant && ctx.membres.length > 1 ? <span className="avatar petit" aria-label={membre(r.member_id)?.first_name}>{membre(r.member_id)?.first_name[0]}</span> : null}
-            </button>
-          ))}
-          <Bouton variante="secondaire" bloc onClick={() => setPlanifier(true)}>+ Planifier un rendez-vous</Bouton>
+        <div className="es-colonne">
+          <div className="es-section"><strong>Ensuite</strong><a href={lien("agenda")}>Tout voir</a></div>
+          {ensuite.length === 0 && rdv ? <p className="es-vide">Rien d&apos;autre pour le moment.</p> : (
+            <div className="es-liste">
+              {ensuite.map((r) => (
+                <button key={r.id} className="es-rdv" onClick={() => setOuvert(r)}>
+                  <span className="h">{heure(r.starts_at)}</span>
+                  <span className="qui">
+                    <strong>{nomClient(r)}</strong>
+                    <span>{r.service_title}{parisDay(new Date(r.starts_at)) !== auj ? ` · ${jourCourtIso(r.starts_at)}` : ""}</span>
+                  </span>
+                  {ctx.gerant && ctx.membres.length > 1 ? <span className="avatar-mini" aria-label={membre(r.member_id)?.first_name}>{membre(r.member_id)?.first_name[0]}</span> : null}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -99,3 +97,5 @@ export function Accueil() {
     </div>
   );
 }
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

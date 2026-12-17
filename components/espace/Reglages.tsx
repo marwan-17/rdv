@@ -4,11 +4,13 @@ import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { Bouton, Retour } from "@/components/ui/Bouton";
 import { Champ, Interrupteur } from "@/components/ui/Champs";
 import { Fenetre } from "@/components/ui/Fenetre";
+import { DoublePilule } from "@/components/ui/DoublePilule";
 import { DUREES, JOURS, libelleDuree, ORDRE_JOURS, verifierSemaine, type Semaine } from "@/lib/metiers";
 import { semaineDepuisLignes } from "@/lib/ouverture";
 import { addDays, parisDay, parisToDate } from "@/lib/time";
 import { messageErreur, type Absence, type Membre, type Prestation, type Salon } from "@/lib/espace/types";
 import { jourCourtIso, heure } from "@/lib/espace/format";
+import { metier } from "@/lib/metiers";
 import { useEspace } from "./Contexte";
 import { EditeurSemaine, lignesDepuisSemaine } from "./EditeurSemaine";
 
@@ -23,15 +25,16 @@ function useAuto() {
     try { await f(); setEtat("ok"); } catch (e) { setEtat(messageErreur(e)); }
   }, []);
   const texte = etat === "en-cours" ? "Enregistrement…" : etat === "ok" || etat === "" ? "Enregistré automatiquement" : etat;
-  return { enregistrer, pied: <p className={etat && etat !== "ok" && etat !== "en-cours" ? "message erreur" : "legende"} style={{ margin: 0 }} role="status">{texte}</p> };
+  const erreur = etat && etat !== "ok" && etat !== "en-cours";
+  return { enregistrer, pied: <p className={erreur ? "message erreur" : "es-auto"} role="status">{!erreur ? <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.2l2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg> : null}{texte}</p> };
 }
 
 function Entete({ titre, intro, retour }: { titre: string; intro?: ReactNode; retour: string }) {
   return (
-    <div className="pile serree" style={{ gap: 12 }}>
+    <div className="es-sous-entete">
       <Retour href={retour} label="Réglages" />
-      <TitreDegressif texte={titre} />
-      {intro ? <p className="secondaire" style={{ margin: 0 }}>{intro}</p> : null}
+      <TitreDegressif texte={titre} className="es-titre" />
+      {intro ? <p className="es-intro">{intro}</p> : null}
     </div>
   );
 }
@@ -60,11 +63,16 @@ export function Reglages({ section, sousSection }: { section: Section | null; so
   const ouvre = (ctx.salon.options.hours ?? []).map((h) => h.weekday);
   const jours = ORDRE_JOURS.filter((j) => ouvre.includes(j));
   const resumeJours = jours.length ? `${JOURS[jours[0]].slice(0, 3).toLowerCase()}. – ${JOURS[jours[jours.length - 1]].slice(0, 3).toLowerCase()}.` : "";
+  const membresLabel = metier(ctx.salon.trade).membres;
+  const membreLabel = metier(ctx.salon.trade).membre;
+  const alertes = [ctx.salon.options.alerts?.push ? "téléphone" : "", ctx.salon.options.alerts?.email === false ? "" : "e-mail"].filter(Boolean).join(", ") || "aucune";
   return (
-    <div className="pile" style={{ gap: 20 }}>
-      <div className="pile serree">
-        <span className="surtitre">{ctx.salon.name}</span>
-        <TitreDegressif texte="Réglages" />
+    <div className="es-reglages">
+      <div className="es-entete">
+        <div className="textes">
+          <span className="date">{ctx.salon.name}</span>
+          <TitreDegressif texte="Réglages" className="es-titre" />
+        </div>
       </div>
       {ctx.gerant ? (
         <>
@@ -72,42 +80,48 @@ export function Reglages({ section, sousSection }: { section: Section | null; so
             <Item href={lien("reglages/horaires")} titre="Horaires" detail={resumeJours} />
             <Item href={lien("reglages/fermetures")} titre="Fermetures, congés" />
             <Item href={lien("reglages/prestations")} titre="Prestations" detail={String(ctx.prestations.length)} />
-            <Item href={lien("reglages/equipe")} titre="Équipe" detail={`${n} membre${n > 1 ? "s" : ""}`} />
+            <Item href={lien("reglages/equipe")} titre="Équipe" detail={`${n} ${n > 1 ? membresLabel : membreLabel}`} />
             <Item href={lien("reglages/infos")} titre="Infos et photos" />
             <Item href={lien("reglages/regles")} titre="Règles de réservation" />
           </Groupe>
           <Groupe titre="Compte">
-            <Item href={lien("reglages/alertes")} titre="Alertes" detail={ctx.salon.options.alerts?.email === false ? "aucune" : "e-mail"} />
+            <Item href={lien("reglages/alertes")} titre="Alertes" detail={alertes} />
             <Item href={lien("reglages/abonnement")} titre="Abonnement" detail={n >= 4 ? "29,99 € / mois" : "19,99 € / mois"} />
+            <Deconnexion />
           </Groupe>
         </>
       ) : (
         <>
           <Groupe titre="Vous">
             <Item href={lien("reglages/profil")} titre="Mon profil" detail={ctx.moi.first_name} />
-            <Item href={lien("reglages/mes-horaires")} titre="Mes horaires" />
+            <Item href={lien("reglages/mes-horaires")} titre="Mes horaires" detail={resumeJours} />
             <Item href={lien("reglages/absences")} titre="Mes absences" />
           </Groupe>
+          <Groupe titre="Compte">
+            <Item href={lien("reglages/alertes")} titre="Alertes" detail={alertes} />
+            <Deconnexion />
+          </Groupe>
+          <p className="es-vide">Horaires du salon, prestations, équipe et abonnement sont gérés par {ctx.membres.find((m) => m.role === "owner")?.first_name ?? "le gérant"}.</p>
         </>
       )}
-      <form action="/auth/deconnexion" method="post">
-        <button className="btn secondaire bloc">Se déconnecter</button>
-      </form>
-      {!ctx.gerant ? <p className="legende" style={{ margin: 0 }}>Horaires du salon, prestations, équipe et abonnement sont gérés par {ctx.membres.find((m) => m.role === "owner")?.first_name ?? "le gérant"}.</p> : null}
     </div>
   );
 }
 
 function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
   return (
-    <div className="pile serree">
-      <span className="legende">{titre}</span>
-      <div className="liste-reglages">{children}</div>
-    </div>
+    <>
+      <span className="es-groupe">{titre}</span>
+      <div className="es-liste menu">{children}</div>
+    </>
   );
 }
+const CHEVRON = <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none" }}><path d="M9 6l6 6-6 6" fill="none" stroke="#5F6064" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 function Item({ href, titre, detail }: { href: string; titre: string; detail?: string }) {
-  return <a href={href}><span><strong>{titre}</strong></span><span className="legende">{detail} ›</span></a>;
+  return <a href={href}><span className="t">{titre}</span>{detail ? <span className="d">{detail}</span> : null}{CHEVRON}</a>;
+}
+function Deconnexion() {
+  return <form action="/auth/deconnexion" method="post"><button><span className="t">Se déconnecter</span>{CHEVRON}</button></form>;
 }
 
 /* ---------- Horaires du salon ---------- */
@@ -169,28 +183,54 @@ function HorairesMembre({ retour, membreId }: { retour: string; membreId: string
     minuteur.current = setTimeout(() => enregistrer(async () => { await api.reglerHorairesMembre(m!.id, lignesDepuisSemaine(n)); majCtx(true); }), 700);
   }
   const moi = m.id === ctx.moi.id;
+  const fermes = s ? ORDRE_JOURS.filter((j) => !s[j].length).map((j) => JOURS[j].toLowerCase()) : [];
   return (
     <div className="pile colonne-reglage">
-      <Entete titre={moi ? "Mes horaires." : `Horaires de ${m.first_name}.`} retour={retour}
-        intro={`Vos clients ne voient que les créneaux où ${moi ? "vous êtes" : `${m.first_name} est`} là.`} />
-      <div className="bascule large" role="group" aria-label="Type d'horaires">
-        <button aria-pressed={!perso} onClick={() => basculer(false)}>Comme le salon</button>
-        <button aria-pressed={perso} onClick={() => basculer(true)}>Personnalisés</button>
+      <div className="es-sous-entete">
+        <Retour href={retour} label={ctx.gerant ? "Équipe" : "Réglages"} />
+        <div className="es-titre-membre">
+          <span className="avatar grand" aria-hidden="true">{m.first_name[0]}</span>
+          <TitreDegressif texte={moi ? "Mes horaires." : `Horaires de ${m.first_name}.`} className="es-titre" />
+        </div>
+      </div>
+      <div className="es-seg" role="group" aria-label="Type d'horaires">
+        <button type="button" aria-pressed={!perso} onClick={() => basculer(false)}>Comme le salon</button>
+        <button type="button" aria-pressed={perso} onClick={() => basculer(true)}>Personnalisés</button>
       </div>
       {s ? (perso ? <EditeurSemaine semaine={s} onChange={changer} onErreur={setErreur} /> : (
-        <div className="carte bord pile serree">
+        <div className="semaine">
           {ORDRE_JOURS.map((j) => (
-            <div key={j} className="rang" style={{ justifyContent: "space-between" }}>
-              <span>{JOURS[j]}</span>
-              <span className="secondaire chiffre">{s[j].length ? s[j].map((p) => `${p.starts} – ${p.ends}`).join("  ·  ") : "Fermé"}</span>
+            <div key={j} className="semaine-jour">
+              <div className="ligne">
+                <span className="nom-jour">{JOURS[j]}</span>
+                <span className={s[j].length ? "plages" : "plages repos"}>{s[j].length ? s[j].map((p) => <span key={p.starts}>{p.starts} – {p.ends}</span>) : "Fermé"}</span>
+              </div>
             </div>
           ))}
         </div>
       )) : <p className="legende">Chargement…</p>}
+      <p className="es-note">{fermes.length && !perso ? `${cap(fermes.join(" et "))} : salon fermé. ` : ""}Vos clients ne voient que les créneaux où {moi ? "vous êtes" : `${m.first_name} est`} là.</p>
+      {ctx.gerant ? (
+        <label className="gp-ligne">
+          <span className="texte"><strong>Prend des clients</strong><span>{moi ? "Vous apparaissez" : `${m.first_name} apparaît`} dans le choix du barbier</span></span>
+          <span className="bascule"><input type="checkbox" role="switch" checked={m.bookable} onChange={(e) => { const v = e.target.checked; enregistrer(async () => {
+            await api.majMembre(m.id, { bookable: v });
+            setCtx((c) => ({ ...c, membres: c.membres.map((x) => x.id === m.id ? { ...x, bookable: v } : x) }));
+          }); }} /><span className="piste" aria-hidden="true" /></span>
+        </label>
+      ) : null}
+      {ctx.gerant && m.role !== "owner" ? (
+        <a className="cl-lien" href={retour} onClick={(e) => { e.preventDefault(); if (!confirm(`Retirer ${m.first_name} de l'équipe ? Ses rendez-vous à venir restent dans l'agenda.`)) return; enregistrer(async () => {
+          await api.retirerMembre(m.id);
+          setCtx((c) => ({ ...c, membres: c.membres.filter((x) => x.id !== m.id) }));
+          window.location.href = retour;
+        }); }}>Retirer {m.first_name} de l&apos;équipe</a>
+      ) : null}
       {erreur ? <p className="message erreur" role="alert">{erreur}</p> : pied}
     </div>
   );
 }
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /* ---------- Fermetures et absences ---------- */
 function Fermetures({ retour }: { retour: string }) {
@@ -206,62 +246,66 @@ function Fermetures({ retour }: { retour: string }) {
     if (!journee) return `${jourCourtIso(d)}, ${heure(a.starts_at)} – ${heure(a.ends_at)}`;
     return parisDay(d) === parisDay(f) ? jourCourtIso(d) : `${jourCourtIso(d)} → ${jourCourtIso(f)}`;
   };
+  if (ajout) return <AjoutFermeture onFermer={() => setAjout(false)} onAjout={charger} />;
   return (
     <div className="pile colonne-reglage">
       <Entete titre={ctx.gerant ? "Fermetures et congés." : "Mes absences."} retour={retour}
         intro={ctx.gerant ? "Ces jours-là, vos clients ne peuvent pas réserver." : `Vos clients ne pourront plus réserver avec vous sur ces créneaux. ${ctx.membres.find((m) => m.role === "owner")?.first_name ?? "Le gérant"} les voit dans l'agenda.`} />
       {liste === null ? <p className="legende">Chargement…</p> : null}
-      {liste?.length === 0 ? <p className="message">Aucune fermeture à venir.</p> : null}
-      <div className="pile serree">
-        {liste?.map((a) => (
-          <div key={a.id} className="prestation" style={{ flexDirection: "row", alignItems: "center" }}>
-            <div className="pile serree" style={{ flex: 1, gap: 0 }}>
-              <strong style={{ fontWeight: 500 }}>{a.reason || (a.member_id ? `${nom(a)} absent` : "Fermé")}</strong>
-              <span className="legende">{periode(a)}</span>
-            </div>
-            <span className="badge contour">{nom(a)}</span>
-            {ctx.gerant || a.member_id === ctx.moi.id ? (
-              <button className="croix" aria-label="Supprimer" onClick={async () => { await api.supprimerAbsence(a.id); charger(); }}>
-                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-              </button>
-            ) : null}
-          </div>
-        ))}
-      </div>
-      <Bouton variante="secondaire" onClick={() => setAjout(true)}>{ctx.gerant ? "+ Ajouter une fermeture" : "+ Bloquer une absence"}</Bouton>
-      <AjoutFermeture ouverte={ajout} onFermer={() => setAjout(false)} onAjout={charger} />
+      {liste?.length === 0 ? <p className="es-vide">Aucune fermeture à venir.</p> : null}
+      {liste?.map((a) => (
+        <div key={a.id} className="es-fermeture">
+          <span className="txt"><strong>{a.reason || (a.member_id ? `${nom(a)} absent` : "Fermé")}</strong><span>{periode(a)}</span></span>
+          <span className="pastille">{a.member_id ? nom(a) : "Fermé"}</span>
+          {ctx.gerant || a.member_id === ctx.moi.id ? (
+            <button className="suppr" aria-label={`Supprimer ${a.reason || "cette fermeture"}`} onClick={async () => { await api.supprimerAbsence(a.id); charger(); }}>
+              <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+            </button>
+          ) : null}
+        </div>
+      ))}
+      <button type="button" className="gp-ajout" onClick={() => setAjout(true)}>{ctx.gerant ? "+ Ajouter une fermeture" : "+ Bloquer une absence"}</button>
     </div>
   );
 }
 
-function AjoutFermeture({ ouverte, onFermer, onAjout }: { ouverte: boolean; onFermer: () => void; onAjout: () => void }) {
+function AjoutFermeture({ onFermer, onAjout }: { onFermer: () => void; onAjout: () => void }) {
   const { ctx, api } = useEspace();
   const auj = parisDay(new Date());
   const [qui, setQui] = useState<string | null>(ctx.gerant ? null : ctx.moi.id);
   const [mode, setMode] = useState<"jours" | "heures">("jours");
   const [du, setDu] = useState(auj);
   const [au, setAu] = useState(auj);
+  const [choixFin, setChoixFin] = useState(false);
   const [de, setDe] = useState("12:00");
   const [a, setA] = useState("14:00");
   const [motif, setMotif] = useState("");
   const [deja, setDeja] = useState<number | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState("");
+  const fin0 = mode === "jours" ? au : du;
   const debut = mode === "jours" ? parisToDate(du, "00:00") : parisToDate(du, de);
-  const fin = mode === "jours" ? parisToDate(addDays(au < du ? du : au, 1), "00:00") : parisToDate(du, a);
-  const nbJours = mode === "jours" ? Math.round((fin.getTime() - debut.getTime()) / 86400000) : 0;
+  const fin = mode === "jours" ? parisToDate(addDays(fin0, 1), "00:00") : parisToDate(du, a);
+  const nbJours = Math.round((parisToDate(addDays(fin0, 1), "00:00").getTime() - parisToDate(du, "00:00").getTime()) / 86400000);
+  const quiNom = qui === null ? "Tout le salon" : ctx.membres.find((m) => m.id === qui)?.first_name ?? "";
+  const duree = mode === "jours" ? `${nbJours} jour${nbJours > 1 ? "s" : ""}` : `${de} – ${a}`;
 
   useEffect(() => {
-    if (!ouverte) return;
     let annule = false;
-    api.rdvEntre(du, mode === "jours" ? (au < du ? du : au) : du).then((l) => {
+    api.rdvEntre(du, fin0).then((l) => {
       if (annule) return;
       setDeja(l.filter((r) => r.status === "confirmed" && (qui === null || r.member_id === qui)
         && new Date(r.starts_at) < fin && new Date(r.ends_at) > debut).length);
     }).catch(() => setDeja(null));
     return () => { annule = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ouverte, du, au, de, a, mode, qui, api]);
+  }, [du, au, de, a, mode, qui, api]);
+
+  function toucher(j: string) {
+    if (mode === "heures") { setDu(j); setAu(j); return; }
+    if (!choixFin || j < du) { setDu(j); setAu(j); setChoixFin(true); }
+    else { setAu(j); setChoixFin(false); }
+  }
 
   async function ajouter() {
     if (fin <= debut) return setErreur("La fin doit être après le début.");
@@ -273,33 +317,78 @@ function AjoutFermeture({ ouverte, onFermer, onAjout }: { ouverte: boolean; onFe
   }
 
   return (
-    <Fenetre ouverte={ouverte} onFermer={onFermer} titre={ctx.gerant ? "Ajouter une fermeture" : "Bloquer une absence"}>
+    <div className="pile colonne-reglage es-ajout-fermeture">
+      <div className="es-sous-entete">
+        <Retour onClick={onFermer} label="Fermetures" />
+        <TitreDegressif texte={ctx.gerant ? "Ajouter une fermeture." : "Bloquer une absence."} className="es-titre" />
+      </div>
       {ctx.gerant ? (
-        <div className="puces" role="group" aria-label="Qui">
-          <button className="puce" aria-pressed={qui === null} onClick={() => setQui(null)}>Tout le salon</button>
-          {ctx.membres.map((m) => <button key={m.id} className="puce" aria-pressed={qui === m.id} onClick={() => setQui(m.id)}>{m.first_name}</button>)}
+        <div className="es-puces" role="group" aria-label="Qui">
+          <button type="button" aria-pressed={qui === null} onClick={() => setQui(null)}>Tout le salon</button>
+          {ctx.membres.map((m) => <button type="button" key={m.id} aria-pressed={qui === m.id} onClick={() => setQui(m.id)}>{m.first_name}</button>)}
         </div>
       ) : null}
-      <div className="bascule large" role="group" aria-label="Durée">
-        <button aria-pressed={mode === "jours"} onClick={() => setMode("jours")}>Journées entières</button>
-        <button aria-pressed={mode === "heures"} onClick={() => setMode("heures")}>Quelques heures</button>
+      <div className="es-seg" role="group" aria-label="Durée">
+        <button type="button" aria-pressed={mode === "jours"} onClick={() => setMode("jours")}>Journées entières</button>
+        <button type="button" aria-pressed={mode === "heures"} onClick={() => { setMode("heures"); setAu(du); setChoixFin(false); }}>Quelques heures</button>
       </div>
-      <div className="grille-2">
-        <Champ label={mode === "jours" ? "Du" : "Le"} type="date" value={du} min={auj} onChange={(e) => { setDu(e.target.value); if (au < e.target.value) setAu(e.target.value); }} />
-        {mode === "jours" ? <Champ label="Au (inclus)" type="date" value={au} min={du} onChange={(e) => setAu(e.target.value)} /> : (
-          <div className="grille-2">
-            <Champ label="De" type="time" value={de} step={300} onChange={(e) => setDe(e.target.value)} />
-            <Champ label="À" type="time" value={a} step={300} onChange={(e) => setA(e.target.value)} />
-          </div>
-        )}
+      <MiniCalendrier du={du} au={mode === "jours" ? au : du} min={auj} onChoisir={toucher} />
+      <div className="es-resume">
+        <span>{mode === "jours" ? (du === au ? `Le ${jourCourtIso(parisToDate(du, "12:00"))}` : `Du ${jourCourtIso(parisToDate(du, "12:00"))} au ${jourCourtIso(parisToDate(au, "12:00"))}`) : `Le ${jourCourtIso(parisToDate(du, "12:00"))}`}</span>
+        <b>{mode === "jours" ? duree : ""}</b>
       </div>
-      <Champ label="Motif (facultatif)" value={motif} maxLength={80} onChange={(e) => setMotif(e.target.value)} placeholder={ctx.gerant ? "Noël, congés…" : "Formation, rendez-vous perso…"} />
-      {deja ? <p className="message" style={{ margin: 0 }}>{deja} rendez-vous {deja > 1 ? "sont déjà pris" : "est déjà pris"} sur cette période. Ils restent dans l&apos;agenda : prévenez les clients depuis leur fiche.</p> : null}
+      {mode === "heures" ? (
+        <div className="es-heures">
+          <label>De<input type="time" value={de} step={300} onChange={(e) => setDe(e.target.value)} /></label>
+          <label>À<input type="time" value={a} step={300} onChange={(e) => setA(e.target.value)} /></label>
+        </div>
+      ) : null}
+      <label className="es-motif">
+        <span>Motif</span>
+        <input value={motif} maxLength={80} onChange={(e) => setMotif(e.target.value)} placeholder={ctx.gerant ? "Noël, congés…" : "Formation…"} />
+        <small>facultatif</small>
+      </label>
+      {deja ? <p className="es-info gris">{deja} rendez-vous {deja > 1 ? "sont déjà pris" : "est déjà pris"} {mode === "jours" ? "ces jours-là" : "sur ces heures"}. Ils restent dans l&apos;agenda : prévenez les clients depuis leur fiche.</p> : null}
       {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
-      <Bouton bloc disabled={occupe} onClick={ajouter}>
-        {occupe ? "Ajout…" : mode === "jours" ? `Ajouter (${nbJours} jour${nbJours > 1 ? "s" : ""})` : "Ajouter"}
-      </Bouton>
-    </Fenetre>
+      <div className="es-pilule-bas">
+        <DoublePilule gauche={quiNom} droite={duree}>
+          <Bouton bloc disabled={occupe} onClick={ajouter}>{occupe ? "Ajout…" : ctx.gerant ? "Ajouter la fermeture" : "Bloquer l'absence"}</Bouton>
+        </DoublePilule>
+      </div>
+    </div>
+  );
+}
+
+const MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+function MiniCalendrier({ du, au, min, onChoisir }: { du: string; au: string; min: string; onChoisir: (j: string) => void }) {
+  const [mois, setMois] = useState(du.slice(0, 7));
+  const [y, m] = mois.split("-").map(Number);
+  const premier = `${mois}-01`;
+  const decalage = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+  const nb = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const changer = (n: number) => setMois(new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7));
+  return (
+    <div className="es-cal">
+      <div className="tete">
+        <b>{MOIS[m - 1]} {y}</b>
+        <span><button type="button" aria-label="Mois précédent" disabled={premier <= min} onClick={() => changer(-1)}>‹</button><button type="button" aria-label="Mois suivant" onClick={() => changer(1)}>›</button></span>
+      </div>
+      <div className="grille">
+        {["L", "M", "M", "J", "V", "S", "D"].map((l, i) => <em key={i}>{l}</em>)}
+        {Array.from({ length: decalage }, (_, i) => <span key={`v${i}`} />)}
+        {Array.from({ length: nb }, (_, i) => {
+          const j = addDays(premier, i);
+          const dedans = j >= du && j <= au;
+          const bord = j === du || j === au;
+          const cls = du === au ? "" : j === du ? "debut" : j === au ? "fin" : dedans ? "milieu" : "";
+          return (
+            <span key={j} className={cls}>
+              <button type="button" disabled={j < min} aria-pressed={dedans} data-bord={bord && dedans ? "" : undefined} onClick={() => onChoisir(j)}>{i + 1}</button>
+            </span>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -316,6 +405,7 @@ function Prestations({ retour }: { retour: string }) {
   const { enregistrer, pied } = useAuto();
   const [saisie, setSaisie] = useState<Record<string, { title: string; prix: string }>>(
     () => Object.fromEntries(ctx.prestations.map((p) => [p.id, { title: p.title, prix: p.price_cents == null ? "" : String(p.price_cents / 100).replace(".", ",") }])));
+  const [toutes, setToutes] = useState<string[]>([]);
   const maj = (id: string, p: Partial<Prestation>) => enregistrer(async () => {
     await api.majPrestation(id, p);
     setCtx((c) => ({ ...c, prestations: c.prestations.map((x) => x.id === id ? { ...x, ...p } : x) }));
@@ -323,34 +413,39 @@ function Prestations({ retour }: { retour: string }) {
   return (
     <div className="pile colonne-reglage">
       <Entete titre="Vos prestations." intro="Touchez un nom pour le modifier, puis la durée et le prix." retour={retour} />
-      <div className="pile serree">
-        {ctx.prestations.map((p) => (
-          <div key={p.id} className="prestation">
-            <div className="ligne">
+      {ctx.prestations.map((p) => (
+        <div key={p.id} className="gp-presta" data-actif={p.active ? "true" : "false"}>
+          <div className="haut">
+            <label className="nom">
               <input aria-label="Nom de la prestation" value={saisie[p.id]?.title ?? p.title} maxLength={80}
                 onChange={(e) => setSaisie((s) => ({ ...s, [p.id]: { ...s[p.id], title: e.target.value } }))}
                 onBlur={(e) => { const t = e.target.value.trim(); if (t && t !== p.title) maj(p.id, { title: t }); }} />
-              <input className="prix" aria-label={`Prix de ${p.title} en euros`} inputMode="decimal" placeholder="Prix €" value={saisie[p.id]?.prix ?? ""}
-                onChange={(e) => setSaisie((s) => ({ ...s, [p.id]: { ...s[p.id], prix: e.target.value } }))}
+              <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+            </label>
+            <label className="prix">
+              <input aria-label={`Prix de ${p.title} en euros`} inputMode="decimal" placeholder="—" size={3} value={saisie[p.id]?.prix ?? ""}
+                onChange={(e) => setSaisie((s) => ({ ...s, [p.id]: { ...s[p.id], prix: e.target.value.replace(/[^0-9,.]/g, "") } }))}
                 onBlur={(e) => { const c = prixEnCentimes(e.target.value); if (!Number.isNaN(c) && c !== p.price_cents) maj(p.id, { price_cents: c }); }} />
-            </div>
-            <div className="puces" role="group" aria-label={`Durée de ${p.title}`}>
-              {DUREES.map((d) => <button key={d} className="puce" aria-pressed={p.duration_min === d} onClick={() => maj(p.id, { duration_min: d })}>{libelleDuree(d)}</button>)}
-              {ctx.prestations.length > 1 ? (
-                <button className="mini sans-bord" onClick={() => enregistrer(async () => {
-                  await api.retirerPrestation(p.id);
-                  setCtx((c) => ({ ...c, prestations: c.prestations.filter((x) => x.id !== p.id) }));
-                })}>Supprimer</button>
-              ) : null}
-            </div>
+              <span aria-hidden="true">€</span>
+            </label>
+            <button type="button" className={p.active ? "coche-noire" : "rond-vide"} aria-pressed={p.active}
+              aria-label={p.active ? `Ne plus proposer ${p.title}` : `Proposer ${p.title}`} onClick={() => maj(p.id, { active: !p.active })}>
+              {p.active ? <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" /></svg> : null}
+            </button>
           </div>
-        ))}
-      </div>
-      <Bouton variante="secondaire" onClick={() => enregistrer(async () => {
+          <div className="durees" role="group" aria-label={`Durée de ${p.title}`}>
+            {DUREES.filter((d) => toutes.includes(p.id) || [20, 30, 45, 60].includes(d) || d === p.duration_min).map((d) => (
+              <button key={d} type="button" aria-pressed={p.duration_min === d} onClick={() => maj(p.id, { duration_min: d })}>{libelleDuree(d)}</button>
+            ))}
+            {!toutes.includes(p.id) ? <button type="button" aria-label="Autres durées" onClick={() => setToutes([...toutes, p.id])}>…</button> : null}
+          </div>
+        </div>
+      ))}
+      <button type="button" className="gp-ajout" onClick={() => enregistrer(async () => {
         const n = await api.ajouterPrestation({ title: "Nouvelle prestation", duration_min: 30, price_cents: null, position: ctx.prestations.length });
         setSaisie((s) => ({ ...s, [n.id]: { title: n.title, prix: "" } }));
         setCtx((c) => ({ ...c, prestations: [...c.prestations, n] }));
-      })}>+ Ajouter une prestation</Bouton>
+      })}>+ Ajouter une prestation</button>
       {pied}
     </div>
   );
@@ -368,8 +463,8 @@ function Equipe({ retour }: { retour: string }) {
   const owner = ctx.membres.find((m) => m.role === "owner");
   const n = ctx.membres.length;
 
-  const etat = (m: Membre) => m.role === "owner" ? "Connecté · gérant"
-    : m.invite_status === "accepted" ? "A rejoint l'équipe" : m.invite_status === "sent" ? "Invitation envoyée" : "Pas encore invité";
+  const etat = (m: Membre): [string, string] => m.role === "owner" ? ["Connecté · gérant", "vert"]
+    : m.invite_status === "accepted" ? ["A rejoint l'équipe", "vert"] : m.invite_status === "sent" ? ["Invitation envoyée", "orange"] : ["Pas encore invité", "gris"];
 
   async function inviter(m: Membre) {
     setErreur("");
@@ -397,71 +492,60 @@ function Equipe({ retour }: { retour: string }) {
   return (
     <div className="pile colonne-reglage">
       <Entete titre="Votre équipe." retour={retour}
-        intro={<>Chacun a son agenda et ses horaires. Invitez vos barbiers par e-mail : ils se connectent sans mot de passe et ne voient que leurs rendez-vous. Dès le 4<sup>e</sup> : 29,99 € / mois.</>} />
-      <div className="pile serree">
-        {ctx.membres.map((m) => (
-          <div key={m.id} className="prestation">
-            <div className="ligne">
-              <span className="avatar" aria-hidden="true">{m.first_name[0]}</span>
-              <div className="pile serree" style={{ gap: 0, flex: 1 }}>
-                <strong style={{ fontWeight: 500 }}>{m.first_name}{m.id === ctx.moi.id ? " (moi)" : ""}</strong>
-                <span className="legende">{etat(m)}</span>
+        intro={<>Chacun a son agenda et ses horaires. Invitez vos barbiers par e-mail : ils se connectent sans mot de passe et ne voient que leurs rendez-vous. Jusqu&apos;à 3 barbiers : 19,99 € / mois ; dès le 4<sup>e</sup> : 29,99 € / mois.</>} />
+      <div className="es-equipe">
+        {ctx.membres.map((m) => {
+          const [txt, couleur] = etat(m);
+          return (
+            <div key={m.id} className="es-membre">
+              <div className="haut">
+                <span className="avatar" aria-hidden="true">{m.first_name[0]}</span>
+                <span className="txt"><strong>{m.first_name}{m.id === ctx.moi.id ? " (moi)" : ""}</strong><small><i className={couleur} aria-hidden="true" />{txt}{!m.bookable ? " · ne prend pas de clients" : ""}</small></span>
+                <a className="es-horaires" href={lien(`reglages/equipe/${m.id}`)}>{HORLOGE}Horaires</a>
               </div>
-              <a className="mini" href={lien(`reglages/equipe/${m.id}`)}>Horaires</a>
+              <div className="bas">
+                <label className="es-mail">
+                  {ENVELOPPE}
+                  <input type="email" aria-label={`E-mail de ${m.first_name}`} placeholder="E-mail" value={emails[m.id] ?? ""}
+                    onChange={(e) => setEmails((x) => ({ ...x, [m.id]: e.target.value }))} disabled={m.role === "owner" || m.invite_status === "accepted"} />
+                </label>
+                {m.role === "owner" ? <span className="es-etiquette">Vous</span>
+                  : m.invite_status === "accepted" ? <span className="es-etiquette">Actif</span>
+                  : <button type="button" className={m.invite_status === "sent" ? "es-pil" : "es-pil noir"} onClick={() => inviter(m)}>{m.invite_status === "sent" ? "Renvoyer l'invitation" : "Inviter"}</button>}
+              </div>
             </div>
-            {m.role !== "owner" ? (
-              <>
-                <input type="email" aria-label={`E-mail de ${m.first_name}`} placeholder="E-mail" value={emails[m.id] ?? ""}
-                  onChange={(e) => setEmails((x) => ({ ...x, [m.id]: e.target.value }))} disabled={m.invite_status === "accepted"}
-                  style={{ border: "1px solid var(--perle)", borderRadius: 12, padding: "10px 12px", fontWeight: 400 }} />
-                <div className="rang" style={{ justifyContent: "space-between" }}>
-                  {m.invite_status !== "accepted" ? (
-                    <button className={m.invite_status === "sent" ? "mini" : "btn"} style={m.invite_status === "sent" ? undefined : { minHeight: 36, padding: "6px 16px", fontSize: 13 }}
-                      onClick={() => inviter(m)}>{m.invite_status === "sent" ? "Renvoyer l'invitation" : "Inviter"}</button>
-                  ) : <span className="legende">{m.email}</span>}
-                  <Interrupteur label="Prend des clients" checked={m.bookable} onChange={(v) => enregistrer(async () => {
-                    await api.majMembre(m.id, { bookable: v });
-                    setCtx((c) => ({ ...c, membres: c.membres.map((x) => x.id === m.id ? { ...x, bookable: v } : x) }));
-                  })} />
-                </div>
-                <button className="mini sans-bord" style={{ alignSelf: "flex-start" }} onClick={() => enregistrer(async () => {
-                  await api.retirerMembre(m.id);
-                  setCtx((c) => ({ ...c, membres: c.membres.filter((x) => x.id !== m.id) }));
-                })}>Retirer de l&apos;équipe</button>
-              </>
-            ) : (
-              <div className="rang" style={{ justifyContent: "space-between" }}>
-                <span className="legende">{m.email}</span>
-                <Interrupteur label="Prend des clients" checked={m.bookable} onChange={(v) => enregistrer(async () => {
-                  await api.majMembre(m.id, { bookable: v });
-                  setCtx((c) => ({ ...c, membres: c.membres.map((x) => x.id === m.id ? { ...x, bookable: v } : x) }));
-                })} />
-              </div>
-            )}
-          </div>
-        ))}
+          );
+        })}
         {nouveau ? (
-          <div className="prestation">
-            <input aria-label="Prénom" placeholder="Prénom" value={nouveau.prenom} autoFocus maxLength={60} onChange={(e) => setNouveau({ ...nouveau, prenom: e.target.value })} />
-            <input type="email" aria-label="E-mail (pour l'inviter)" placeholder="E-mail (pour l'inviter)" value={nouveau.email} onChange={(e) => setNouveau({ ...nouveau, email: e.target.value })}
-              style={{ border: "1px solid var(--perle)", borderRadius: 12, padding: "10px 12px", fontWeight: 400 }} />
-            <div className="rang"><button className="btn" style={{ minHeight: 36, padding: "6px 16px", fontSize: 13 }} onClick={ajouter}>Ajouter</button><button className="mini sans-bord" onClick={() => setNouveau(null)}>Annuler</button></div>
+          <div className="es-membre">
+            <input className="es-prenom" aria-label="Prénom" placeholder="Prénom" value={nouveau.prenom} autoFocus maxLength={60} onChange={(e) => setNouveau({ ...nouveau, prenom: e.target.value })} />
+            <label className="es-mail">
+              {ENVELOPPE}
+              <input type="email" aria-label="E-mail (pour l'inviter)" placeholder="E-mail (pour l'inviter)" value={nouveau.email} onChange={(e) => setNouveau({ ...nouveau, email: e.target.value })} />
+            </label>
+            <div className="rang"><button type="button" className="es-pil noir" onClick={ajouter}>Ajouter</button><button type="button" className="es-pil sans" onClick={() => setNouveau(null)}>Annuler</button></div>
           </div>
-        ) : null}
+        ) : <button type="button" className="gp-ajout" onClick={() => setNouveau({ prenom: "", email: "" })}>+ Ajouter un barbier</button>}
       </div>
-      {!nouveau ? <Bouton variante="secondaire" onClick={() => setNouveau({ prenom: "", email: "" })}>+ Ajouter un barbier</Bouton> : null}
       {erreur ? <p className="message erreur" role="alert">{erreur}</p> : pied}
 
-      <Fenetre ouverte={confirmer} onFermer={() => setConfirmer(false)} titre="Passer à l'offre Équipe ?">
-        <p className="texte" style={{ margin: 0 }}>Avec {nouveau?.prenom || "ce barbier"}, votre équipe compte <strong>4 personnes</strong>. Votre abonnement passe à l&apos;offre Équipe, au prorata dès aujourd&apos;hui.</p>
-        <dl className="recap" style={{ margin: 0 }}>
-          <div><dt>Aujourd&apos;hui</dt><dd>Salon · 19,99 €</dd></div>
-          <div><dt>Avec {nouveau?.prenom || "lui"}</dt><dd>Équipe · 29,99 € / mois</dd></div>
-        </dl>
-        <p className="legende" style={{ margin: 0 }}>Vous repassez à 19,99 € si l&apos;équipe revient à 3.</p>
-        <Bouton bloc onClick={ajouter}>Ajouter {nouveau?.prenom} et passer à 29,99 €</Bouton>
-        <Bouton variante="secondaire" bloc onClick={() => setConfirmer(false)}>Annuler</Bouton>
-      </Fenetre>
+      {confirmer ? (
+        <div className="cl-voile" onMouseDown={(e) => { if (e.target === e.currentTarget) setConfirmer(false); }}>
+          <div className="cl-feuille" role="dialog" aria-modal="true" aria-label="Passer à l'offre Équipe ?">
+            <span className="poignee" aria-hidden="true" />
+            <TitreDegressif texte={"Passer à l'offre Équipe\u00a0?"} as="h2" className="cl-titre petit" />
+            <p className="cl-texte">Avec {nouveau?.prenom || "ce barbier"}, votre équipe compte <b>4 barbiers</b>. Votre abonnement passe à l&apos;offre Équipe, au prorata dès aujourd&apos;hui.</p>
+            <div className="es-offres">
+              <span><small>Aujourd&apos;hui</small><s>Salon · 19,99 €</s></span>
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none" }}><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <span className="droite"><small>Avec {nouveau?.prenom || "lui"}</small><b>Équipe · <em>29,99 €</em> / mois</b></span>
+            </div>
+            <p className="es-note">Vous repassez à 19,99 € si l&apos;équipe revient à 3 barbiers.</p>
+            <div className="double-pilule seul"><Bouton bloc onClick={ajouter}>Ajouter {nouveau?.prenom} et passer à 29,99 €</Bouton></div>
+            <button type="button" className="cl-lien simple" onClick={() => setConfirmer(false)}>Annuler</button>
+          </div>
+        </div>
+      ) : null}
 
       <Fenetre ouverte={!!lienManuel} onFermer={() => setLienManuel(null)} titre="Invitation prête">
         <p className="texte" style={{ margin: 0 }}>L&apos;e-mail n&apos;a pas pu partir pour le moment. Envoyez ce lien à {lienManuel?.prenom} par SMS ou WhatsApp : il est valable 7 jours.</p>
@@ -471,6 +555,8 @@ function Equipe({ retour }: { retour: string }) {
     </div>
   );
 }
+const HORLOGE = <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
+const ENVELOPPE = <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none" }}><path d="M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7" fill="none" stroke="#5F6064" strokeWidth="1.7" strokeLinejoin="round" /></svg>;
 
 /* ---------- Infos et photos ---------- */
 async function reduire(f: File): Promise<Blob> {
@@ -485,8 +571,8 @@ async function reduire(f: File): Promise<Blob> {
 function Infos({ retour }: { retour: string }) {
   const { ctx, api, setCtx } = useEspace();
   const { enregistrer, pied } = useAuto();
-  const [v, setV] = useState({ name: ctx.salon.name, address: ctx.salon.address, postal_code: ctx.salon.postal_code, city: ctx.salon.city,
-    phone: ctx.salon.phone, instagram: ctx.salon.socials.instagram ?? "", google_review_url: ctx.salon.google_review_url ?? "" });
+  const [v, setV] = useState({ name: ctx.salon.name, adresse: [ctx.salon.address, [ctx.salon.postal_code, ctx.salon.city].filter(Boolean).join(" ")].filter(Boolean).join(", "),
+    phone: (ctx.salon.phone ?? "").replace(/^0(\d{9})$/, (_, r: string) => "0" + r.replace(/(\d)(\d\d)(\d\d)(\d\d)(\d\d)/, "$1 $2 $3 $4 $5")), instagram: ctx.salon.socials.instagram ?? "", google_review_url: ctx.salon.google_review_url ?? "" });
   const [envoi, setEnvoi] = useState(false);
   const photos = ctx.salon.photos;
   const majSalon = (p: Partial<Salon>) => enregistrer(async () => { await api.majSalon(p); setCtx((c) => ({ ...c, salon: { ...c.salon, ...p } })); });
@@ -496,7 +582,13 @@ function Infos({ retour }: { retour: string }) {
         if (cle === "instagram") return majSalon({ socials: { ...ctx.salon.socials, instagram: v.instagram.trim().replace(/^@/, "") } });
         if (cle === "google_review_url") return majSalon({ google_review_url: v.google_review_url.trim() || null });
         if (cle === "name" && v.name.trim().length < 2) return;
-        if (v[cle] !== (ctx.salon[cle as keyof Salon] ?? "")) majSalon({ [cle]: cle === "phone" ? v.phone.replace(/[^0-9+]/g, "") : v[cle].trim() } as Partial<Salon>);
+        if (cle === "adresse") {
+          const m = v.adresse.trim().match(/^(.*?)[,\s]+(\d{5})\s*(.*)$/);
+          const p = m ? { address: m[1].trim(), postal_code: m[2], city: m[3].trim() } : { address: v.adresse.trim() };
+          if (p.address !== ctx.salon.address || (m && (p.postal_code !== ctx.salon.postal_code || p.city !== ctx.salon.city))) majSalon(p);
+          return;
+        }
+        if (cle === "phone" ? v.phone.replace(/[^0-9+]/g, "") !== (ctx.salon.phone ?? "") : v[cle] !== (ctx.salon[cle as keyof Salon] ?? "")) majSalon({ [cle]: cle === "phone" ? v.phone.replace(/[^0-9+]/g, "") : v[cle].trim() } as Partial<Salon>);
       }} />
   );
   async function ajouterPhotos(files: FileList | null) {
@@ -514,29 +606,26 @@ function Infos({ retour }: { retour: string }) {
   return (
     <div className="pile colonne-reglage">
       <Entete titre="Infos et photos." retour={retour} />
-      <div className="pile serree">
-        <div className="rang" style={{ justifyContent: "space-between" }}>
-          <span className="legende">{photos.length} photo{photos.length > 1 ? "s" : ""} sur 8</span>
-          {photos.length < 8 ? (
-            <label className="mini" style={{ display: "inline-flex", alignItems: "center" }}>
-              {envoi ? "Envoi…" : "Ajouter des photos"}
-              <input type="file" accept="image/*" multiple className="sr" onChange={(e) => ajouterPhotos(e.target.files)} disabled={envoi} />
-            </label>
-          ) : null}
-        </div>
-        <div className="grille-photos">
-          {photos.map((p, i) => (
-            <div key={p} className="photo">
-              <img src={p} alt={`Photo ${i + 1}`} />
-              <button className="croix" aria-label={`Retirer la photo ${i + 1}`} onClick={() => majSalon({ photos: photos.filter((x) => x !== p) })}>×</button>
-            </div>
-          ))}
-          {photos.length === 0 ? <p className="legende" style={{ gridColumn: "1 / -1" }}>Ajoutez des photos du salon et de vos coupes : elles s&apos;affichent en haut de votre page.</p> : null}
-        </div>
+      <div className="es-photos">
+        {photos.map((p, i) => (
+          <div key={p} className="photo">
+            <img src={p} alt={`Photo ${i + 1}`} />
+            <button type="button" className="suppr" aria-label={`Retirer la photo ${i + 1}`} onClick={() => majSalon({ photos: photos.filter((x) => x !== p) })}>×</button>
+          </div>
+        ))}
+        {photos.length === 0 ? <p className="es-note" style={{ gridColumn: "1 / -1" }}>Ajoutez des photos du salon et de vos coupes : elles s&apos;affichent en haut de votre page.</p> : null}
+      </div>
+      <div className="es-photos-pied">
+        <span>{photos.length} photo{photos.length > 1 ? "s" : ""} sur 8</span>
+        {photos.length < 8 ? (
+          <label>
+            {envoi ? "Envoi…" : "Ajouter des photos"}
+            <input type="file" accept="image/*" multiple className="sr" onChange={(e) => ajouterPhotos(e.target.files)} disabled={envoi} />
+          </label>
+        ) : null}
       </div>
       {champ("name", "Nom", { maxLength: 80 })}
-      {champ("address", "Adresse")}
-      <div className="grille-2">{champ("postal_code", "Code postal", { inputMode: "numeric" })}{champ("city", "Ville")}</div>
+      {champ("adresse", "Adresse", { placeholder: "8 rue Mercière, 69002 Lyon" })}
       {champ("phone", "Téléphone", { type: "tel", inputMode: "tel" })}
       {champ("instagram", "Instagram", { placeholder: "nom du compte" })}
       {champ("google_review_url", "Lien vers vos avis Google", { placeholder: "https://g.page/r/…", type: "url" })}
@@ -558,10 +647,10 @@ function Alertes({ retour }: { retour: string }) {
   return (
     <div className="pile colonne-reglage">
       <Entete titre="Vos alertes." intro="À chaque nouveau rendez-vous ou annulation." retour={retour} />
-      <div className="carte bord pile serree">
-        <Interrupteur label="Par e-mail" detail="Un message à chaque réservation ou annulation en ligne" checked={alertes.email !== false} onChange={(v) => maj({ email: v })} />
-      </div>
-      <p className="legende" style={{ margin: 0 }}>Les alertes sur le téléphone arrivent avec l&apos;application installée sur l&apos;écran d&apos;accueil.</p>
+      <label className="gp-ligne">
+        <span className="texte"><strong>Par e-mail</strong><span>Un récapitulatif à chaque réservation</span></span>
+        <span className="bascule"><input type="checkbox" role="switch" checked={alertes.email !== false} onChange={(e) => maj({ email: e.target.checked })} /><span className="piste" aria-hidden="true" /></span>
+      </label>
       {pied}
     </div>
   );
@@ -611,24 +700,30 @@ function Abonnement({ retour }: { retour: string }) {
   return (
     <div className="pile colonne-reglage">
       <Entete titre="Abonnement." retour={retour} />
-      <div className="carte bord pile serree">
-        <div className="rang" style={{ justifyContent: "space-between" }}>
-          <span className="legende">Abonnement</span>
-          <span className={`badge ${etat === "ok" ? "ouvert" : "ferme"}`}><span className="point" />{libelle}</span>
-        </div>
-        <span className="titre-l chiffre">{equipe ? "29,99 €" : "19,99 €"} <span className="secondaire titre-s">/ mois</span></span>
-        <span className="legende">Offre {equipe ? "Équipe · dès 4 barbiers" : "Salon · 1 à 3 barbiers"}{a?.current_period_end && etat === "ok" ? ` · prochain prélèvement le ${jourCourtIso(a.current_period_end)}` : ""}</span>
+      <div className="es-noire es-abo">
+        <div className="haut"><span>Abonnement</span><span className={etat === "ok" ? "es-actif" : "es-actif off"}>{libelle}</span></div>
+        <div className="prix"><b>{equipe ? "29,99 €" : "19,99 €"}</b><span> / mois</span></div>
+        <small>Offre {equipe ? "Équipe · dès 4 barbiers" : "Salon · 1 à 3 barbiers"}{a?.current_period_end && etat === "ok" ? ` · prochain prélèvement le ${jourCourtIso(a.current_period_end)}` : ""}</small>
       </div>
       {etat === "relance" ? <p className="message erreur" style={{ margin: 0 }}>Le dernier paiement n&apos;est pas passé. Mettez à jour votre carte : sans paiement, la réservation en ligne se ferme 7 jours après l&apos;échec.</p> : null}
       {etat === "ferme" && a?.status !== "none" ? <p className="message erreur" style={{ margin: 0 }}>Réservation en ligne fermée faute de paiement. Votre agenda reste accessible. Mettez à jour votre carte pour rouvrir.</p> : null}
-      {!equipe ? <p className="secondaire" style={{ margin: 0 }}>Dès le 4<sup>e</sup> barbier, vous passez à l&apos;offre Équipe (29,99 € / mois). Le changement est automatique, au prorata.</p> : null}
-      {a?.status === "offert" ? null : a?.status === "none" || a?.status === "canceled" ? (
-        <Bouton bloc disabled={occupe} onClick={() => ouvrir("checkout")}>{occupe ? "Ouverture…" : "Activer l'abonnement"}</Bouton>
+      <div className="es-info"><span>{equipe ? <>Votre équipe compte 4 barbiers ou plus : <b>offre Équipe</b>. Vous repassez à 19,99 € si elle revient à 3.</> : <>Dès le 4<sup>e</sup> barbier, vous passez à l&apos;<b>offre Équipe</b>. Le changement est automatique.</>}</span><em>{equipe ? "19,99 € / mois" : "29,99 € / mois"}</em></div>
+      {a?.status === "offert" ? <p className="es-note">Abonnement offert : rien à payer.</p> : a?.status === "none" || a?.status === "canceled" ? (
+        <div className="double-pilule seul"><Bouton bloc disabled={occupe} onClick={() => ouvrir("checkout")}>{occupe ? "Ouverture…" : "Activer l'abonnement"}</Bouton></div>
       ) : (
-        <Bouton variante="secondaire" bloc disabled={occupe} onClick={() => ouvrir("portail")}>{occupe ? "Ouverture…" : "Carte bancaire, factures, résiliation"}</Bouton>
+        <>
+          <button type="button" className="es-carte-bancaire" disabled={occupe} onClick={() => ouvrir("portail")}>
+            <span className="cb" aria-hidden="true">CB</span><span className="txt">Carte bancaire</span><u>{occupe ? "Ouverture…" : "Modifier"}</u>
+          </button>
+          <p className="es-groupe">Factures</p>
+          <button type="button" className="es-carte-bancaire" disabled={occupe} onClick={() => ouvrir("portail")}>
+            <span className="txt">Voir et télécharger mes factures</span><u>PDF</u>
+          </button>
+          <button type="button" className="es-resilier" disabled={occupe} onClick={() => ouvrir("portail")}>Résilier l&apos;abonnement</button>
+        </>
       )}
       {erreur ? <p className="message" role="status" style={{ margin: 0 }}>{erreur}</p> : null}
-      <p className="legende" style={{ margin: 0 }}>Paiement sécurisé par Stripe. TVA non applicable, art. 293 B du CGI.</p>
+      <p className="es-note">Paiement sécurisé par Stripe. TVA non applicable, art. 293 B du CGI.</p>
     </div>
   );
 }

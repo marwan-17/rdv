@@ -6,7 +6,7 @@ import { useEspace } from "./Contexte";
 export type Vue = "accueil" | "agenda" | "clients" | "page" | "reglages";
 
 /** Cadre de l'espace : menu latéral blanc sur ordinateur, barre d'onglets noire sur téléphone. */
-export function Cadre({ vue, children }: { vue: Vue; children: ReactNode }) {
+export function Cadre({ vue, children, sousPage = false }: { vue: Vue; children: ReactNode; sousPage?: boolean }) {
   const { ctx, lien, demo } = useEspace();
   const onglets: (Onglet & { vue: Vue; ordiSeul?: boolean })[] = [
     { vue: "accueil", href: lien(), label: "Accueil", icone: "accueil" },
@@ -26,8 +26,8 @@ export function Cadre({ vue, children }: { vue: Vue; children: ReactNode }) {
           </div>
         } />
       </div>
-      <main className="espace-contenu">{children}</main>
-      <div className="mobile-seul">
+      <main className={`espace-contenu${sousPage ? " sous-page" : ""}`}>{children}</main>
+      <div className={sousPage ? "ordi-seul" : "mobile-seul"} hidden={sousPage || undefined}>
         <BarreOnglets onglets={onglets.filter((o) => !o.ordiSeul)} actif={actif} />
       </div>
     </div>

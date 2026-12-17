@@ -10,7 +10,7 @@ export function BarreOnglets({ onglets, actif, statique = false }: { onglets: On
       {onglets.map((o) => (
         <a key={o.href} href={o.href} aria-current={o.href === actif ? "page" : undefined}>
           <Icone nom={o.icone} />
-          {o.label}
+          <span className={o.href === actif ? undefined : "invisible"}>{o.label}</span>
         </a>
       ))}
     </nav>

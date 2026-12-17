@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
-import { Icone } from "@/components/ui/Icone";
 import { addDays, fromMin, parisDay, parisTime, toMin, weekday } from "@/lib/time";
 import { etiquetteJour, moisAnnee } from "@/lib/creneaux";
 import { libelleDuree } from "@/lib/metiers";
@@ -64,48 +63,57 @@ export function Agenda() {
   const maintenant = toMin(parisTime(new Date()));
 
   return (
-    <div className="pile" style={{ gap: 16 }}>
-      <div className="rang" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
-        <div className="pile serree">
-          <span className="surtitre">{moisAnnee(jour)}</span>
-          <TitreDegressif texte="Agenda" />
+    <div className="es-agenda">
+      <div className="es-entete">
+        <div className="textes">
+          <span className="date">{moisAnnee(jour)}</span>
+          <TitreDegressif texte="Agenda" className="es-titre" />
         </div>
-        <button className="btn" onClick={() => setPlanifier(true)} aria-label="Planifier un rendez-vous"><Icone nom="plus" /> <span className="ordi-seul-inline">Planifier</span></button>
-      </div>
-
-      <div className="rang" style={{ flexWrap: "nowrap", gap: 6 }}>
-        <button className="croix" aria-label="Semaine précédente" onClick={() => setJour(addDays(debutSemaine, -7))}>‹</button>
-        <div className="bande-jours semaine" role="tablist" aria-label="Jour" style={{ flex: 1 }}>
-          {Array.from({ length: 7 }, (_, i) => addDays(debutSemaine, i)).map((j) => {
-            const e = etiquetteJour(j);
-            const n = parJour(j);
-            return (
-              <button key={j} role="tab" aria-selected={j === jour} className="jour-pastille" onClick={() => setJour(j)} data-aujourdhui={j === auj || undefined}>
-                <span className="court">{e.court}</span><span className="numero">{e.numero}</span>
-                <span className="points" aria-label={`${n} rendez-vous`}>{n ? "•".repeat(Math.min(n, 3)) : "\u00a0"}</span>
-              </button>
-            );
-          })}
-        </div>
-        <button className="croix" aria-label="Semaine suivante" onClick={() => setJour(addDays(debutSemaine, 7))}>›</button>
-      </div>
-
-      <div className="barre-agenda">
-        {ctx.gerant && membres.length > 1 ? (
-          <div className="puces-membres" role="radiogroup" aria-label="Barbier" style={{ flex: 1 }}>
-            <button role="radio" aria-checked={filtre === null} className="puce-membre sans-avatar" onClick={() => setFiltre(null)}>Tous</button>
-            {membres.map((m) => (
-              <button key={m.id} role="radio" aria-checked={filtre === m.id} className="puce-membre" onClick={() => setFiltre(m.id)}>
-                <span className="avatar" aria-hidden="true">{m.first_name[0]}</span>{m.first_name}
-              </button>
-            ))}
+        <div className="es-actions">
+          <div className="es-vues" role="tablist" aria-label="Affichage de l'agenda">
+            <button role="tab" aria-selected={mode === "liste"} aria-label="Liste" onClick={() => setMode("liste")}>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            </button>
+            <button role="tab" aria-selected={mode === "calendrier"} aria-label="Calendrier" onClick={() => setMode("calendrier")}>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            </button>
           </div>
-        ) : <span className="legende">{duJour.length} rendez-vous{duJour.length ? ` · fin à ${heure(duJour[duJour.length - 1].ends_at)}` : ""}</span>}
-        <div className="bascule" role="group" aria-label="Affichage">
-          <button aria-pressed={mode === "liste"} onClick={() => setMode("liste")}>Liste</button>
-          <button aria-pressed={mode === "calendrier"} onClick={() => setMode("calendrier")}>Calendrier</button>
+          <button type="button" className="es-rond noir" onClick={() => setPlanifier(true)} aria-label="Planifier un rendez-vous">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          </button>
         </div>
       </div>
+
+      <div className="es-semaine" role="tablist" aria-label="Jour"
+        onTouchStart={(e) => { (e.currentTarget as HTMLElement).dataset.x = String(e.touches[0].clientX); }}
+        onTouchEnd={(e) => {
+          const x0 = Number((e.currentTarget as HTMLElement).dataset.x ?? 0); const dx = e.changedTouches[0].clientX - x0;
+          if (Math.abs(dx) > 60) setJour(addDays(debutSemaine, dx < 0 ? 7 : -7));
+        }}>
+        <button className="fleche" aria-label="Semaine précédente" onClick={() => setJour(addDays(debutSemaine, -7))}>‹</button>
+        {Array.from({ length: 7 }, (_, i) => addDays(debutSemaine, i)).map((j) => {
+          const e = etiquetteJour(j);
+          const n = parJour(j);
+          return (
+            <button key={j} role="tab" aria-selected={j === jour} className="jour" onClick={() => setJour(j)} data-passe={j < auj || undefined}
+              aria-label={`${e.court} ${e.numero}, ${n} rendez-vous`}>
+              <span className="court">{e.court}</span><span className="numero">{e.numero}</span>
+            </button>
+          );
+        })}
+        <button className="fleche" aria-label="Semaine suivante" onClick={() => setJour(addDays(debutSemaine, 7))}>›</button>
+      </div>
+
+      {ctx.gerant && membres.length > 1 ? (
+        <div className="es-filtres" role="tablist" aria-label="Choisir l'agenda">
+          <button role="tab" aria-selected={filtre === null} onClick={() => setFiltre(null)}>Tous</button>
+          {membres.map((m) => (
+            <button key={m.id} role="tab" aria-selected={filtre === m.id} onClick={() => setFiltre(m.id)}>
+              <span className="mini-rond" aria-hidden="true">{m.first_name[0]}</span>{m.first_name}
+            </button>
+          ))}
+        </div>
+      ) : <span className="legende">{duJour.length} rendez-vous{duJour.length ? ` · fin à ${heure(duJour[duJour.length - 1].ends_at)}` : ""}</span>}
 
       {rdv === null ? <p className="legende">Chargement…</p> : null}
 
@@ -139,13 +147,13 @@ export function Agenda() {
           <div className="cal-entete">
             <span />
             {colonnes.map((m) => (
-              <span key={m.id} className="rang" style={{ gap: 6, flexWrap: "nowrap" }}><span className="avatar petit" aria-hidden="true">{m.first_name[0]}</span>{m.first_name}</span>
+              <span key={m.id}>{m.first_name}</span>
             ))}
           </div>
           <div className="cal-corps" style={{ height: y(fin) + 8 }}>
             <div className="cal-heures">
               {Array.from({ length: (fin - debut) / 60 + 1 }, (_, i) => debut + i * 60).map((h) => (
-                <span key={h} style={{ top: y(h) }}>{fromMin(h)}</span>
+                <span key={h} style={{ top: y(h) }}><em>{fromMin(h)}</em></span>
               ))}
             </div>
             {colonnes.map((m) => {
@@ -170,7 +178,7 @@ export function Agenda() {
                     const a = toMin(parisTime(new Date(r.starts_at)));
                     const h = Math.max(y(a + dureeMin(r)) - y(a) - 2, 22);
                     return (
-                      <button key={r.id} className="cal-rdv" data-statut={r.status} style={{ top: y(a) + 1, height: h }} onClick={() => setOuvert(r)}>
+                      <button key={r.id} className="cal-rdv" data-statut={r.status} data-encours={jour === auj && maintenant >= a && maintenant < a + dureeMin(r) ? "true" : undefined} style={{ top: y(a) + 1, height: h }} onClick={() => setOuvert(r)}>
                         <strong>{nomClient(r)}</strong>
                         {h > 36 ? <span>{heure(r.starts_at)} · {r.service_title}</span> : null}
                       </button>
