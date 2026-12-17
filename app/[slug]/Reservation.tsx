@@ -35,6 +35,9 @@ const MESSAGES: Record<string, string> = {
   BOOKING_CLOSED: "La réservation en ligne est fermée pour le moment. Appelez le salon.",
 };
 
+const notifier = (evenement: string, token: string, ancien?: string) =>
+  fetch("/api/notifier", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ evenement, token, ancien }), keepalive: true }).catch(() => {});
+
 export function Reservation({ salon, demo = false, membreSlug }: { salon: SalonData; demo?: boolean; membreSlug?: string }) {
   // Lien perso d'un barbier (/salon/prenom) : il est présélectionné.
   const membrePerso = salon.members.find((x) => x.slug === membreSlug)?.id ?? null;
@@ -120,6 +123,7 @@ export function Reservation({ salon, demo = false, membreSlug }: { salon: SalonD
       return;
     }
     setResultat(data as Resultat);
+    notifier("reservation", (data as Resultat).token);
     aller("confirme");
   }
 

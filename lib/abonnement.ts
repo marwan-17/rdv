@@ -1,5 +1,6 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { notifierChangementOffre } from "@/lib/notifications";
 import { finDePeriode, planDuPrix, planPour, prixPour, stripe, type Abonnement } from "@/lib/stripe";
 
 export type Billing = {
@@ -57,7 +58,7 @@ export async function enregistrerAbonnement(s: Abonnement, businessId?: string) 
  * Bon prix selon la taille de l'équipe : passe de Salon à Équipe (ou l'inverse) au prorata.
  * Renvoie le plan en place, ou null s'il n'y a pas d'abonnement Stripe actif.
  */
-export async function synchroniserOffre(businessId: string) {
+export async function synchroniserOffre(businessId: string, origine?: string) {
   const bi = await lireBilling(businessId);
   if (!bi?.stripe_subscription_id || bi.status === "offert" || bi.status === "canceled") return null;
   const { data: n } = await supabaseAdmin().rpc("nb_membres_factures", { b: businessId });
@@ -71,5 +72,6 @@ export async function synchroniserOffre(businessId: string) {
   });
   await enregistrerAbonnement(maj, businessId);
   await supabaseAdmin().from("audit_log").insert({ business_id: businessId, action: "billing.plan", details: { vers: voulu, membres: n } });
+  if (origine) await notifierChangementOffre(businessId, voulu, Number(n ?? 1), origine);
   return { plan: voulu, change: true };
 }

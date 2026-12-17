@@ -89,7 +89,7 @@ export function FicheRdv({ rdv, onFermer, onChange }: { rdv: Rdv | null; onFerme
           <p className="secondaire" style={{ margin: 0 }}>Le créneau redevient libre en ligne.{tel ? " Pensez à prévenir le client." : ""}</p>
           {tel ? <a className="btn secondaire bloc" href={`sms:${tel}?body=${encodeURIComponent(`Bonjour, ${ctx.salon.name} : nous devons annuler votre rendez-vous du ${jourCourt(parisDay(new Date(rdv.starts_at)))} à ${heure(rdv.starts_at)}. Désolé, rappelez-nous pour en fixer un autre.`)}`}>Prévenir par SMS</a> : null}
           {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
-          <Bouton bloc disabled={occupe} onClick={() => agir(() => api.statutRdv(rdv.id, "cancelled"))}>{occupe ? "Annulation…" : "Oui, annuler"}</Bouton>
+          <Bouton bloc disabled={occupe} onClick={() => agir(async () => { await api.statutRdv(rdv.id, "cancelled"); api.notifier("annulation_salon", rdv.id); })}>{occupe ? "Annulation…" : "Oui, annuler"}</Bouton>
           <Bouton variante="secondaire" bloc onClick={() => setMode("fiche")}>Garder le rendez-vous</Bouton>
         </>
       ) : null}
@@ -107,7 +107,7 @@ export function FicheRdv({ rdv, onFermer, onChange }: { rdv: Rdv | null; onFerme
           />
           {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
           <DoublePilule gauche={sel ? `${jourCourt(sel.jour)} · ${sel.heure}` : "Choisissez un horaire"}>
-            <Bouton bloc disabled={!sel || occupe} onClick={() => sel && agir(() => api.deplacerRdv(rdv.id, sel.starts_at, sel.membreChoisi))}>
+            <Bouton bloc disabled={!sel || occupe} onClick={() => sel && agir(async () => { await api.deplacerRdv(rdv.id, sel.starts_at, sel.membreChoisi); api.notifier("deplacement_salon", rdv.id, rdv.starts_at); })}>
               {occupe ? "Déplacement…" : "Déplacer le rendez-vous"}
             </Bouton>
           </DoublePilule>

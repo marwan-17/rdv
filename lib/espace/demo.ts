@@ -169,6 +169,7 @@ export function apiDemo(ctx: Contexte): Api {
     async majNoteClient() { await attendre(); },
     async rdvClient(id) { return rdv.filter((r) => r.customer_id === id).reverse(); },
     async stats(_d, _f, m) { await attendre(); return m ? { vues: 48, reservations: 9 } : { vues: 132, reservations: 18 }; },
+    notifier() {},
     async envoyerPhoto(f) { await attendre(); return URL.createObjectURL(f); },
   };
 }

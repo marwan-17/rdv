@@ -116,6 +116,9 @@ export function apiSupabase(ctx: Contexte): Api {
       const [vues, resas] = await Promise.all([v, r]);
       return { vues: (ok(vues) ?? []).reduce((s: number, x: { views: number }) => s + x.views, 0), reservations: resas.count ?? 0 };
     },
+    notifier(evenement, id, ancien) {
+      fetch("/api/notifier", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ evenement, id, ancien }) }).catch(() => {});
+    },
     async envoyerPhoto(f) {
       const chemin = `${b}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
       ok(await sb.storage.from("photos").upload(chemin, f, { contentType: "image/jpeg", upsert: false }));

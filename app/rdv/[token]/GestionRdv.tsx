@@ -31,6 +31,9 @@ const message = (e: { message?: string } | null) => {
 };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+const notifier = (evenement: string, token: string, ancien?: string) =>
+  fetch("/api/notifier", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ evenement, token, ancien }), keepalive: true }).catch(() => {});
+
 export function GestionRdv({ token, rdvInitial, membres }: { token: string; rdvInitial: RdvClient; membres: MembrePublic[] }) {
   const [rdv, setRdv] = useState(rdvInitial);
   const [vue, setVue] = useState<"detail" | "deplacer" | "deplace" | "annule">(rdvInitial.status === "cancelled" ? "annule" : "detail");
@@ -59,6 +62,7 @@ export function GestionRdv({ token, rdvInitial, membres }: { token: string; rdvI
     setConfirmerAnnulation(false);
     if (error) return setErreur(message(error));
     setRdv({ ...rdv, status: "cancelled", modifiable: false });
+    notifier("annulation_client", token);
     setVue("annule");
   }
 
@@ -68,6 +72,7 @@ export function GestionRdv({ token, rdvInitial, membres }: { token: string; rdvI
     const { data, error } = await supabaseBrowser().rpc("deplacer_rdv_client", { p_token: token, p_starts: sel.starts_at, p_member: sel.membreChoisi });
     setOccupe(false);
     if (error || !data) { setErreur(message(error)); if (error?.message?.includes("SLOT_TAKEN")) setSel(null); return; }
+    notifier("deplacement_client", token, rdv.starts_at);
     setRdv(data as RdvClient);
     setVue("deplace");
   }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { enregistrerAbonnement } from "@/lib/abonnement";
+import { enregistrerAbonnement, lireBilling } from "@/lib/abonnement";
+import { notifierImpaye, notifierPaiement } from "@/lib/notifications";
 import { signatureValide, stripe, type Abonnement } from "@/lib/stripe";
 
 /*
@@ -32,7 +33,18 @@ export async function POST(req: Request) {
       case "invoice.payment_failed":
       case "invoice.paid": {
         const sub = (o.subscription ?? (o.parent as { subscription_details?: { subscription?: string } } | undefined)?.subscription_details?.subscription) as string | undefined;
-        if (sub) await enregistrerAbonnement(await stripe<Abonnement>(`subscriptions/${sub}`));
+        if (!sub) break;
+        const s = await stripe<Abonnement>(`subscriptions/${sub}`);
+        await enregistrerAbonnement(s);
+        const b = s.metadata?.business_id ?? (await lireBillingParAbonnement(s.id));
+        if (!b) break;
+        const origine = new URL(req.url).origin;
+        if (evt.type === "invoice.paid" && Number(o.amount_paid) > 0) {
+          const bi = await lireBilling(b);
+          await notifierPaiement(b, { id: String(o.id), montant: Number(o.amount_paid), premier: o.billing_reason === "subscription_create",
+            lien: String(o.hosted_invoice_url ?? ""), offre: bi?.plan ?? "salon" }, origine);
+        }
+        if (evt.type === "invoice.payment_failed") await notifierImpaye(b, "echec", String(o.id), Number(o.amount_due ?? 0), origine);
         break;
       }
     }
@@ -41,4 +53,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ erreur: "traitement" }, { status: 500 }); // Stripe réessaiera
   }
   return NextResponse.json({ recu: true });
+}
+
+async function lireBillingParAbonnement(sub: string): Promise<string | undefined> {
+  const { supabaseAdmin } = await import("@/lib/supabase/admin");
+  const { data } = await supabaseAdmin().from("billing").select("business_id").eq("stripe_subscription_id", sub).maybeSingle();
+  return data?.business_id;
 }

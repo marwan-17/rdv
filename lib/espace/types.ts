@@ -73,6 +73,7 @@ export type Api = {
   rdvClient(id: string): Promise<Rdv[]>;
   stats(debut: string, fin: string, membre: string | null): Promise<{ vues: number; reservations: number }>;
   envoyerPhoto(f: Blob): Promise<string>;
+  notifier(evenement: "annulation_salon" | "deplacement_salon", id: string, ancien?: string): void;
 };
 
 export const ERREURS: Record<string, string> = {
