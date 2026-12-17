@@ -27,7 +27,7 @@ async function une(kind: string, cle: string, businessId: string | null, a: stri
   if (!a) return false;
   const admin = supabaseAdmin();
   const { error } = await admin.from("email_log").insert({ kind, cle, business_id: businessId, destinataire: a });
-  if (error) return false; // déjà envoyé (clé unique) ou base indisponible
+  if (error) { if (error.code !== "23505") console.error("email_log", kind, error.message); return false; } // 23505 = déjà envoyé
   const ok = await envoyerEmail(a, e());
   if (!ok) await admin.from("email_log").delete().eq("kind", kind).eq("cle", cle); // on retentera
   return ok;
@@ -36,7 +36,8 @@ async function une(kind: string, cle: string, businessId: string | null, a: stri
 async function lire(par: { id?: string; token?: string }): Promise<Ligne | null> {
   let q = supabaseAdmin().from("appointments").select(COLONNES);
   q = par.id ? q.eq("id", par.id) : q.eq("manage_token", par.token ?? "-");
-  const { data } = await q.maybeSingle<Ligne>();
+  const { data, error } = await q.maybeSingle<Ligne>();
+  if (error) console.error("notifications : lecture du rendez-vous", error.message);
   return data ?? null;
 }
 
@@ -63,9 +64,9 @@ async function destinatairesEquipe(r: Ligne): Promise<string[]> {
 export type Evenement = "reservation" | "annulation_client" | "deplacement_client" | "annulation_salon" | "deplacement_salon";
 
 export async function notifierRdv(evt: Evenement, par: { id?: string; token?: string }, origine: string, ancienDebut?: string) {
-  if (!notificationsActives()) return;
+  if (!notificationsActives()) { console.warn("notifications inactives (SMTP_* ou SUPABASE_SECRET_KEY manquante)"); return; }
   const r = await lire(par);
-  if (!r || !r.businesses) return;
+  if (!r || !r.businesses) { console.warn("notifierRdv : rendez-vous introuvable", evt); return; }
   const salon = salonEmail(r);
   const lienGestion = `${origine}/rdv/${r.manage_token}`;
   const lienAgendaPro = `${origine}/espace/agenda`;
