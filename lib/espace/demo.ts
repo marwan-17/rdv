@@ -30,8 +30,10 @@ export function contexteDemo(qui: "gerant" | "barbier" = "gerant"): Contexte {
     membres,
     prestations: [
       { id: "s1", title: "Coupe homme", duration_min: 30, price_cents: 2000, position: 0, active: true },
-      { id: "s2", title: "Coupe + barbe", duration_min: 45, price_cents: 3000, position: 1, active: true },
-      { id: "s3", title: "Barbe", duration_min: 20, price_cents: 1200, position: 2, active: true },
+      { id: "s2", title: "Coupe et barbe", duration_min: 45, price_cents: 3000, position: 1, active: true },
+      { id: "s3", title: "Barbe", duration_min: 20, price_cents: 1500, position: 2, active: true },
+      { id: "s4", title: "Dégradé", duration_min: 30, price_cents: 2200, position: 3, active: true },
+      { id: "s5", title: "Coupe enfant", duration_min: 20, price_cents: 1500, position: 4, active: true },
     ],
     abonnement: { plan: "salon", status: "active", etat: "ok", current_period_end: parisToDate(addDays(parisDay(new Date()), 30), "00:00").toISOString() },
   };

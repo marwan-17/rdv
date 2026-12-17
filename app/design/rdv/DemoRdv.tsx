@@ -9,7 +9,7 @@ export function DemoRdv({ bientot }: { bientot: boolean }) {
   debut.setMinutes(debut.getMinutes() < 30 ? 40 : 10, 0, 0);
   const rdv: RdvClient = {
     id: "demo", status: "confirmed", starts_at: debut.toISOString(), ends_at: new Date(debut.getTime() + 45 * 60000).toISOString(),
-    service_id: "s2", service: "Coupe + barbe", price_cents: 3000, duration_min: 45, member_id: "m1", member: "Yanis", customer: "Camille Durand",
+    service_id: "s2", service: "Coupe et barbe", price_cents: 3000, duration_min: 45, member_id: "m1", member: "Yanis", customer: "Camille Durand",
     email: "camille@exemple.fr", modifiable_jusqua: new Date(debut.getTime() - 2 * 3600000).toISOString(), modifiable: !bientot,
     salon: { slug: "maison-fade", name: "Maison Fade", address: "8 rue Mercière", city: "Lyon 2e", phone: "04 78 12 34 56", trade: "barbier",
       google_review_url: "https://www.google.com/maps", socials: {}, booking_days: 30 },

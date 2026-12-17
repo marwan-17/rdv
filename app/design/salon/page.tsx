@@ -9,12 +9,14 @@ const SALON: SalonData = {
   booking_days: 30, cancel_notice_minutes: 120, reservable: true,
   services: [
     { id: "s1", title: "Coupe homme", duration_min: 30, price_cents: 2000 },
-    { id: "s2", title: "Coupe + barbe", duration_min: 45, price_cents: 3000 },
-    { id: "s3", title: "Barbe", duration_min: 20, price_cents: 1200 },
+    { id: "s2", title: "Coupe et barbe", duration_min: 45, price_cents: 3000 },
+    { id: "s3", title: "Barbe", duration_min: 20, price_cents: 1500 },
+    { id: "s4", title: "Dégradé", duration_min: 30, price_cents: 2200 },
+    { id: "s5", title: "Coupe enfant", duration_min: 20, price_cents: 1500 },
   ],
   members: [
-    { id: "m1", first_name: "Yanis", slug: "yanis", services: ["s1", "s2", "s3"] },
-    { id: "m2", first_name: "Karim", slug: "karim", services: ["s1", "s2", "s3"] },
+    { id: "m1", first_name: "Yanis", slug: "yanis", services: ["s1", "s2", "s3", "s4", "s5"] },
+    { id: "m2", first_name: "Karim", slug: "karim", services: ["s1", "s2", "s3", "s4", "s5"] },
   ],
   hours: [2, 3, 4, 5].flatMap((d) => [{ weekday: d, starts: "09:00", ends: "12:00" }, { weekday: d, starts: "14:00", ends: "20:00" }]).concat([{ weekday: 6, starts: "09:00", ends: "18:00" }]),
 };
