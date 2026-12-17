@@ -1,4 +1,4 @@
-import { locale } from "@/lib/i18n";
+import { locale, t } from "@/lib/i18n";
 import { parisDay, parisTime } from "./time";
 
 export type CreneauBrut = { starts_at: string; member_id: string };
@@ -45,10 +45,10 @@ export function moisAnnee(jour: string): string {
 
 /** "aujourd'hui", "demain", "jeudi 18 décembre" */
 export function quandRelatif(jour: string, aujourdhui: string): string {
-  if (jour === aujourdhui) return "aujourd'hui";
+  if (jour === aujourdhui) return t("aujourd'hui");
   const demain = new Date(`${aujourdhui}T12:00:00Z`);
   demain.setUTCDate(demain.getUTCDate() + 1);
-  if (jour === demain.toISOString().slice(0, 10)) return "demain";
+  if (jour === demain.toISOString().slice(0, 10)) return t("demain");
   return fmt({ weekday: "long", day: "numeric", month: "long" }).format(new Date(`${jour}T12:00:00Z`));
 }
 

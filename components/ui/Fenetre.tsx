@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
+import { t } from "@/lib/i18n";
 
 /**
  * Fenêtre (modale centrée) ou tiroir (glisse depuis la droite sur ordinateur).
@@ -25,7 +26,7 @@ export function Fenetre({ ouverte, onFermer, titre, tiroir = false, children }: 
       <div className="fenetre" role="dialog" aria-modal="true" aria-label={titre} tabIndex={-1} ref={ref}>
         <div className="rang" style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
           <h2 className="titre-m">{titre}</h2>
-          <button type="button" className="retour" onClick={onFermer} aria-label="Fermer">
+          <button type="button" className="retour" onClick={onFermer} aria-label={t("Fermer")}>
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
           </button>
         </div>

@@ -1,4 +1,5 @@
 import type { CreneauBrut } from "@/lib/creneaux";
+import { t } from "@/lib/i18n";
 
 export type Salon = {
   id: string; slug: string; name: string; trade: string;
@@ -96,7 +97,7 @@ export const ERREURS: Record<string, string> = {
 export function messageErreur(e: unknown): string {
   const brut = e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String((e as { message: unknown }).message) : String(e);
   const cle = Object.keys(ERREURS).find((k) => brut.includes(k));
-  return cle ? ERREURS[cle] : "Ça n'a pas marché. Vérifiez votre connexion et réessayez.";
+  return cle ? t(ERREURS[cle]) : t("Ça n'a pas marché. Vérifiez votre connexion et réessayez.");
 }
 
 export type Stats = { vues: number; reservations: number; parJour?: { jour: string; vues: number; reservations: number }[] };

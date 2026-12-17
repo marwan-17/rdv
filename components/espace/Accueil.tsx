@@ -1,5 +1,5 @@
 "use client";
-import { locale } from "@/lib/i18n";
+import { locale, t } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { addDays, parisDay, weekday } from "@/lib/time";
@@ -47,50 +47,50 @@ export function Accueil() {
       <div className="es-entete">
         <div className="textes">
           <span className="date">{cap(jourLong(new Date(maintenant)))}</span>
-          <TitreDegressif texte={`Bonjour ${ctx.moi.first_name}.`} className="es-titre" />
+          <TitreDegressif texte={t("Bonjour {prenom}.", { prenom: ctx.moi.first_name })} className="es-titre" />
         </div>
-        <button type="button" className="es-rond" onClick={() => setPlanifier(true)} aria-label="Planifier un rendez-vous">
+        <button type="button" className="es-rond" onClick={() => setPlanifier(true)} aria-label={t("Planifier un rendez-vous")}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
         </button>
       </div>
 
       {ctx.gerant && ctx.abonnement && ctx.abonnement.etat !== "ok" && ctx.abonnement.status !== "offert" ? (
         <a className="message erreur" href={lien("reglages/abonnement")} style={{ textDecoration: "none" }}>
-          {ctx.abonnement.etat === "relance" ? "Le dernier paiement n'est pas passé. Mettez à jour votre carte avant la fermeture des réservations. ›"
-            : "Réservation en ligne fermée : abonnement à régler. Vos rendez-vous restent visibles ici. ›"}
+          {ctx.abonnement.etat === "relance" ? t("Le dernier paiement n'est pas passé. Mettez à jour votre carte avant la fermeture des réservations.") + " ›"
+            : t("Réservation en ligne fermée : abonnement à régler. Vos rendez-vous restent visibles ici.") + " ›"}
         </a>
       ) : null}
 
       <div className="es-tableau">
         <div className="es-haut">
           <div className="es-noire">
-            <div className="haut"><span>Aujourd&apos;hui</span><span>{jourCourtIso(new Date(maintenant))}</span></div>
-            <div className="nombre"><strong>{rdv ? duJour.length : "–"}</strong><span>rendez-vous</span></div>
+            <div className="haut"><span>{t("Aujourd'hui")}</span><span>{jourCourtIso(new Date(maintenant))}</span></div>
+            <div className="nombre"><strong>{rdv ? duJour.length : "–"}</strong><span>{t("rendez-vous")}</span></div>
             {prochain ? (
               <button className="prochain" onClick={() => setOuvert(prochain)}>
                 <span className="h">{heure(prochain.starts_at)}</span>
                 <span className="qui">
                   <strong>{nomClient(prochain)}</strong>
-                  <span>{prochain.service_title}{ctx.gerant && ctx.membres.length > 1 ? ` · avec ${membre(prochain.member_id)?.first_name ?? ""}` : ""}</span>
+                  <span>{prochain.service_title}{ctx.gerant && ctx.membres.length > 1 ? ` · ${t("avec {nom}", { nom: membre(prochain.member_id)?.first_name ?? "" })}` : ""}</span>
                 </span>
                 <span className="dans">{dans(prochain, maintenant)}</span>
               </button>
-            ) : rdv ? <p className="vide">Plus de rendez-vous prévu cette semaine.</p> : null}
+            ) : rdv ? <p className="vide">{t("Plus de rendez-vous prévu cette semaine.")}</p> : null}
           </div>
           <div className="es-chiffres">
-            <div><strong>{rdv ? demain : "–"}</strong><span>demain</span></div>
-            <div><strong>{rdv ? semaine : "–"}</strong><span>cette semaine</span></div>
+            <div><strong>{rdv ? demain : "–"}</strong><span>{t("demain")}</span></div>
+            <div><strong>{rdv ? semaine : "–"}</strong><span>{t("cette semaine")}</span></div>
             {ctx.gerant ? <>
-              <div className="es-ordi"><strong>{stats ? stats.vues : "–"}</strong><span>visites de la page · 7 j</span></div>
-              <div className="es-ordi"><strong>{stats ? stats.reservations : "–"}</strong><span>réservations en ligne · 7 j</span></div>
+              <div className="es-ordi"><strong>{stats ? stats.vues : "–"}</strong><span>{t("visites de la page · 7 j")}</span></div>
+              <div className="es-ordi"><strong>{stats ? stats.reservations : "–"}</strong><span>{t("réservations en ligne · 7 j")}</span></div>
             </> : null}
           </div>
         </div>
 
         <div className="es-bas">
           <div className="es-bloc">
-            <div className="es-section"><strong>Ensuite<span className="es-ordi-inline"> aujourd&apos;hui</span></strong><a href={lien("agenda")}>Tout voir</a></div>
-            {ensuite.length === 0 && rdv ? <p className="es-vide">Rien d&apos;autre pour le moment.</p> : (
+            <div className="es-section"><strong>{t("Ensuite")}<span className="es-ordi-inline"> {t("aujourd'hui")}</span></strong><a href={lien("agenda")}>{t("Tout voir")}</a></div>
+            {ensuite.length === 0 && rdv ? <p className="es-vide">{t("Rien d'autre pour le moment.")}</p> : (
               <div className="es-liste">
                 {ensuite.map((r) => (
                   <button key={r.id} className="es-rdv" onClick={() => setOuvert(r)}>
@@ -107,15 +107,15 @@ export function Accueil() {
           </div>
           {ctx.gerant ? (
             <div className="es-bloc es-ordi">
-              <div className="es-section"><strong>Dernières réservations</strong><span>En ligne</span></div>
-              {dernieres.length === 0 ? <p className="es-vide">Aucune réservation en ligne cette semaine.</p> : (
+              <div className="es-section"><strong>{t("Dernières réservations")}</strong><span>{t("En ligne")}</span></div>
+              {dernieres.length === 0 ? <p className="es-vide">{t("Aucune réservation en ligne cette semaine.")}</p> : (
                 <div className="es-liste">
                   {dernieres.map((r) => (
                     <button key={r.id} className="es-rdv" onClick={() => setOuvert(r)}>
                       <span className="h jour">{jourAbrege(r.starts_at)}</span>
                       <span className="qui">
                         <strong>{nomClient(r)}</strong>
-                        <span>{r.service_title} · réservé {ilYa(r.created_at, maintenant)}</span>
+                        <span>{r.service_title} · {t("réservé {quand}", { quand: ilYa(r.created_at, maintenant) })}</span>
                       </span>
                       {ctx.membres.length > 1 ? <span className="avatar-mini" aria-label={membre(r.member_id)?.first_name}>{membre(r.member_id)?.first_name[0]}</span> : null}
                     </button>
@@ -140,9 +140,9 @@ function jourAbrege(iso: string) {
 }
 function ilYa(iso: string, maintenant: number) {
   const min = Math.max(1, Math.round((maintenant - new Date(iso).getTime()) / 60000));
-  if (min < 60) return `il y a ${min} min`;
+  if (min < 60) return t("il y a {n} min", { n: min });
   const h = Math.round(min / 60);
-  if (h < 24) return `il y a ${h} h`;
+  if (h < 24) return t("il y a {n} h", { n: h });
   const j = Math.round(h / 24);
-  return `il y a ${j} jour${j > 1 ? "s" : ""}`;
+  return j > 1 ? t("il y a {n} jours", { n: j }) : t("il y a 1 jour");
 }
