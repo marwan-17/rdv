@@ -165,6 +165,10 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
       id: res.id, slug: res.slug, nom: b.nom.trim(), trade: b.trade, adresse: b.adresse, ville: b.ville, telephone: b.tel, photos,
       prestations: prestations.map((p, i) => ({ id: String(i), ...p })), heures: hours,
     });
+    if (demo) {
+      try { sessionStorage.setItem("demo-salon", JSON.stringify({ nom: b.nom.trim(), trade: b.trade, adresse: b.adresse, ville: b.ville, telephone: b.tel, photos, prestations, heures: hours })); }
+      catch { /* stockage plein : la démo de page reste générique */ }
+    }
     setB((x) => ({ ...x, etape: "apercu" }));
     if (!demo) router.refresh();
   }
@@ -311,7 +315,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
           </div>
         )}
 
-        {b.etape === "enligne" && cree && <EnLigne salon={cree} prix={prixAffiche} />}
+        {b.etape === "enligne" && cree && <EnLigne salon={cree} prix={prixAffiche} demo={demo} />}
       </section>
     </main>
   );
@@ -739,9 +743,10 @@ function EtapeEquipe({ b, setB, m, aller, erreur, setErreur }: PropsEtape & { m:
 }
 
 /* ---------- Page en ligne ---------- */
-function EnLigne({ salon, prix }: { salon: SalonCree; prix: string }) {
+function EnLigne({ salon, prix, demo }: { salon: SalonCree; prix: string; demo: boolean }) {
   const [copie, setCopie] = useState(false);
-  const url = useMemo(() => `${window.location.origin}/${salon.slug}`, [salon.slug]);
+  // Démo : la « page » est la démo de page salon, remplie avec ce qui a été saisi.
+  const url = useMemo(() => `${window.location.origin}/${demo ? "design/salon" : salon.slug}`, [salon.slug, demo]);
   const texte = `Prenez rendez-vous chez ${salon.nom} en ligne : ${url}`;
   const copier = async () => { await navigator.clipboard.writeText(url).catch(() => {}); setCopie(true); setTimeout(() => setCopie(false), 2000); };
   return (
@@ -757,10 +762,10 @@ function EnLigne({ salon, prix }: { salon: SalonCree; prix: string }) {
         <button type="button" onClick={async () => { await copier(); window.open("https://www.instagram.com/accounts/edit/", "_blank", "noopener"); }}>
           <span className="rond">{ICONES.instagram}</span>Instagram</button>
         <a href={`https://wa.me/?text=${encodeURIComponent(texte)}`} target="_blank" rel="noopener"><span className="rond">{ICONES.whatsapp}</span>WhatsApp</a>
-        <a href="/espace/page"><span className="rond">{ICONES.qr}</span>QR comptoir</a>
+        <a href={demo ? "/design/espace/page" : "/espace/page"}><span className="rond">{ICONES.qr}</span>QR comptoir</a>
         <a href="https://business.google.com/" target="_blank" rel="noopener"><span className="rond">{ICONES.google}</span>Fiche Google</a>
       </div>
-      <div className="cl-pied"><DoublePilule gauche="Abonnement actif" droite={`${prix} / mois`}><a className="btn bloc" href="/espace">Voir mon agenda</a></DoublePilule></div>
+      <div className="cl-pied"><DoublePilule gauche="Abonnement actif" droite={`${prix} / mois`}><a className="btn bloc" href={demo ? "/design/espace" : "/espace"}>Voir mon agenda</a></DoublePilule></div>
     </div>
   );
 }

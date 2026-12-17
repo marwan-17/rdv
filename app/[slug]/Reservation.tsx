@@ -39,7 +39,22 @@ const MESSAGES: Record<string, string> = {
 const notifier = (evenement: string, token: string, ancien?: string) =>
   fetch("/api/notifier", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ evenement, token, ancien }), keepalive: true }).catch(() => {});
 
-export function Reservation({ salon, demo = false, membreSlug }: { salon: SalonData; demo?: boolean; membreSlug?: string }) {
+export function Reservation({ salon: salonInitial, demo = false, membreSlug }: { salon: SalonData; demo?: boolean; membreSlug?: string }) {
+  const [salon, setSalon] = useState(salonInitial);
+  // Démo : reprend le salon saisi dans la démo de l'inscription (/design/mise-en-place), s'il y en a un.
+  useEffect(() => {
+    if (!demo) return;
+    try {
+      const c = JSON.parse(sessionStorage.getItem("demo-salon") ?? "null");
+      if (!c?.nom) return;
+      const services = (c.prestations as PrestationPublique[]).map((p, i) => ({ ...p, id: `d${i}` }));
+      setSalon((s) => ({
+        ...s, name: c.nom, trade: c.trade, address: c.adresse, city: c.ville, phone: c.telephone, photos: c.photos ?? [],
+        socials: {}, services, hours: c.heures?.length ? c.heures : s.hours,
+        members: s.members.map((m) => ({ ...m, services: services.map((x) => x.id) })),
+      }));
+    } catch { /* démo sans saisie */ }
+  }, [demo]);
   // Lien perso d'un barbier (/salon/prenom) : il est présélectionné.
   const membrePerso = salon.members.find((x) => x.slug === membreSlug)?.id ?? null;
   const [etape, setEtape] = useState<Etape>("salon");
