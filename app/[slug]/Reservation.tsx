@@ -8,6 +8,7 @@ import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { PageSalon, type PrestationPublique } from "@/components/salon/PageSalon";
 import { ChoixCreneau, type Selection } from "@/components/salon/ChoixCreneau";
 import { Etoiles } from "@/components/salon/Etoiles";
+import { Illustration } from "@/components/salon/Illustration";
 import { metier, libelleDuree } from "@/lib/metiers";
 import { etatOuverture, semaineDepuisLignes } from "@/lib/ouverture";
 import { jourCourt, quandRelatif, heureAffichee, type CreneauBrut } from "@/lib/creneaux";
@@ -132,7 +133,10 @@ export function Reservation({ salon, demo = false, membreSlug }: { salon: SalonD
 
   return (
     <div className="page-client ordi">
-      <Galerie salon={salon} />
+      <Galerie salon={salon} resume={etape === "salon" || etape === "confirme" || !prestation ? null : [
+        { label: "Prestation", valeur: `${prestation.title} · ${libelleDuree(prestation.duration_min)}${prestation.price_cents != null ? ` · ${fmtPrice(prestation.price_cents)}` : ""}` },
+        ...(sel && etape !== "creneau" ? [{ label: "Créneau", valeur: `${capitaliser(fmtDayLong(sel.starts_at))} · ${heureAffichee(sel.heure)}` }, { label: "Avec", valeur: membreAffiche }] : []),
+      ]} />
       <div className="colonne-resa">
         {etape === "salon" && (
           <PageSalon
@@ -252,24 +256,39 @@ function dateDeuxLignes(iso: string) {
   return <>{f({ weekday: "long" })}<br />{f({ day: "numeric", month: "long" })}</>;
 }
 
-/** Illustration de la confirmation (maquette client écran 5). */
-function Illustration() {
-  return <div aria-hidden="true" style={{ width: 150, lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: ILLU }} />;
-}
-const ILLU = `<svg width="150" height="150" viewBox="0 0 210 230" aria-hidden="true" style="fill: #ffffff"><defs><linearGradient id="c1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA3C2"></stop><stop offset=".45" stop-color="#FFE2EC"></stop><stop offset="1" stop-color="#E4E4E8"></stop></linearGradient></defs><ellipse cx="105" cy="200" rx="92" ry="22" fill="#0F0F10"></ellipse><ellipse cx="105" cy="193" rx="92" ry="22" fill="#FAFAF9" stroke="#0F0F10" stroke-width="2"></ellipse><ellipse cx="105" cy="193" rx="74" ry="15" fill="none" stroke="#0F0F10" stroke-width="1.5" stroke-dasharray="2 5"></ellipse><g transform="rotate(-16 105 110)"><rect x="40" y="58" width="132" height="112" rx="14" fill="#0F0F10" transform="translate(7 7)"></rect><rect x="40" y="58" width="132" height="112" rx="14" fill="url(#c1)" stroke="#0F0F10" stroke-width="2"></rect><rect x="40" y="58" width="132" height="26" rx="14" fill="#0F0F10"></rect><g fill="#0F0F10"><circle cx="66" cy="104" r="4"></circle><circle cx="92" cy="104" r="4"></circle><circle cx="118" cy="104" r="4"></circle><circle cx="144" cy="104" r="4"></circle><circle cx="66" cy="128" r="4"></circle><circle cx="144" cy="128" r="4"></circle><circle cx="66" cy="150" r="4"></circle><circle cx="92" cy="150" r="4"></circle></g><circle cx="105" cy="128" r="11" fill="#0F0F10"></circle></g><rect x="132" y="148" width="56" height="10" fill="#0F0F10"></rect><ellipse cx="160" cy="158" rx="28" ry="12" fill="#0F0F10"></ellipse><ellipse cx="160" cy="148" rx="28" ry="12" fill="#FFFFFF" stroke="#0F0F10" stroke-width="2"></ellipse><path d="M149 148l7 5 13-9" fill="none" stroke="#0F0F10" stroke-width="3" stroke-linecap="round"></path><path d="M28 50l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#FFFFFF" stroke="#0F0F10" stroke-width="2" stroke-linejoin="round"></path></svg>`;
 
 function capitaliser(s: string) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
-/** Ordinateur : grandes photos à gauche (maquette client ordinateur). */
-function Galerie({ salon }: { salon: SalonData }) {
+/** Ordinateur, à gauche (maquette client ordinateur) : photos du salon, ou pendant la réservation une grande photo avec le résumé. */
+function Galerie({ salon, resume }: { salon: SalonData; resume: { label: string; valeur: string }[] | null }) {
+  const [une, ...autres] = salon.photos;
+  if (resume) {
+    return (
+      <div className="galerie resume">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {une ? <img src={une} alt="" /> : null}
+        <div className="degrade" aria-hidden="true" />
+        <div className="carte-resume">
+          <span className="surtitre">{metier(salon.trade).label} · {salon.city}</span>
+          <TitreDegressif texte={salon.name} as="p" className="nom" />
+          {resume.map((r) => <div key={r.label} className="ligne"><span>{r.label}</span><strong>{r.valeur}</strong></div>)}
+        </div>
+      </div>
+    );
+  }
   return (
-    <div className="galerie" aria-hidden={salon.photos.length ? undefined : true}>
-      {salon.photos.length ? salon.photos.slice(0, 5).map((src, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={src} src={src} alt={i === 0 ? `Photo de ${salon.name}` : ""} className={i === 0 ? "grande" : ""} />
-      )) : (
-        <div className="galerie-vide"><span>{salon.name}</span></div>
-      )}
+    <div className="galerie">
+      <div className="une">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {une ? <img src={une} alt={`Photo de ${salon.name}`} /> : <span className="vide">{salon.name}</span>}
+        {salon.photos.length > 1 ? <span className="compteur">1 / {salon.photos.length}</span> : null}
+      </div>
+      {autres.length ? (
+        <div className="vignettes">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {autres.slice(0, 3).map((src) => <img key={src} src={src} alt="" />)}
+        </div>
+      ) : null}
     </div>
   );
 }

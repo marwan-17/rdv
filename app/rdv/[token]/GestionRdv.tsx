@@ -3,13 +3,13 @@ import { useCallback, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Bouton, Retour } from "@/components/ui/Bouton";
 import { DoublePilule } from "@/components/ui/DoublePilule";
-import { Fenetre } from "@/components/ui/Fenetre";
+import { Illustration } from "@/components/salon/Illustration";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { ChoixCreneau, type MembrePublic, type Selection } from "@/components/salon/ChoixCreneau";
 import { Etoiles } from "@/components/salon/Etoiles";
 import { libelleDuree } from "@/lib/metiers";
 import { heureAffichee, jourCourt, type CreneauBrut } from "@/lib/creneaux";
-import { fmtDayLong, fmtPrice, parisDay, parisTime } from "@/lib/time";
+import { fmtDayLong, parisDay, parisTime } from "@/lib/time";
 
 export type RdvClient = {
   id: string; status: "confirmed" | "done" | "no_show" | "cancelled"; starts_at: string; ends_at: string;
@@ -34,7 +34,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const notifier = (evenement: string, token: string, ancien?: string) =>
   fetch("/api/notifier", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ evenement, token, ancien }), keepalive: true }).catch(() => {});
 
-export function GestionRdv({ token, rdvInitial, membres }: { token: string; rdvInitial: RdvClient; membres: MembrePublic[] }) {
+export function GestionRdv({ token, rdvInitial, membres, chargerCreneaux }: { token: string; rdvInitial: RdvClient; membres: MembrePublic[]; chargerCreneaux?: (m: string | null) => Promise<CreneauBrut[]> }) {
   const [rdv, setRdv] = useState(rdvInitial);
   const [vue, setVue] = useState<"detail" | "deplacer" | "deplace" | "annule">(rdvInitial.status === "cancelled" ? "annule" : "detail");
   const [confirmerAnnulation, setConfirmerAnnulation] = useState(false);
@@ -78,111 +78,138 @@ export function GestionRdv({ token, rdvInitial, membres }: { token: string; rdvI
   }
 
   const entete = (
-    <div className="rang" style={{ flexWrap: "nowrap" }}>
-      <span className="avatar" aria-hidden="true">{s.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span>
-      <span className="pile" style={{ gap: 0 }}>
-        <span style={{ fontWeight: 600 }}>{s.name}</span>
-        <span className="legende">{[s.address, s.city].filter(Boolean).join(", ")}</span>
+    <div className="cl-entete-salon">
+      <span className="rond" aria-hidden="true">{s.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span>
+      <span>
+        <strong>{s.name}</strong>
+        <span>{[s.address, s.city].filter(Boolean).join(", ")}</span>
       </span>
     </div>
   );
 
   const recap = (
-    <dl className="recap" style={{ margin: 0 }}>
-      <div><dt>Prestation</dt><dd>{rdv.service}, {libelleDuree(rdv.duration_min)}{rdv.price_cents != null ? ` · ${fmtPrice(rdv.price_cents)}` : ""}</dd></div>
-      <div><dt>Lieu</dt><dd>{s.name}{s.address ? `, ${s.address}` : ""}</dd></div>
-      <div><dt>Avec</dt><dd>{rdv.member}</dd></div>
-      <div><dt>Au nom de</dt><dd>{rdv.customer}</dd></div>
+    <dl className="cl-recap">
+      <div className="quand">
+        <span className="heure">{heure}</span>
+        <span className="date">{dateDeuxLignes(rdv.starts_at)}</span>
+      </div>
+      <div className="ligne"><dt>Prestation</dt><dd>{rdv.service}, {libelleDuree(rdv.duration_min)}</dd></div>
+      <div className="ligne"><dt>Lieu</dt><dd>{s.name}{s.address ? `, ${s.address}` : ""}</dd></div>
+      <div className="ligne"><dt>Avec</dt><dd>{rdv.member}</dd></div>
+      <div className="ligne"><dt>Au nom de</dt><dd>{rdv.customer}</dd></div>
     </dl>
   );
+  const limite = new Date(rdv.modifiable_jusqua);
+  const avantH = Math.round((new Date(rdv.starts_at).getTime() - limite.getTime()) / 3600000);
 
   return (
-    <main className="ecran" style={{ background: "var(--blanc-casse)" }}>
-      <div className="colonne">
-        {vue === "detail" && (
-          <>
-            {entete}
-            <TitreDegressif texte="Votre rendez-vous." />
-            <div className="pile serree">
-              <span className="grande-heure">{heure}</span>
-              <span className="titre-s" style={{ fontWeight: 500 }}>{jour}</span>
-            </div>
+    <main className="cl-ecran">
+      {vue === "detail" && (
+        <>
+          <div className="cl-tete">{entete}</div>
+          <div className="cl-corps">
+            <TitreDegressif texte="Votre rendez-vous." className="cl-titre" />
             {recap}
             {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
             {rdv.status !== "confirmed" ? (
-              <p className="message">Ce rendez-vous est passé. À bientôt chez {s.name} !</p>
+              <p className="cl-note">Ce rendez-vous est passé. À bientôt chez {s.name} !</p>
             ) : rdv.modifiable ? (
-              <>
-                <p className="legende" style={{ margin: 0 }}>Modifiable en ligne jusqu&apos;à {heureAffichee(parisTime(new Date(rdv.modifiable_jusqua)))}, le {fmtDayLong(rdv.modifiable_jusqua)}.</p>
-                <Bouton variante="secondaire" bloc onClick={() => setConfirmerAnnulation(true)}>Annuler le rendez-vous</Bouton>
-                <div className="pied-collant">
-                  <DoublePilule gauche="Un empêchement ?" droite="sans appeler">
-                    <Bouton bloc onClick={() => { setSel(null); setErreur(""); setVue("deplacer"); }}>Changer d&apos;horaire</Bouton>
-                  </DoublePilule>
-                </div>
-              </>
+              <p className="cl-note">{HORLOGE}<span>Modifiable en ligne jusqu&apos;à {avantH > 0 ? `${avantH} h avant` : "l'heure du rendez-vous"}, soit {fmtDayLong(rdv.modifiable_jusqua)} à {heureAffichee(parisTime(limite))}.</span></p>
             ) : (
-              <>
-                <div className="message">
-                  <strong>Votre rendez-vous est bientôt.</strong> Il ne peut plus être changé en ligne. Pour le modifier ou l&apos;annuler, appelez directement le salon.
-                </div>
-                {tel ? (
-                  <DoublePilule gauche={s.name} droite={s.phone}><a className="btn bloc" href={`tel:${tel}`}>Appeler le salon</a></DoublePilule>
-                ) : null}
-              </>
+              <div className="cl-alerte">
+                <strong>Votre rendez-vous est dans moins de {avantH > 0 ? `${avantH} h` : "quelques instants"}.</strong>
+                <span>Il ne peut plus être changé en ligne. Pour le modifier ou l&apos;annuler, appelez directement le salon.</span>
+              </div>
             )}
-          </>
-        )}
-
-        {vue === "deplacer" && (
-          <>
-            <div><Retour onClick={() => setVue("detail")} /></div>
-            <TitreDegressif texte={"Un autre horaire\u00a0?"} />
-            <p className="secondaire" style={{ margin: 0 }}>Actuel : {jourCourt(parisDay(new Date(rdv.starts_at))).toLowerCase()} à {heure} avec {rdv.member}</p>
-            <ChoixCreneau membres={membres} membreInitial={rdv.member_id} resume={`${rdv.service} · ${libelleDuree(rdv.duration_min)}`}
-              charger={charger} selection={sel} onSelection={setSel} />
-            {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
-            <div className="pied-collant">
-              <DoublePilule gauche={sel ? `${jourCourt(sel.jour)}${sel.membreChoisi ? ` · ${membres.find((m) => m.id === sel.membreChoisi)?.first_name ?? ""}` : ""}` : "Choisissez un horaire"} droite={sel ? heureAffichee(sel.heure) : undefined}>
-                <Bouton bloc variante="rose" disabled={!sel || occupe} onClick={deplacer}>{occupe ? "Modification…" : "Confirmer le nouvel horaire"}</Bouton>
+          </div>
+          {rdv.status === "confirmed" && rdv.modifiable ? (
+            <div className="cl-pied">
+              <button type="button" className="cl-lien" onClick={() => setConfirmerAnnulation(true)}>Annuler le rendez-vous</button>
+              <DoublePilule gauche="Un empêchement ?" droite="sans appeler">
+                <Bouton bloc onClick={() => { setSel(null); setErreur(""); setVue("deplacer"); }}>Changer d&apos;horaire</Bouton>
               </DoublePilule>
             </div>
-          </>
-        )}
-
-        {vue === "deplace" && (
-          <>
-            <TitreDegressif texte="C'est modifié." anime />
-            <div className="pile serree">
-              <span className="texte-l" style={{ fontWeight: 500 }}>{cap(jour)} à {heure} avec {rdv.member}</span>
-              <span className="secondaire">{s.name}{s.address ? `, ${s.address}` : ""}</span>
-              {rdv.email ? <span className="legende">Nouvelle confirmation envoyée à {rdv.email}</span> : null}
+          ) : rdv.status === "confirmed" && tel ? (
+            <div className="cl-pied">
+              <DoublePilule gauche={s.name} droite={s.phone}><a className="btn bloc" href={`tel:${tel}`}>Appeler le salon</a></DoublePilule>
             </div>
+          ) : null}
+        </>
+      )}
+
+      {vue === "deplacer" && (
+        <>
+          <div className="cl-tete"><Retour onClick={() => setVue("detail")} /></div>
+          <div className="cl-corps">
+            <TitreDegressif texte={"Un autre horaire\u00a0?"} className="cl-titre" />
+            <span className="cl-puce">Actuel : {jourCourt(parisDay(new Date(rdv.starts_at))).toLowerCase()} à {heure} avec {rdv.member}</span>
+            <ChoixCreneau membres={membres} membreInitial={rdv.member_id} resume={`${rdv.service} · ${libelleDuree(rdv.duration_min)}`}
+              charger={chargerCreneaux ?? charger} selection={sel} onSelection={setSel} />
+            {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
+          </div>
+          <div className="cl-pied">
+            <DoublePilule gauche={sel ? `${jourCourt(sel.jour)}${sel.membreChoisi ? ` · ${membres.find((m) => m.id === sel.membreChoisi)?.first_name ?? ""}` : ""}` : "Choisissez un horaire"} droite={sel ? heureAffichee(sel.heure) : undefined}>
+              <Bouton bloc disabled={!sel || occupe} onClick={deplacer}>{occupe ? "Modification…" : "Confirmer le nouvel horaire"}</Bouton>
+            </DoublePilule>
+          </div>
+        </>
+      )}
+
+      {vue === "deplace" && (
+        <>
+          <div className="cl-confirme">
+            <Illustration />
+            <TitreDegressif texte="C'est modifié." anime className="cl-titre" />
+            <p className="quoi">{cap(jour)} à {heure} avec {rdv.member}<br />{s.name}{s.address ? `, ${s.address}` : ""}</p>
+            {rdv.email ? <p className="cl-libelle">Nouvelle confirmation envoyée à {rdv.email}</p> : null}
             <Etoiles nom={s.name} avis={s.google_review_url} instagram={s.socials?.instagram} />
-            <div className="pile serree">
-              <a className="btn secondaire bloc" href={`/rdv/${token}/agenda.ics`}>Ajouter à mon agenda</a>
-              <Bouton variante="lien" onClick={() => setVue("detail")}>Voir mon rendez-vous</Bouton>
+          </div>
+          <div className="cl-pied">
+            <a className="btn bloc" href={`/rdv/${token}/agenda.ics`}>Ajouter à mon agenda</a>
+            <div className="duo">
+              <a className="btn" target="_blank" rel="noopener"
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name} ${s.address} ${s.city}`)}`}>Itinéraire</a>
+              <button type="button" className="btn" onClick={() => setVue("detail")}>Modifier ou annuler</button>
             </div>
-          </>
-        )}
+          </div>
+        </>
+      )}
 
-        {vue === "annule" && (
-          <>
-            {entete}
-            <TitreDegressif texte="Rendez-vous annulé." />
-            <p className="secondaire" style={{ margin: 0 }}>{cap(jour)} à {heure} avec {rdv.member}. Le créneau a été libéré et le salon est prévenu.</p>
+      {vue === "annule" && (
+        <>
+          <div className="cl-tete">{entete}</div>
+          <div className="cl-corps">
+            <TitreDegressif texte="Rendez-vous annulé." className="cl-titre" />
+            <p className="cl-texte">{cap(jour)} à {heure} avec {rdv.member}. Le créneau a été libéré et {s.name} est prévenu.</p>
+          </div>
+          <div className="cl-pied">
             <DoublePilule gauche={s.name} droite="Nouveau rendez-vous"><a className="btn bloc" href={`/${s.slug}`}>Reprendre rendez-vous</a></DoublePilule>
-          </>
-        )}
-      </div>
+          </div>
+        </>
+      )}
 
-      <Fenetre ouverte={confirmerAnnulation} onFermer={() => setConfirmerAnnulation(false)} titre="Annuler ce rendez-vous ?">
-        <p className="secondaire" style={{ margin: 0 }}>{cap(jour)} à {heure} avec {rdv.member}. Le créneau sera libéré pour un autre client, et {s.name} sera prévenu.</p>
-        <div className="pile serree">
-          <Bouton bloc onClick={annuler} disabled={occupe}>{occupe ? "Annulation…" : "Oui, annuler"}</Bouton>
-          <Bouton bloc variante="secondaire" onClick={() => setConfirmerAnnulation(false)}>Garder mon rendez-vous</Bouton>
+      {confirmerAnnulation ? (
+        <div className="cl-voile" onMouseDown={(e) => { if (e.target === e.currentTarget) setConfirmerAnnulation(false); }}>
+          <div className="cl-feuille" role="dialog" aria-modal="true" aria-label="Annuler ce rendez-vous ?">
+            <span className="poignee" aria-hidden="true" />
+            <TitreDegressif texte={"Annuler ce rendez-vous\u00a0?"} as="h2" className="cl-titre petit" />
+            <p className="cl-texte">{cap(jour)} à {heure} avec {rdv.member}. Le créneau sera libéré pour un autre client, et {s.name} sera prévenu.</p>
+            <div className="double-pilule seul">
+              <Bouton bloc onClick={annuler} disabled={occupe}>{occupe ? "Annulation…" : "Oui, annuler"}</Bouton>
+            </div>
+            <button type="button" className="cl-lien simple" onClick={() => setConfirmerAnnulation(false)}>Garder mon rendez-vous</button>
+          </div>
         </div>
-      </Fenetre>
+      ) : null}
     </main>
   );
+}
+
+const HORLOGE = (
+  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+);
+
+function dateDeuxLignes(iso: string) {
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", ...o }).format(new Date(iso));
+  return <>{f({ weekday: "long" })}<br />{f({ day: "numeric", month: "long" })}</>;
 }

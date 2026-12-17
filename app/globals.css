@@ -479,14 +479,30 @@ img { max-width: 100%; display: block; }
 .colonne-resa { min-height: 100dvh; display: flex; flex-direction: column; }
 .colonne-resa > .colonne { flex: 1; }
 @media (min-width: 900px) {
-  .page-client.ordi .galerie { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: var(--s4); height: calc(100dvh - 2 * var(--s4)); position: sticky; top: var(--s4); }
-  .page-client.ordi .galerie img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-carte); min-height: 0; }
-  .page-client.ordi .galerie img.grande { grid-column: 1 / -1; grid-row: span 2; }
-  .page-client.ordi .galerie-vide { grid-column: 1 / -1; grid-row: 1 / -1; border-radius: var(--r-carte); background: linear-gradient(160deg, var(--perle), var(--blanc-casse)); display: flex; align-items: flex-end; padding: var(--s10); }
-  .page-client.ordi .galerie-vide span { font-family: var(--police-titre); font-size: 56px; font-weight: 300; letter-spacing: -0.02em; color: var(--noir); }
-  .page-client.ordi .colonne-resa { min-height: calc(100dvh - 2 * var(--s4)); background: var(--blanc-casse); border-radius: var(--r-carte); overflow: hidden; }
+  /* Maquette client ordinateur : photos à gauche, colonne de 480 px en carte à droite, sans défilement de la page */
+  .page-client.ordi { display: flex; gap: 0; padding: 0; height: 100dvh; min-height: 0; overflow: hidden; background: var(--brume); }
+  .page-client.ordi .galerie { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 24px; }
+  .page-client.ordi .galerie .une { flex: 1; position: relative; border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, var(--perle), var(--blanc-casse)); }
+  .page-client.ordi .galerie .une img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .page-client.ordi .galerie .une .vide { position: absolute; left: 40px; bottom: 32px; font-family: var(--police-titre); font-size: 56px; font-weight: 300; letter-spacing: -0.02em; }
+  .page-client.ordi .galerie .compteur { position: absolute; top: 18px; right: 18px; padding: 6px 12px; border-radius: 999px; background: rgba(15,15,16,.55); color: var(--blanc); font-size: 13px; }
+  .page-client.ordi .galerie .vignettes { height: 150px; flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .page-client.ordi .galerie .vignettes img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; display: block; }
+  .page-client.ordi .galerie.resume { position: relative; margin: 16px; padding: 0; border-radius: 24px; overflow: hidden; background: linear-gradient(160deg, var(--perle), var(--graphite)); }
+  .page-client.ordi .galerie.resume > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .page-client.ordi .galerie.resume .degrade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,15,16,0) 40%, rgba(15,15,16,.55)); }
+  .page-client.ordi .carte-resume { position: absolute; left: 32px; bottom: 32px; width: 444px; background: var(--blanc-casse); border-radius: 22px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; }
+  .page-client.ordi .carte-resume .surtitre { font-size: 12px; letter-spacing: .12em; }
+  .page-client.ordi .carte-resume .nom { font-family: var(--police-titre); font-size: 30px; letter-spacing: -0.02em; line-height: 1.2; margin: 0 0 6px; }
+  .page-client.ordi .carte-resume .ligne { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--brume); font-size: 15px; line-height: 1.5; }
+  .page-client.ordi .carte-resume .ligne span { color: var(--gris); }
+  .page-client.ordi .carte-resume .ligne strong { font-weight: 500; text-align: right; }
+  .page-client.ordi .colonne-resa { width: 480px; flex: none; margin: 16px 16px 16px 0; min-height: 0; height: auto; background: var(--blanc-casse); border-radius: 24px; box-shadow: 0 1px 0 rgba(15,15,16,.04), 0 18px 40px rgba(15,15,16,.08); overflow-y: auto; scrollbar-width: none; }
+  .page-client.ordi .page-salon { min-height: 100%; }
   .page-client.ordi .page-salon .photos { display: none; }
-  .page-client.ordi .page-salon .feuille { margin-top: 0; padding-top: var(--s8); }
+  .page-client.ordi .page-salon .feuille { margin-top: 0; border-radius: 0; padding-top: 26px; }
+  .page-client.ordi .cl-tete .progression { order: -1; }
+  .page-client.ordi .cl-tete .retour { align-self: flex-start; }
 }
 
 /* ---------- Espace gérant / barbier ---------- */
@@ -618,7 +634,7 @@ img { max-width: 100%; display: block; }
 .cl-recap .quand { display: flex; align-items: flex-end; gap: 12px; padding-bottom: 16px; }
 .cl-recap .heure { font-family: var(--police-titre); font-weight: 600; font-size: 56px; line-height: .85; letter-spacing: -0.03em; }
 .cl-recap .date { font-size: 13px; line-height: 1.35; color: var(--gris); }
-.cl-recap .ligne { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid var(--brume); font-size: 14px; line-height: 1.5; }
+.cl-recap .ligne { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid var(--brume); font-size: 14px; line-height: 1.3; }
 .cl-recap dt { color: var(--gris); }
 .cl-recap dd { margin: 0; text-align: right; }
 
@@ -667,4 +683,36 @@ img { max-width: 100%; display: block; }
   .page-client.ordi .cl-pied { position: sticky; left: auto; right: auto; bottom: 22px; margin: auto 16px 0; padding-top: 24px; }
   .page-client.ordi .page-salon .feuille { padding-bottom: 22px; }
   .page-client.ordi .page-salon .feuille > .cl-pied { margin: auto 0 0; }
+}
+/* Gérer son rendez-vous (écrans client 7 à 10) */
+.cl-entete-salon { display: flex; align-items: center; gap: 12px; }
+.cl-entete-salon .rond { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--noir); color: var(--blanc); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+.cl-entete-salon > span:last-child { display: flex; flex-direction: column; gap: 1px; line-height: 1.5; }
+.cl-entete-salon strong { font-size: 15px; font-weight: 500; }
+.cl-entete-salon strong + span { font-size: 12px; color: var(--gris); }
+.cl-note { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: var(--gris); margin: 0; }
+.cl-note svg { flex: none; margin-top: 1px; }
+.cl-alerte { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--noir); background: var(--blanc); }
+.cl-alerte strong { font-size: 14px; font-weight: 600; line-height: 1.5; }
+.cl-alerte span { font-size: 13px; line-height: 1.45; color: var(--gris); }
+.cl-lien { align-self: center; background: none; border: 0; padding: 0 0 14px; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--noir); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cl-lien.simple { text-decoration: none; padding: 2px 0; }
+.cl-puce { align-self: flex-start; display: inline-flex; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--perle); background: var(--blanc); font-size: 12px; line-height: 1.5; color: var(--graphite); }
+.cl-texte { font-size: 14px; line-height: 1.5; color: var(--gris); margin: 0; }
+.cl-voile { position: fixed; inset: 0; z-index: 60; background: rgba(15,15,16,.45); display: flex; flex-direction: column; justify-content: flex-end; }
+.cl-feuille { background: var(--blanc); border-radius: 30px 30px 0 0; padding: 12px 22px calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.cl-feuille .poignee { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--perle); }
+.cl-titre.petit { font-size: 28px; }
+.double-pilule.seul { gap: 0; }
+.double-pilule.seul .btn { padding: 15px; }
+@media (min-width: 900px) {
+  main.cl-ecran { max-width: 480px; margin: 0 auto; }
+  main.cl-ecran .cl-pied { position: sticky; margin: auto 16px 0; padding-top: 24px; left: auto; right: auto; }
+  .cl-voile { align-items: center; justify-content: center; }
+  .cl-feuille { width: 440px; border-radius: 30px; }
+}
+@media (min-width: 900px) {
+  .page-client.ordi .cl-corps { flex: 1; }
+  .page-client.ordi .cl-corps > .cl-pied { margin: auto -6px 0; }
+  .page-client.ordi .cl-confirme { flex: 1; }
 }
