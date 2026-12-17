@@ -466,8 +466,8 @@ img { max-width: 100%; display: block; }
 @media (min-width: 900px) {
   /* Maquette client ordinateur : photos à gauche, colonne de 480 px en carte à droite, sans défilement de la page */
   .page-client.ordi { display: flex; gap: 0; padding: 0; height: 100dvh; min-height: 0; overflow: hidden; background: var(--brume); }
-  .page-client.ordi .galerie { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 24px; }
-  .page-client.ordi .galerie .une { flex: 1; position: relative; border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, var(--perle), var(--blanc-casse)); }
+  .page-client.ordi .galerie { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 24px; }
+  .page-client.ordi .galerie .une { flex: 1; min-height: 0; position: relative; border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, var(--perle), var(--blanc-casse)); }
   .page-client.ordi .galerie .une img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .page-client.ordi .galerie .une .vide { position: absolute; left: 40px; bottom: 32px; font-family: var(--police-titre); font-size: 56px; font-weight: 300; letter-spacing: -0.02em; }
   .page-client.ordi .galerie .compteur { position: absolute; top: 18px; right: 18px; padding: 6px 12px; border-radius: 999px; background: rgba(15,15,16,.55); color: var(--blanc); font-size: 13px; }
