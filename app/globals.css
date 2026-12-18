@@ -1322,3 +1322,22 @@ img { max-width: 100%; display: block; }
 .selecteur-langue select { appearance: none; -webkit-appearance: none; border: 0; background: none; font: inherit; color: inherit; padding: 0; cursor: pointer; }
 .selecteur-langue select:focus-visible { outline: none; }
 .selecteur-langue:focus-within { outline: 2px solid var(--noir); outline-offset: 1px; }
+
+/* Panneau « Bienvenue » (connexion, ordinateur) : vraies pages salon qui défilent sur fond rose très léger */
+@media (min-width: 900px) {
+  .partage .panneau.exemples { position: relative; overflow: hidden; padding: 0; background: linear-gradient(150deg, #FBE9EF 0%, #F6F1F3 50%, #F4F4F5 100%); }
+}
+.ex-defile { position: absolute; inset: 0; display: flex; justify-content: center; gap: 18px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); }
+.ex-defile .col { flex: none; width: 201px; }
+.ex-defile .col[data-sens="bas"] { margin-top: -120px; }
+.ex-defile .piste { display: flex; flex-direction: column; gap: 10px; animation: ex-haut 30s linear infinite; }
+.ex-defile .col[data-sens="bas"] .piste { animation-name: ex-bas; }
+@keyframes ex-haut { from { transform: translateY(0); } to { transform: translateY(calc(-50% - 5px)); } }
+@keyframes ex-bas { from { transform: translateY(calc(-50% - 5px)); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .ex-defile .piste { animation: none; } }
+.ex-mini { width: 201px; height: 451px; flex: none; border-radius: 26px; overflow: hidden; box-shadow: 0 18px 40px rgba(15,15,16,.12); }
+.ex-mini .ecran-tel { width: 366px; height: 820px; transform: scale(.55); transform-origin: top left; pointer-events: none; color: var(--noir); border-radius: 46px; overflow: hidden; background: var(--blanc-casse); position: relative; }
+.ex-mini .page-salon { min-height: 820px; }
+.ex-mini .page-salon .feuille { padding-bottom: 130px; }
+.ex-mini .cl-pied { position: absolute; }

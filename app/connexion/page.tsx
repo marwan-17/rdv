@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Connexion } from "./Connexion";
-import { BRAND } from "@/lib/config";
+import { ExemplesDefilants } from "@/components/salon/ExemplesDefilants";
 import { tServeur } from "@/lib/i18n/serveur";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,13 +13,8 @@ export default async function PageConnexion({ searchParams }: { searchParams: Pr
   const { t } = await tServeur();
   return (
     <main className="partage">
-      <aside className="panneau">
-        <p className="surtitre">{BRAND}</p>
-        <div className="pile">
-          <p className="titre-l" style={{ maxWidth: 420 }}>{t("Votre page de réservation, prête en quelques minutes.")}</p>
-          <p className="secondaire" style={{ margin: 0, maxWidth: 420 }}>{t("Vos clients réservent seuls, sans rien installer. Vous voyez tout sur votre téléphone.")}</p>
-        </div>
-        <p className="legende" style={{ margin: 0 }}>{t("Sans engagement · Sans mot de passe")}</p>
+      <aside className="panneau exemples">
+        <ExemplesDefilants />
       </aside>
       <section className="etape">
         <div className="colonne">
