@@ -3,7 +3,7 @@ import { locale, t, type Langue } from "@/lib/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Bouton, Retour } from "@/components/ui/Bouton";
-import { Champ } from "@/components/ui/Champs";
+import { Champ, SaisieCode } from "@/components/ui/Champs";
 import { DoublePilule } from "@/components/ui/DoublePilule";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { PageSalon, type PrestationPublique } from "@/components/salon/PageSalon";
@@ -25,7 +25,7 @@ export type SalonData = {
   langue?: Langue; pays?: string;
 };
 
-type Etape = "salon" | "creneau" | "coordonnees" | "recap" | "confirme";
+type Etape = "salon" | "creneau" | "coordonnees" | "recap" | "code" | "confirme";
 type Resultat = { token: string; starts_at: string; member: string; service: string };
 
 const MESSAGES: Record<string, string> = {
@@ -36,6 +36,11 @@ const MESSAGES: Record<string, string> = {
   TOO_MANY_BOOKINGS: "Vous avez déjà plusieurs rendez-vous à venir dans ce salon. Gérez-les depuis le lien reçu par e-mail.",
   RATE_LIMITED: "Trop de réservations en ce moment. Réessayez dans quelques minutes ou appelez le salon.",
   BOOKING_CLOSED: "La réservation en ligne est fermée pour le moment. Appelez le salon.",
+  EMAIL_REQUIRED: "Première réservation dans ce salon : indiquez votre e-mail, on vous envoie un code pour confirmer.",
+  CODE_INVALID: "Ce code n'est pas le bon. Vérifiez l'e-mail reçu.",
+  CODE_EXPIRED: "Ce code n'est plus valable. Demandez-en un nouveau.",
+  CODE_TOO_SOON: "Un code vient de partir. Attendez quelques secondes avant d'en redemander un.",
+  ENVOI: "L'e-mail n'a pas pu partir. Vérifiez votre adresse ou appelez le salon.",
 };
 
 const notifier = (evenement: string, token: string, ancien?: string) =>
@@ -67,6 +72,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
   const [erreur, setErreur] = useState("");
   const [occupe, setOccupe] = useState(false);
   const [resultat, setResultat] = useState<Resultat | null>(null);
+  const [code, setCode] = useState("");
 
   const m = metier(salon.trade);
   const prestation = salon.services.find((s) => s.id === service) ?? null;
@@ -106,7 +112,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
 
   // Retour du téléphone = étape précédente.
   useEffect(() => {
-    const avant: Partial<Record<Etape, Etape>> = { creneau: "salon", coordonnees: "creneau", recap: "coordonnees" };
+    const avant: Partial<Record<Etape, Etape>> = { creneau: "salon", coordonnees: "creneau", recap: "coordonnees", code: "recap" };
     const f = () => setEtape((e) => avant[e] ?? e);
     window.addEventListener("popstate", f);
     return () => window.removeEventListener("popstate", f);
@@ -120,7 +126,27 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
 
   const membreAffiche = sel ? (sel.membreChoisi ? nomMembre(sel.membreChoisi) : sel.membresLibres.length === 1 ? nomMembre(sel.membresLibres[0]) : t("Peu importe")) : "";
 
-  async function confirmer() {
+  async function confirmer(renvoyer = false) {
+    if (!sel || !service) return;
+    setOccupe(true); setErreur("");
+    if (demo) { await new Promise((r) => setTimeout(r, 500)); setOccupe(false); setCode(""); return aller("code"); } // démo : on montre l'écran du code
+    // Première réservation dans ce salon : un code part par e-mail avant de confirmer (anti-robots).
+    if (etape !== "code" || renvoyer) {
+      const r = await fetch("/api/reservation/code", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ slug: salon.slug, telephone: client.tel, email: client.email }) }).then((x) => x.json()).catch(() => ({ erreur: "ERREUR" }));
+      // Base pas encore à jour (0010 non appliquée) : on réserve comme avant, sans code.
+      if (r.erreur && !MESSAGES[r.erreur] && r.erreur !== "EMAIL_REQUIRED") return reserver("");
+      if (r.erreur) {
+        setOccupe(false);
+        if (r.erreur === "EMAIL_REQUIRED" || r.erreur === "INVALID_EMAIL") { aller("coordonnees"); setErreur(t(MESSAGES[r.erreur])); return; }
+        return setErreur(MESSAGES[r.erreur] ? t(MESSAGES[r.erreur]) : t("La réservation n'a pas abouti. Vérifiez votre connexion et réessayez."));
+      }
+      if (r.besoin) { setOccupe(false); setCode(""); return aller("code"); }
+    }
+    await reserver("");
+  }
+
+  async function reserver(saisi: string) {
     if (!sel || !service) return;
     setOccupe(true); setErreur("");
     if (demo) {
@@ -129,11 +155,16 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
       setOccupe(false);
       return aller("confirme");
     }
-    const { data, error } = await supabaseBrowser().rpc("reserver", {
+    const args = {
       p_slug: salon.slug, p_service: service, p_member: sel.membreChoisi, p_starts: sel.starts_at,
       p_first_name: client.prenom, p_last_name: client.nom, p_phone: client.tel, p_email: client.email,
-    });
+    };
+    let { data, error } = await supabaseBrowser().rpc("reserver", { ...args, p_code: saisi || null });
+    // Base pas encore à jour (fonction sans p_code) : même appel sans le code.
+    if (error?.code === "PGRST202") ({ data, error } = await supabaseBrowser().rpc("reserver", args));
     setOccupe(false);
+    const refus = (data as { erreur?: string } | null)?.erreur;
+    if (refus) { setCode(""); return setErreur(t(MESSAGES[refus] ?? "La réservation n'a pas abouti. Vérifiez votre connexion et réessayez.")); }
     if (error || !data) {
       const code = Object.keys(MESSAGES).find((k) => error?.message?.includes(k));
       setErreur(code ? t(MESSAGES[code]) : t("La réservation n'a pas abouti. Vérifiez votre connexion et réessayez."));
@@ -177,7 +208,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
             <div className="cl-tete">
               <Retour onClick={() => history.back()} />
               <div className="progression" aria-hidden="true">
-                {(["creneau", "coordonnees", "recap"] as Etape[]).map((x) => <span key={x} className={x === etape ? "courant" : ""} />)}
+                {(["creneau", "coordonnees", "recap"] as Etape[]).map((x) => <span key={x} className={x === (etape === "code" ? "recap" : etape) ? "courant" : ""} />)}
               </div>
             </div>
 
@@ -209,7 +240,8 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
                   <Champ label={t("Nom")} value={client.nom} onChange={(e) => setClient({ ...client, nom: e.target.value })} autoComplete="family-name" maxLength={60} />
                 </div>
                 <Champ label={t("Téléphone")} type="tel" inputMode="tel" value={client.tel} onChange={(e) => setClient({ ...client, tel: e.target.value })} autoComplete="tel" required />
-                <Champ label={t("E-mail (pour la confirmation)")} type="email" value={client.email} onChange={(e) => setClient({ ...client, email: e.target.value })} autoComplete="email" />
+                <Champ label={t("E-mail (pour la confirmation)")} type="email" value={client.email} onChange={(e) => setClient({ ...client, email: e.target.value })} autoComplete="email"
+                  aide={t("À votre première réservation ici, on vous y envoie un code pour confirmer.")} />
                 {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
                 <div className="cl-pied">
                   <DoublePilule gauche={`${jourCourt(sel.jour)} · ${heureAffichee(sel.heure)}`} droite={membreAffiche}>
@@ -235,11 +267,26 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
                 {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
                 <div className="cl-pied">
                   <DoublePilule gauche={t("Tout est bon ?")} droite={t("1 dernier geste")}>
-                    <Bouton bloc onClick={confirmer} disabled={occupe}>{occupe ? t("Réservation…") : t("Confirmer le rendez-vous")}</Bouton>
+                    <Bouton bloc onClick={() => confirmer()} disabled={occupe}>{occupe ? t("Réservation…") : t("Confirmer le rendez-vous")}</Bouton>
                   </DoublePilule>
                 </div>
               </div>
             )}
+
+            {etape === "code" && sel && (
+              <div className="cl-corps g16">
+                <TitreDegressif texte={t("Entrez le code reçu.")} className="cl-titre" />
+                <p className="secondaire" style={{ margin: 0 }}>
+                  {t("Envoyé à")} <strong style={{ color: "var(--noir)", fontWeight: 500 }}>{client.email}</strong>. {t("Il est valable 15 minutes. Regardez aussi dans les courriers indésirables.")}
+                </p>
+                <SaisieCode valeur={code} onChange={setCode} surComplet={(v) => reserver(v)} desactive={occupe} />
+                <div className="rang legende" style={{ justifyContent: "space-between" }}>
+                  <span>{occupe ? t("Réservation…") : t("Vérification automatique au 6e chiffre.")}</span>
+                  <button type="button" className="btn lien" style={{ fontSize: 13 }} onClick={() => confirmer(true)} disabled={occupe}>{t("Renvoyer")}</button>
+                </div>
+                {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
+              </div>
+          )}
           </div>
         )}
 

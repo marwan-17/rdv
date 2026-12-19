@@ -17,6 +17,16 @@ insert into public.services (id, business_id, title, duration_min, price_cents) 
 create temp table jour_test on commit drop as select ((now() at time zone 'Europe/Paris')::date + 3) as jt;
 grant select on jour_test to anon;
 
+-- Clients déjà connus du salon (un RDV passé) : ils réservent sans code e-mail (0010).
+insert into public.customers (id, business_id, first_name, phone) values
+  ('53000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', 'Camille', '+33612345678'),
+  ('53000000-0000-0000-0000-000000000002', '50000000-0000-0000-0000-000000000001', 'Bob', '+33699999999'),
+  ('53000000-0000-0000-0000-000000000003', '50000000-0000-0000-0000-000000000001', 'Zoé', '+33688888888');
+insert into public.appointments (business_id, member_id, service_id, customer_id, starts_at, ends_at, service_title, status)
+select '50000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001', '52000000-0000-0000-0000-000000000001', c,
+  now() - interval '30 days' + (n * interval '1 hour'), now() - interval '30 days' + (n * interval '1 hour') + interval '30 minutes', 'Coupe', 'done'
+from unnest(array['53000000-0000-0000-0000-000000000001','53000000-0000-0000-0000-000000000002','53000000-0000-0000-0000-000000000003']::uuid[]) with ordinality as x(c, n);
+
 set local role anon;
 
 do $$
@@ -105,6 +115,30 @@ begin
     assert false;
   exception when raise_exception then assert sqlerrm = 'NOT_CONFIRMED', sqlerrm;
   end;
+end $$;
+
+-- Nouveau client : code e-mail obligatoire (0010)
+reset role;
+do $$
+declare t timestamptz := ((select jt from jour_test) + time '10:00') at time zone 'Europe/Paris'; x jsonb;
+begin
+  x := public.reserver('test-resa', '52000000-0000-0000-0000-000000000001', null, t, 'Nina', '', '0677777777', null);
+  assert x->>'erreur' = 'EMAIL_REQUIRED', x::text;
+  x := public.reserver('test-resa', '52000000-0000-0000-0000-000000000001', null, t, 'Nina', '', '0677777777', 'nina@exemple.fr', '123456');
+  assert x->>'erreur' = 'CODE_EXPIRED', x::text;
+  assert public.preparer_code_resa('test-resa', '0612345678', null, '000000') = 'inutile';
+  assert public.preparer_code_resa('test-resa', '0677777777', 'Nina@Exemple.fr', '424242') = 'envoyer';
+  x := public.reserver('test-resa', '52000000-0000-0000-0000-000000000001', null, t, 'Nina', '', '0677777777', 'nina@exemple.fr', '111111');
+  assert x->>'erreur' = 'CODE_INVALID', x::text;
+  assert (select essais from public.codes_resa where email = 'nina@exemple.fr') = 1;
+  x := public.reserver('test-resa', '52000000-0000-0000-0000-000000000001', null, t, 'Nina', '', '0677777777', 'nina@exemple.fr', '424242');
+  assert x ? 'token', x::text;
+  assert not exists (select 1 from public.codes_resa where email = 'nina@exemple.fr'), 'code non effacé';
+end $$;
+set local role anon;
+do $$ begin
+  begin perform public.preparer_code_resa('test-resa', '0600000000', 'a@b.fr', '1'); assert false, 'anon crée un code';
+  exception when insufficient_privilege then null; end;
 end $$;
 
 -- Moins de 2 h avant : plus modifiable en ligne
