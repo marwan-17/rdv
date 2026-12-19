@@ -37,6 +37,22 @@ const piedPro = `${esc(BRAND)} · la prise de rendez-vous simple pour votre salo
 // Clients
 // ---------------------------------------------------------------------
 
+/** Code demandé à la première réservation d'un client (anti-robots). */
+export function codeReservation(p: { salon: Salon; code: string }): Email {
+  const corps = [
+    surtitre(p.salon.nom),
+    titreDegressif("Votre code."),
+    paragraphe("Tapez ce code sur la page de réservation pour confirmer votre rendez-vous. Il est valable 15 minutes.", { gris: true }),
+    blocCode(p.code),
+    paragraphe("Vous n'avez rien demandé ? Ignorez cet e-mail : aucun rendez-vous n'est pris sans ce code.", { gris: true, taille: 12, marge: 0 }),
+  ].join("");
+  return {
+    sujet: `${p.code} est votre code pour ${p.salon.nom}`,
+    html: enveloppe({ apercu: `Code : ${p.code}. Valable 15 minutes.`, corps, pied: piedClient(p.salon) }),
+    texte: `Votre code pour confirmer votre rendez-vous chez ${p.salon.nom} : ${p.code} (valable 15 minutes).`,
+  };
+}
+
 /** Confirmation envoyée au client juste après la réservation. */
 export function confirmationRdv(p: { salon: Salon; rdv: Rdv; lienGestion: string; lienAgenda?: string }): Email {
   const { salon, rdv } = p;
@@ -175,7 +191,7 @@ export function codeConnexion(p: { code: string; lien: string }): Email {
     paragraphe("Vous n'avez rien demandé ? Ignorez cet e-mail : personne ne peut se connecter sans ce code.", { gris: true, taille: 12, marge: 0 }),
   ].join("");
   return {
-    sujet: `Votre code de connexion : ${p.code}`,
+    sujet: `${p.code} est votre code de connexion`,
     html: enveloppe({ apercu: `Code : ${p.code}. Valable 1 heure.`, corps, pied: piedPro }),
     texte: `Votre code de connexion : ${p.code} (valable 1 heure).\nOu : ${p.lien}`,
   };

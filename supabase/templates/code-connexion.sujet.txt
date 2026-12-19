@@ -1,1 +1,1 @@
-Votre code de connexion : {{ .Token }}
+{{ .Token }} est votre code de connexion

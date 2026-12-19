@@ -199,6 +199,22 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
     return () => clearInterval(t);
   }, [paiement, router]);
 
+  // « Voici votre page » en noir : le fond du navigateur (haut et bas, barre d'état) passe en noir aussi, sinon bandes blanches.
+  useEffect(() => {
+    const sombre = b.etape === "apercu";
+    if (!sombre) return;
+    const html = document.documentElement, avant = html.style.backgroundColor, corps = document.body.style.backgroundColor;
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const creee = !meta;
+    if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.appendChild(meta); }
+    const ancien = meta.content;
+    html.style.backgroundColor = "#0F0F10"; document.body.style.backgroundColor = "#0F0F10"; meta.content = "#0F0F10";
+    return () => {
+      html.style.backgroundColor = avant; document.body.style.backgroundColor = corps;
+      if (creee) meta!.remove(); else meta!.content = ancien;
+    };
+  }, [b.etape]);
+
   if (!charge) return <main className="gp" />;
 
   const retourVisible = Boolean(PRECEDENTE[b.etape]);
@@ -212,7 +228,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
       <section className="gp-etape" ref={titreRef}>
         {groupe || retourVisible || b.etape === "metier" ? (
           <div className="gp-tete">
-            {retourVisible ? <Retour onClick={retour} /> : b.etape === "metier" ? <div className="rang" style={{ justifyContent: "space-between" }}><Retour href="/" /><SelecteurLangue /></div> : b.etape === "apercu" ? <Retour href="/espace" label={t("Retour à mon espace")} /> : null}
+            {retourVisible ? <Retour onClick={retour} /> : b.etape === "metier" ? <div className="rang gp-tete-ligne" style={{ justifyContent: "space-between" }}><Retour href="/" /><SelecteurLangue /></div> : b.etape === "apercu" ? <Retour href="/espace" label={t("Retour à mon espace")} /> : null}
             {groupe ? <Progression etape={groupe[1]} total={3} /> : null}
           </div>
         ) : null}
@@ -718,9 +734,12 @@ function EtapeEquipe({ b, setB, m, aller, erreur, setErreur }: PropsEtape & { m:
           <span className="rond" aria-hidden="true">{(x.first_name.trim()[0] ?? "?").toUpperCase()}</span>
           {edite === x.cle ? (
             <>
-              <input autoFocus aria-label={x.me ? t("Votre prénom") : t("Prénom {n}", { n: i + 1 })} value={x.first_name} maxLength={60} placeholder={x.me ? t("Votre prénom") : t("Prénom")}
-                onChange={(e) => setB({ ...b, equipe: b.equipe.map((y) => y.cle === x.cle ? { ...y, first_name: e.target.value } : y) })}
-                onKeyDown={(e) => { if (e.key === "Enter") setEdite(null); }} />
+              <label className="saisie">
+                <span>{x.me ? t("Vous : tapez votre prénom") : t("Prénom du {membre}", { membre: m.membre })}</span>
+                <input autoFocus value={x.first_name} maxLength={60} placeholder={t("Ex. Karim")} autoComplete={x.me ? "given-name" : "off"}
+                  onChange={(e) => setB({ ...b, equipe: b.equipe.map((y) => y.cle === x.cle ? { ...y, first_name: e.target.value } : y) })}
+                  onKeyDown={(e) => { if (e.key === "Enter") setEdite(null); }} />
+              </label>
               {!x.me ? <button type="button" className="action" onClick={() => { setB({ ...b, equipe: b.equipe.filter((y) => y.cle !== x.cle) }); setEdite(null); }}>{t("Retirer")}</button> : null}
               <button type="button" className="action noir" onClick={() => setEdite(null)}>OK</button>
             </>

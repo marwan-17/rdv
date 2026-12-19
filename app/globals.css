@@ -1341,3 +1341,31 @@ img { max-width: 100%; display: block; }
 .ex-mini .page-salon { min-height: 820px; }
 .ex-mini .page-salon .feuille { padding-bottom: 130px; }
 .ex-mini .cl-pied { position: absolute; }
+
+/* --- Corrections du 19/12 --- */
+/* 1. Inscription ordinateur : retour + langue juste au-dessus du titre, alignés sur le contenu, sous la barre d'étapes */
+@media (min-width: 900px) {
+  .gp-tete .gp-tete-ligne { order: 2; margin: auto 22px 0; }
+  .gp-tete .gp-tete-ligne .retour { margin: 0; }
+}
+/* 2. Jamais de défilement sur les côtés (code à 6 cases, longues adresses) */
+.partage { grid-template-columns: minmax(0, 1fr); overflow-x: clip; }
+@media (min-width: 900px) { .partage { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+.code input { width: 0; }
+.colonne { min-width: 0; overflow-wrap: anywhere; }
+.gp, .gp-etape { overflow-x: clip; }
+/* 3. Pas de zoom automatique sur iPhone : tout champ à 16 px minimum sur écran tactile */
+@media (hover: none) and (pointer: coarse) {
+  input:not(.code input), select, textarea { font-size: 16px !important; }
+}
+/* 4. Prénom de l'équipe : vrai champ avec une consigne au-dessus */
+.gp-membre .saisie { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.gp-membre .saisie span { font-size: 12px; color: var(--gris); line-height: 1.3; }
+.gp-membre .saisie input { width: 100%; border: 1px solid var(--noir); border-radius: 12px; background: var(--blanc-casse); padding: 10px 12px; font-size: 16px; }
+/* 7. Fenêtres sur téléphone : jamais collées en haut (100dvh = hauteur visible réelle) */
+.fenetre { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
+@media (max-width: 640px) {
+  .fenetre { max-height: calc(100dvh - 24px - env(safe-area-inset-top)); padding-top: calc(var(--s6) + 4px); }
+  .voile.tiroir .fenetre { max-height: calc(100dvh - 24px - env(safe-area-inset-top)); }
+}
+@media (min-width: 900px) { .gp-tete .gp-tete-ligne .retour { order: 0; } }

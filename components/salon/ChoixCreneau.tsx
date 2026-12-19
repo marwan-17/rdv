@@ -37,7 +37,10 @@ export function ChoixCreneau({ membres, membreInitial = null, resume, charger, s
     return () => { annule = true; };
   }, [membre, charger]);
 
-  const duJour = jours?.find((j) => j.jour === jour) ?? null;
+  const trouve = jours?.find((j) => j.jour === jour) ?? null;
+  // Horaires toujours dans l'ordre (plusieurs membres peuvent mélanger 17:30 et 17:15).
+  const minutes = (h: string) => { const [a, b] = h.split(":").map(Number); return a * 60 + (b || 0); };
+  const duJour = trouve ? { ...trouve, horaires: [...trouve.horaires].sort((x, y) => minutes(x.heure) - minutes(y.heure)) } : null;
   // Bande continue de jours (les jours sans horaire libre restent visibles, grisés)
   const bande: string[] = [];
   if (jours && jours.length) {
