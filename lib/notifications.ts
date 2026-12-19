@@ -1,0 +1,148 @@
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { envoyerEmail, emailsActifs } from "@/lib/emails/envoi";
+import {
+  annulationMembre, changementOffre, confirmationRdv, impaye, nouveauRdvMembre, paiementRecu, rappelVeille, rdvAnnule, rdvModifie,
+  type Rdv as RdvEmail, type Salon as SalonEmail,
+} from "@/lib/emails/modeles";
+import type { Email } from "@/lib/emails/layout";
+
+/*
+ * E-mails automatiques. Chaque envoi est noté dans email_log (kind + clé unique) :
+ * un même événement ne part jamais deux fois, même si la page est rechargée.
+ */
+
+type Ligne = {
+  id: string; business_id: string; member_id: string; starts_at: string; ends_at: string; status: string; source: string;
+  service_title: string; price_cents: number | null; manage_token: string;
+  customers: { first_name: string; last_name: string; phone: string | null; email: string | null } | null;
+  members: { first_name: string; email: string | null; user_id: string | null; role: string } | null;
+  businesses: { name: string; slug: string; address: string; city: string; phone: string; email: string; options: { alerts?: { email?: boolean } } } | null;
+};
+
+const COLONNES = "id, business_id, member_id, starts_at, ends_at, status, source, service_title, price_cents, manage_token, customers(first_name, last_name, phone, email), members(first_name, email, user_id, role), businesses(name, slug, address, city, phone, email, options)";
+
+export const notificationsActives = () => emailsActifs() && Boolean(process.env.SUPABASE_SECRET_KEY);
+
+async function une(kind: string, cle: string, businessId: string | null, a: string | null | undefined, e: () => Email) {
+  if (!a) return false;
+  const admin = supabaseAdmin();
+  const { error } = await admin.from("email_log").insert({ kind, cle, business_id: businessId, destinataire: a });
+  if (error) { if (error.code !== "23505") console.error("email_log", kind, error.message); return false; } // 23505 = déjà envoyé
+  const ok = await envoyerEmail(a, e());
+  if (!ok) await admin.from("email_log").delete().eq("kind", kind).eq("cle", cle); // on retentera
+  return ok;
+}
+
+async function lire(par: { id?: string; token?: string }): Promise<Ligne | null> {
+  let q = supabaseAdmin().from("appointments").select(COLONNES);
+  q = par.id ? q.eq("id", par.id) : q.eq("manage_token", par.token ?? "-");
+  const { data, error } = await q.maybeSingle<Ligne>();
+  if (error) console.error("notifications : lecture du rendez-vous", error.message);
+  return data ?? null;
+}
+
+function salonEmail(r: Ligne): SalonEmail {
+  const b = r.businesses!;
+  return { nom: b.name, adresse: [b.address, b.city].filter(Boolean).join(", "), telephone: b.phone };
+}
+function rdvEmail(r: Ligne, debut = r.starts_at): RdvEmail {
+  return { debut, prestation: r.service_title, membre: r.members?.first_name ?? "", prix: r.price_cents,
+    dureeMin: Math.round((new Date(r.ends_at).getTime() - new Date(r.starts_at).getTime()) / 60000) };
+}
+const nomClient = (r: Ligne) => `${r.customers?.first_name ?? ""} ${r.customers?.last_name ?? ""}`.trim() || "Un client";
+
+/** Qui reçoit les alertes du salon : le barbier concerné (s'il a un e-mail) et le gérant, si les alertes e-mail sont actives. */
+async function destinatairesEquipe(r: Ligne): Promise<string[]> {
+  if (r.businesses?.options?.alerts?.email === false) return [];
+  const { data } = await supabaseAdmin().from("members").select("email, role, id").eq("business_id", r.business_id).eq("active", true);
+  const l = new Set<string>();
+  for (const m of data ?? []) if (m.email && (m.role === "owner" || m.id === r.member_id)) l.add(m.email.toLowerCase());
+  if (r.businesses?.email) l.add(r.businesses.email.toLowerCase());
+  return [...l];
+}
+
+export type Evenement = "reservation" | "annulation_client" | "deplacement_client" | "annulation_salon" | "deplacement_salon";
+
+export async function notifierRdv(evt: Evenement, par: { id?: string; token?: string }, origine: string, ancienDebut?: string) {
+  if (!notificationsActives()) { console.warn("notifications inactives (SMTP_* ou SUPABASE_SECRET_KEY manquante)"); return; }
+  const r = await lire(par);
+  if (!r || !r.businesses) { console.warn("notifierRdv : rendez-vous introuvable", evt); return; }
+  const salon = salonEmail(r);
+  const lienGestion = `${origine}/rdv/${r.manage_token}`;
+  const lienAgendaPro = `${origine}/espace/agenda`;
+  const client = r.customers?.email;
+  switch (evt) {
+    case "reservation":
+      if (r.status !== "confirmed") return;
+      await une("confirmation", r.id, r.business_id, client, () => confirmationRdv({ salon, rdv: rdvEmail(r), lienGestion, lienAgenda: `${lienGestion}/agenda.ics` }));
+      if (r.source === "web") for (const a of await destinatairesEquipe(r)) {
+        await une("alerte_nouveau", `${r.id}:${a}`, r.business_id, a, () => nouveauRdvMembre({ salon, rdv: rdvEmail(r), client: nomClient(r), telephone: r.customers?.phone ?? "", lienAgenda: lienAgendaPro }));
+      }
+      break;
+    case "annulation_client":
+    case "annulation_salon":
+      if (r.status !== "cancelled") return;
+      await une("annulation", r.id, r.business_id, client, () => rdvAnnule({ salon, rdv: rdvEmail(r), parLeSalon: evt === "annulation_salon", lienReserver: `${origine}/${r.businesses!.slug}` }));
+      if (evt === "annulation_client") for (const a of await destinatairesEquipe(r)) {
+        await une("alerte_annulation", `${r.id}:${a}`, r.business_id, a, () => annulationMembre({ salon, rdv: rdvEmail(r), client: nomClient(r), lienAgenda: lienAgendaPro }));
+      }
+      break;
+    case "deplacement_client":
+    case "deplacement_salon":
+      if (r.status !== "confirmed") return;
+      await une("deplacement", `${r.id}:${r.starts_at}`, r.business_id, client, () => rdvModifie({ salon, rdv: rdvEmail(r), ancienDebut: ancienDebut ?? r.starts_at, lienGestion }));
+      break;
+  }
+}
+
+/** Rappels de la veille : rendez-vous de demain (heure de Paris) avec un e-mail client. */
+export async function envoyerRappels(origine: string, demain: { debut: string; fin: string }) {
+  if (!notificationsActives()) return 0;
+  const { data } = await supabaseAdmin().from("appointments").select(COLONNES).eq("status", "confirmed")
+    .gte("starts_at", demain.debut).lt("starts_at", demain.fin).returns<Ligne[]>();
+  let n = 0;
+  for (const r of data ?? []) {
+    if (!r.customers?.email || !r.businesses) continue;
+    const b = r.businesses;
+    const ok = await une("rappel", r.id, r.business_id, r.customers.email, () => rappelVeille({
+      salon: salonEmail(r), rdv: rdvEmail(r), lienGestion: `${origine}/rdv/${r.manage_token}`,
+      lienItineraire: b.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.name} ${b.address} ${b.city}`)}` : undefined,
+    }));
+    if (ok) n++;
+  }
+  return n;
+}
+
+async function gerant(businessId: string) {
+  const admin = supabaseAdmin();
+  const { data: b } = await admin.from("businesses").select("name, slug, address, city, phone, email").eq("id", businessId).maybeSingle();
+  const { data: o } = await admin.from("members").select("email").eq("business_id", businessId).eq("role", "owner").eq("active", true).limit(1).maybeSingle();
+  if (!b) return null;
+  return { salon: { nom: b.name, adresse: [b.address, b.city].filter(Boolean).join(", "), telephone: b.phone } as SalonEmail, slug: b.slug as string, email: (o?.email ?? b.email) as string };
+}
+
+export async function notifierPaiement(businessId: string, facture: { id: string; montant: number; premier: boolean; lien: string; offre: "salon" | "equipe" }, origine: string) {
+  if (!notificationsActives()) return;
+  const g = await gerant(businessId);
+  if (!g) return;
+  await une("paiement", facture.id, businessId, g.email, () => paiementRecu({
+    salon: g.salon, offre: facture.offre === "equipe" ? "Équipe" : "Salon", montant: facture.montant, premier: facture.premier,
+    lienPage: `${origine}/${g.slug}`, lienFacture: facture.lien,
+  }));
+}
+
+export async function notifierImpaye(businessId: string, etape: "echec" | "j7" | "j30", cle: string, montant: number, origine: string) {
+  if (!notificationsActives()) return;
+  const g = await gerant(businessId);
+  if (!g) return;
+  await une(`impaye_${etape}`, cle, businessId, g.email, () => impaye({ salon: g.salon, etape, montant, lienPaiement: `${origine}/espace/reglages/abonnement` }));
+}
+
+export async function notifierChangementOffre(businessId: string, vers: "salon" | "equipe", nb: number, origine: string) {
+  if (!notificationsActives()) return;
+  const g = await gerant(businessId);
+  if (!g) return;
+  await une("offre", `${businessId}:${vers}:${new Date().toISOString().slice(0, 13)}`, businessId, g.email, () => changementOffre({
+    salon: g.salon, vers: vers === "equipe" ? "Équipe" : "Salon", nbMembres: nb, lienAbonnement: `${origine}/espace/reglages/abonnement`,
+  }));
+}

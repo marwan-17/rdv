@@ -1,0 +1,48 @@
+name: Vérifications
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  base:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migrations, données de test et tests des droits
+        run: |
+          set -e
+          P="psql -v ON_ERROR_STOP=1 -q"
+          $P -f supabase/tests/_local_stub.sql
+          for f in supabase/migrations/*.sql; do $P -f "$f"; done
+          $P -f supabase/seed/preprod.sql
+          $P -f supabase/tests/rls_test.sql
+          $P -f supabase/tests/inscription_test.sql
+          $P -f supabase/tests/reservation_test.sql
+          $P -f supabase/tests/espace_test.sql
+          $P -f supabase/tests/admin_test.sql
