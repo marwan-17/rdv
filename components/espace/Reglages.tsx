@@ -582,6 +582,8 @@ function Infos({ retour }: { retour: string }) {
         if (cle === "instagram") return majSalon({ socials: { ...ctx.salon.socials, instagram: v.instagram.trim().replace(/^@/, "") } });
         if (cle === "google_review_url") return majSalon({ google_review_url: v.google_review_url.trim() || null });
         if (cle === "name" && v.name.trim().length < 2) return;
+        if (cle === "adresse" && v.adresse.trim().length < 5) return; // obligatoires : on garde l'ancienne valeur
+        if (cle === "phone" && v.phone.replace(/\D/g, "").length < 9) return;
         if (cle === "adresse") {
           const m = v.adresse.trim().match(/^(.*?)[,\s]+(\d{5})\s*(.*)$/);
           const p = m ? { address: m[1].trim(), postal_code: m[2], city: m[3].trim() } : { address: v.adresse.trim() };

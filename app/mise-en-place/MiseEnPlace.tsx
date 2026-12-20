@@ -257,7 +257,9 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
           <form className="gp-corps g12" onSubmit={(e) => {
             e.preventDefault();
             if (b.nom.trim().length < 2) return setErreur(t("Indiquez le nom de votre salon."));
-            if (b.tel && b.tel.replace(/\D/g, "").length < 9) return setErreur(t("Ce numéro de téléphone semble incomplet."));
+            if (adresseComplete(b).trim().length < 5) return setErreur(t("Indiquez l'adresse de votre salon : vos clients s'en servent pour venir."));
+            if (!b.tel.trim()) return setErreur(t("Indiquez le téléphone de votre salon : vos clients s'en servent pour vous appeler."));
+            if (b.tel.replace(/\D/g, "").length < 9) return setErreur(t("Ce numéro de téléphone semble incomplet."));
             aller("assemblage");
           }}>
             <TitreDegressif texte={t("Tout est juste\u00a0?")} className="gp-titre" />
