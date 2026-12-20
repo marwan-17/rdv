@@ -63,7 +63,7 @@ export function confirmationRdv(p: { salon: Salon; rdv: Rdv; lienGestion: string
     paragraphe("Votre rendez-vous est confirmé. À bientôt !", { gris: true }),
     recap(fmtHour(rdv.debut), jourMaj(rdv.debut), lignesRdv(salon, rdv)),
     p.lienAgenda ? bouton("Ajouter à mon agenda", p.lienAgenda, "blanc") : "",
-    doublePilule("Un empêchement ?", "Gratuit", "Modifier ou annuler", p.lienGestion),
+    doublePilule("Un empêchement ?", "", "Modifier ou annuler", p.lienGestion),
     paragraphe("Merci de prévenir au plus tôt : le créneau pourra servir à quelqu'un d'autre.", { gris: true, taille: 13, marge: 0 }),
   ].join("");
   const texte = `C'est réservé chez ${salon.nom}.
@@ -84,7 +84,7 @@ export function rappelVeille(p: { salon: Salon; rdv: Rdv; lienGestion: string; l
     paragraphe(`Petit rappel de votre rendez-vous de demain avec ${esc(rdv.membre)}.`, { gris: true }),
     recap(fmtHour(rdv.debut), jourMaj(rdv.debut), lignesRdv(salon, rdv)),
     p.lienItineraire ? bouton("Itinéraire", p.lienItineraire, "blanc") : "",
-    doublePilule("Vous ne pouvez plus venir ?", "Prévenez-nous", "Modifier ou annuler", p.lienGestion),
+    doublePilule("Vous ne pouvez plus venir ?", "", "Modifier ou annuler", p.lienGestion),
   ].join("");
   const texte = `Rappel : demain à ${fmtHour(rdv.debut)} chez ${salon.nom} (${rdv.prestation} avec ${rdv.membre}).
 Modifier ou annuler : ${p.lienGestion}`;
@@ -120,7 +120,7 @@ export function rdvAnnule(p: { salon: Salon; rdv: Rdv; parLeSalon?: boolean; lie
         : `Votre rendez-vous du ${esc(fmtDayLong(rdv.debut))} à ${esc(fmtHour(rdv.debut))} est bien annulé. Merci d'avoir prévenu.`,
       { gris: true },
     ),
-    doublePilule("Un autre moment ?", "En 1 minute", "Reprendre rendez-vous", p.lienReserver),
+    bouton("Reprendre rendez-vous", p.lienReserver),
   ].join("");
   const texte = `Votre rendez-vous du ${fmtDayLong(rdv.debut)} à ${fmtHour(rdv.debut)} chez ${salon.nom} est annulé.
 Reprendre rendez-vous : ${p.lienReserver}`;
@@ -169,7 +169,7 @@ export function invitationEquipe(p: { salon: Salon; gerant: string; prenom: stri
     surtitre(p.salon.nom),
     titreDegressif(`Bienvenue ${p.prenom}.`),
     paragraphe(`${esc(p.gerant)} vous a ajouté à l'équipe de <strong>${esc(p.salon.nom)}</strong>. Vous verrez vos rendez-vous sur votre téléphone, et vous recevrez une alerte à chaque nouvelle réservation.`, { gris: true }),
-    doublePilule("Pas de mot de passe", "1 minute", "Rejoindre l'équipe", p.lien),
+    bouton("Rejoindre l'équipe", p.lien),
     encadre(`Connectez-vous avec <strong>${esc(p.email)}</strong> (Google ou code par e-mail). Avec une autre adresse, l'invitation ne fonctionnera pas.`),
     paragraphe("Ce lien est valable 7 jours. Passé ce délai, demandez à votre gérant de vous renvoyer l'invitation.", { gris: true, taille: 13, marge: 0 }),
   ].join("");
@@ -186,7 +186,7 @@ export function codeConnexion(p: { code: string; lien: string }): Email {
     titreDegressif("Votre code."),
     paragraphe("Tapez ce code sur l'écran de connexion. Il est valable 1 heure.", { gris: true }),
     blocCode(p.code),
-    paragraphe("Ou, depuis ce même téléphone :", { gris: true, taille: 14, marge: 10 }),
+    paragraphe("Ou, depuis cet appareil :", { gris: true, taille: 14, marge: 10 }),
     bouton("Me connecter", p.lien),
     paragraphe("Vous n'avez rien demandé ? Ignorez cet e-mail : personne ne peut se connecter sans ce code.", { gris: true, taille: 12, marge: 0 }),
   ].join("");
@@ -213,7 +213,7 @@ export function paiementRecu(p: { salon: Salon; offre: "Salon" | "Équipe"; mont
       ? "Merci ! Vos clients peuvent réserver dès maintenant. Partagez votre lien sur Instagram, WhatsApp et votre fiche Google."
       : "Merci, votre abonnement continue sans interruption.", { gris: true }),
     recap(fmtPrice(p.montant), "par mois", [["Offre", p.offre === "Salon" ? "Salon, 1 à 3 barbiers" : "Équipe, dès 4 barbiers"], ["TVA", "Non applicable"]]),
-    p.premier ? doublePilule("Votre lien", "Prêt à partager", "Voir ma page", p.lienPage) : "",
+    p.premier ? bouton("Voir ma page", p.lienPage) : "",
     bouton("Télécharger la facture", p.lienFacture, "blanc"),
     paragraphe(MENTION_TVA, { gris: true, taille: 12, marge: 0 }),
   ].join("");
@@ -253,7 +253,6 @@ export function impaye(p: { salon: Salon; etape: "echec" | "j7" | "j30"; montant
     paragraphe(textes.corps, { gris: true }),
     encadre(textes.alerte),
     doublePilule("À régler", fmtPrice(p.montant), "Mettre à jour ma carte", p.lienPaiement),
-    paragraphe("Une question ? Répondez simplement à cet e-mail.", { gris: true, taille: 13, marge: 0 }),
   ].join("");
   return { sujet: textes.sujet, html: enveloppe({ apercu: textes.alerte, corps, pied: piedPro }), texte: `${textes.sujet}. ${textes.alerte} Régler : ${p.lienPaiement}` };
 }
@@ -283,7 +282,6 @@ export function modificationsAdmin(p: { salon: Salon; lignes: string[]; lienEspa
     paragraphe(`Comme convenu, l'équipe ${esc(BRAND)} a fait ces changements pour vous :`, { gris: true }),
     encadre(p.lignes.map((l) => `• ${esc(l)}`).join("<br>")),
     bouton("Voir mon espace", p.lienEspace, "blanc"),
-    paragraphe("Une question ou un changement qui ne vous convient pas ? Répondez simplement à cet e-mail.", { gris: true, taille: 13, marge: 0 }),
   ].join("");
   return { sujet, html: enveloppe({ apercu: `${p.lignes.length} changement${p.lignes.length > 1 ? "s" : ""} dans votre espace.`, corps, pied: piedPro }),
     texte: `${sujet}\n\n${p.lignes.map((l) => `- ${l}`).join("\n")}\n\n${p.lienEspace}` };

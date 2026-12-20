@@ -66,7 +66,7 @@ export function doublePilule(gauche: string, droite: string, libelle: string, hr
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 16px;background:${C.noir};border-radius:30px"><tr><td style="padding:10px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 <td style="padding:4px 12px 10px;font-family:${TEXTE};font-size:13px;color:${C.grisClair}">${esc(gauche)}</td>
-<td align="right" style="padding:4px 12px 10px;font-family:${TEXTE};font-size:13px;color:${C.blanc};font-weight:500">${esc(droite)}</td>
+${droite ? `<td align="right" style="padding:4px 12px 10px;font-family:${TEXTE};font-size:13px;color:${C.blanc};font-weight:500">${esc(droite)}</td>` : ""}
 </tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="border-radius:999px;background:${C.blanc}">
 <a href="${esc(href)}" style="display:block;padding:15px 22px;font-family:${TEXTE};font-size:15px;font-weight:500;color:${C.noir};text-decoration:none;border-radius:999px">${esc(libelle)}</a>
@@ -93,7 +93,7 @@ export function blocCode(code: string): string {
   // Un vrai bouton « Copier » est impossible dans un e-mail (pas de JavaScript) : sur iPhone, le code est aussi
   // proposé tout seul au-dessus du clavier (champ « one-time-code »), et Gmail affiche son propre bouton « Copier ».
   return `<p style="margin:0 0 8px;padding:18px 0;background:${C.blanc};border:1px solid ${C.perle};border-radius:16px;text-align:center;font-family:${TITRE};font-size:36px;font-weight:700;letter-spacing:0.3em;color:${C.noir};-webkit-user-select:all;user-select:all">${esc(code)}</p>
-<p style="margin:0 0 20px;text-align:center;font-family:${TEXTE};font-size:12px;color:${C.gris}">Appui long sur le code pour le copier. Sur iPhone, il s’affiche aussi tout seul au-dessus du clavier.</p>`;
+<p style="margin:0 0 20px;text-align:center;font-family:${TEXTE};font-size:12px;color:${C.gris}">Appui long sur le code pour le copier.</p>`;
 }
 
 /** Encadré d'alerte discret (contour noir, pas de couleur vive). */

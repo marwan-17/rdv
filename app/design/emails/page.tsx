@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import {
-  annulationMembre, changementOffre, codeConnexion, confirmationRdv, impaye, invitationEquipe,
+  annulationMembre, changementOffre, codeConnexion, codeReservation, modificationsAdmin, confirmationRdv, impaye, invitationEquipe,
   nouveauRdvMembre, paiementRecu, rappelVeille, rdvAnnule, rdvModifie,
 } from "@/lib/emails/modeles";
 import type { Email } from "@/lib/emails/layout";
@@ -13,6 +13,7 @@ const lien = "https://exemple.fr";
 
 const exemples: { groupe: string; nom: string; email: Email }[] = [
   { groupe: "Connexion", nom: "Code de connexion", email: codeConnexion({ code: "482913", lien }) },
+  { groupe: "Clients", nom: "Code de 1re réservation", email: codeReservation({ salon, code: "731045" }) },
   { groupe: "Clients", nom: "Confirmation", email: confirmationRdv({ salon, rdv, lienGestion: lien, lienAgenda: lien }) },
   { groupe: "Clients", nom: "Rappel la veille", email: rappelVeille({ salon, rdv, lienGestion: lien, lienItineraire: lien }) },
   { groupe: "Clients", nom: "Rendez-vous déplacé", email: rdvModifie({ salon, rdv, ancienDebut: "2027-01-11T15:00:00Z", lienGestion: lien }) },
@@ -25,6 +26,7 @@ const exemples: { groupe: string; nom: string; email: Email }[] = [
   { groupe: "Abonnement", nom: "J+7 : réservations en pause", email: impaye({ salon, etape: "j7", montant: 1999, lienPaiement: lien }) },
   { groupe: "Abonnement", nom: "J+30 : page hors ligne", email: impaye({ salon, etape: "j30", montant: 1999, lienPaiement: lien }) },
   { groupe: "Abonnement", nom: "Passage à l'offre Équipe", email: changementOffre({ salon, vers: "Équipe", nbMembres: 4, lienAbonnement: lien }) },
+  { groupe: "Admin", nom: "Espace modifié par l'équipe", email: modificationsAdmin({ salon, lignes: ["Horaires du samedi : 9:00 – 18:00", "Prestation « Barbe » : 15 €"], lienEspace: lien }) },
 ];
 
 export default function PageEmails() {
