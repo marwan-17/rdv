@@ -1439,3 +1439,14 @@ img { max-width: 100%; display: block; }
   .gp-noir .ordi-seul { display: block; }
 }
 .gp-noir .btn.rose { background: linear-gradient(110deg, #FF4F8B 0%, #FF86AE 55%, #FFC2D6 100%); color: var(--noir); font-weight: 600; padding: 17px; }
+/* Parcours client joué dans le téléphone de l'aperçu */
+.gp-apercu.interactif .page-client.dans-tel { min-height: 820px; display: flex; flex-direction: column; }
+.gp-apercu.interactif .colonne-resa { flex: 1; display: flex; flex-direction: column; }
+.gp-apercu.interactif .colonne-resa > .page-salon, .gp-apercu.interactif .cl-ecran { flex: 1; min-height: 820px; padding-bottom: 0; }
+.gp-apercu.interactif .cl-ecran .cl-pied { margin-top: auto; }
+.gp-apercu.interactif a { pointer-events: none; }
+@media (min-width: 900px) {
+  /* Tout centré : téléphone + texte forment un bloc au milieu de l'écran */
+  .gp-noir-grille { grid-template-columns: auto minmax(0, 520px); justify-content: center; align-content: center; column-gap: clamp(48px, 7vw, 120px); padding: 0 56px 56px; }
+}
+.gp-apercu.interactif .cl-ecran .cl-corps { flex: 1; padding-bottom: 22px; }

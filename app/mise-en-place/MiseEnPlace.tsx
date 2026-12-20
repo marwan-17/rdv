@@ -11,6 +11,7 @@ import { Progression } from "@/components/ui/Choix";
 import { DoublePilule } from "@/components/ui/DoublePilule";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { PageSalon } from "@/components/salon/PageSalon";
+import { Reservation } from "@/app/[slug]/Reservation";
 import { EditeurSemaine } from "@/components/espace/EditeurSemaine";
 import {
   metiers, metier, DUREES, libelleDuree, SEMAINE_TYPE, JOURS, ORDRE_JOURS,
@@ -228,7 +229,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
       <div className="gp-noir-grille">
         <div className="gp-noir-tel">
           <span className="gp-noir-halo" aria-hidden="true" />
-          <ApercuTelephone salon={cree} interactif />
+          <ApercuTelephone salon={cree} interactif membres={b.equipe.map((x) => x.first_name.trim()).filter(Boolean)} />
         </div>
         <div className="gp-noir-texte">
           <Progression etape={3} total={3} />
@@ -512,7 +513,7 @@ function Panneau({ etape, b, cree, prix }: { etape: Etape; b: Brouillon; cree: S
   );
 }
 
-function ApercuTelephone({ salon, petit = false, interactif = false }: { salon: SalonCree; petit?: boolean; interactif?: boolean }) {
+function ApercuTelephone({ salon, petit = false, interactif = false, membres = [] }: { salon: SalonCree; petit?: boolean; interactif?: boolean; membres?: string[] }) {
   const semaine = semaineDepuisLignes(salon.heures);
   const [choisie, setChoisie] = useState<string | undefined>(salon.prestations[1]?.id ?? salon.prestations[0]?.id);
   // Le téléphone tient en entier dans l'écran, sans défilement de la page.
@@ -536,10 +537,18 @@ function ApercuTelephone({ salon, petit = false, interactif = false }: { salon: 
   return (
     <div ref={ref} className={`gp-apercu${petit ? " petit" : ""}${interactif ? " interactif" : ""}`} style={taille} aria-label={t("Aperçu de votre page sur un téléphone")}>
       <div className="ecran-tel">
-        <PageSalon apercu
+        {interactif ? (
+          // Le vrai parcours client, joué dans le téléphone avec les infos saisies (créneaux fictifs, rien n'est réservé).
+          <Reservation demo dansTelephone salon={{
+            id: "apercu", slug: salon.slug, name: salon.nom, trade: salon.trade, address: salon.adresse, postal_code: "", city: salon.ville,
+            phone: salon.telephone, photos: salon.photos, socials: {}, google_review_url: null, booking_days: 30, cancel_notice_minutes: 120, reservable: true,
+            services: salon.prestations, hours: salon.heures,
+            members: (membres.length ? membres : [metier(salon.trade).membre]).map((n, i) => ({ id: `m${i}`, first_name: n, slug: `m${i}`, services: salon.prestations.map((x) => x.id) })),
+          }} />
+        ) : <PageSalon apercu
           salon={{ nom: salon.nom, metier: metier(salon.trade).label, ville: salon.ville, adresse: salon.adresse, telephone: salon.telephone, photos: salon.photos, ouverture: etatOuverture(semaine) }}
           prestations={salon.prestations} choisie={choisie} onChoisir={interactif ? setChoisie : undefined}
-          pied={<div className="cl-pied"><DoublePilule gauche={t("Prochain créneau")} droite={prochain}><span className="btn bloc">{t("Choisir un créneau")}</span></DoublePilule></div>} />
+          pied={<div className="cl-pied"><DoublePilule gauche={t("Prochain créneau")} droite={prochain}><span className="btn bloc">{t("Choisir un créneau")}</span></DoublePilule></div>} />}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 import { locale, t, type Langue } from "@/lib/i18n";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Bouton, Retour } from "@/components/ui/Bouton";
 import { Champ, SaisieCode } from "@/components/ui/Champs";
@@ -46,11 +46,13 @@ const MESSAGES: Record<string, string> = {
 const notifier = (evenement: string, token: string, ancien?: string) =>
   fetch("/api/notifier", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ evenement, token, ancien }), keepalive: true }).catch(() => {});
 
-export function Reservation({ salon: salonInitial, demo = false, membreSlug }: { salon: SalonData; demo?: boolean; membreSlug?: string }) {
+/** dansTelephone : parcours joué dans l'aperçu de l'inscription (mise en page mobile, sans historique du navigateur ni liens sortants). */
+export function Reservation({ salon: salonInitial, demo = false, membreSlug, dansTelephone = false }: { salon: SalonData; demo?: boolean; membreSlug?: string; dansTelephone?: boolean }) {
+  const racine = useRef<HTMLDivElement>(null);
   const [salon, setSalon] = useState(salonInitial);
   // Démo : reprend le salon saisi dans la démo de l'inscription (/design/mise-en-place), s'il y en a un.
   useEffect(() => {
-    if (!demo) return;
+    if (!demo || dansTelephone) return;
     try {
       const c = JSON.parse(sessionStorage.getItem("demo-salon") ?? "null");
       if (!c?.nom) return;
@@ -61,7 +63,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
         members: s.members.map((m) => ({ ...m, services: services.map((x) => x.id) })),
       }));
     } catch { /* démo sans saisie */ }
-  }, [demo]);
+  }, [demo, dansTelephone]);
   // Lien perso d'un barbier (/salon/prenom) : il est présélectionné.
   const membrePerso = salon.members.find((x) => x.slug === membreSlug)?.id ?? null;
   const [etape, setEtape] = useState<Etape>("salon");
@@ -111,18 +113,22 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
   }, [demo, salon.slug, membreSlug]);
 
   // Retour du téléphone = étape précédente.
+  const AVANT: Partial<Record<Etape, Etape>> = { creneau: "salon", coordonnees: "creneau", recap: "coordonnees", code: "recap" };
   useEffect(() => {
-    const avant: Partial<Record<Etape, Etape>> = { creneau: "salon", coordonnees: "creneau", recap: "coordonnees", code: "recap" };
-    const f = () => setEtape((e) => avant[e] ?? e);
+    if (dansTelephone) return;
+    const f = () => setEtape((e) => AVANT[e] ?? e);
     window.addEventListener("popstate", f);
     return () => window.removeEventListener("popstate", f);
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dansTelephone]);
   function aller(e: Etape) {
     setErreur("");
-    if (e !== "confirme") history.pushState({ e }, "");
+    if (!dansTelephone && e !== "confirme") history.pushState({ e }, "");
     setEtape(e);
-    window.scrollTo({ top: 0 });
+    if (dansTelephone) racine.current?.closest(".ecran-tel")?.scrollTo({ top: 0 });
+    else window.scrollTo({ top: 0 });
   }
+  const reculer = () => (dansTelephone ? (setErreur(""), setEtape((e) => AVANT[e] ?? e)) : history.back());
 
   const membreAffiche = sel ? (sel.membreChoisi ? nomMembre(sel.membreChoisi) : sel.membresLibres.length === 1 ? nomMembre(sel.membresLibres[0]) : t("Peu importe")) : "";
 
@@ -180,11 +186,11 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
   const telephone = salon.phone.replace(/[^0-9+]/g, "");
 
   return (
-    <div className="page-client ordi">
-      <Galerie salon={salon} resume={etape === "salon" || etape === "confirme" || !prestation ? null : [
+    <div ref={racine} className={dansTelephone ? "page-client dans-tel" : "page-client ordi"}>
+      {dansTelephone ? null : <Galerie salon={salon} resume={etape === "salon" || etape === "confirme" || !prestation ? null : [
         { label: t("Prestation"), valeur: `${prestation.title} · ${libelleDuree(prestation.duration_min)}${prestation.price_cents != null ? ` · ${fmtPrice(prestation.price_cents)}` : ""}` },
         ...(sel && etape !== "creneau" ? [{ label: t("Créneau"), valeur: `${capitaliser(fmtDayLong(sel.starts_at))} · ${heureAffichee(sel.heure)}` }, { label: t("Avec"), valeur: membreAffiche }] : []),
-      ]} />
+      ]} />}
       <div className="colonne-resa">
         {etape === "salon" && (
           <PageSalon
@@ -206,7 +212,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug }: {
         {etape !== "salon" && etape !== "confirme" && (
           <div className="cl-ecran">
             <div className="cl-tete">
-              <Retour onClick={() => history.back()} />
+              <Retour onClick={reculer} />
               <div className="progression" aria-hidden="true">
                 {(["creneau", "coordonnees", "recap"] as Etape[]).map((x) => <span key={x} className={x === (etape === "code" ? "recap" : etape) ? "courant" : ""} />)}
               </div>
@@ -362,12 +368,15 @@ function creneauxDemo(salon: SalonData, membre: string | null): CreneauBrut[] {
   const out: CreneauBrut[] = [];
   const base = new Date();
   const ids = membre ? [membre] : salon.members.map((x) => x.id);
+  const enMin = (h: string) => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
   for (let j = 0; j < 12; j++) {
     const d = new Date(base.getTime() + j * 86400000);
     const jour = parisDay(d);
     const wd = new Date(`${jour}T12:00:00Z`).getUTCDay();
-    if (wd === 0 || wd === 1) continue;
-    for (let min = 9 * 60; min < 18 * 60; min += 15) {
+    // Les horaires du salon (démo de l'inscription) ; sinon mar.-sam. 9:00-18:00.
+    const plages = salon.hours.length ? salon.hours.filter((h) => h.weekday === wd).map((h) => [enMin(h.starts), enMin(h.ends)])
+      : wd === 0 || wd === 1 ? [] : [[9 * 60, 18 * 60]];
+    for (const [debut, fin] of plages) for (let min = debut; min + 15 <= fin; min += 15) {
       if ((min / 15 + j) % 3 === 0) continue; // quelques trous, comme un vrai agenda
       const hh = `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
       const quand = new Date(`${jour}T${hh}:00+01:00`);
