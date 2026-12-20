@@ -232,7 +232,6 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
           <ApercuTelephone salon={cree} interactif membres={b.equipe.map((x) => x.first_name.trim()).filter(Boolean)} />
         </div>
         <div className="gp-noir-texte">
-          <Progression etape={3} total={3} />
           <Retour href={demo ? "/design/espace" : "/espace"} label={t("Retour à mon espace")} />
           <TitreDegressif texte={t("Voici votre page.")} className="gp-noir-titre mobile-seul" />
           <TitreDegressif texte={t("Passer à l'étape supérieure et propulser votre business.")} as="p" className="gp-noir-titre ordi-seul" />
