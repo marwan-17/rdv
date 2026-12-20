@@ -1454,3 +1454,17 @@ img { max-width: 100%; display: block; }
 .page-salon .sans-photo .nom-fond { font-family: var(--police-titre); font-size: 36px; line-height: 1.04; letter-spacing: -0.02em; color: var(--blanc); text-align: center; }
 .page-client.ordi .galerie .une.sans-photo, .page-client.ordi .galerie.resume:not(:has(> img)) { background: linear-gradient(160deg, #0F0F10 0%, #2A2A2D 70%, #3A3A3E 100%); }
 .page-client.ordi .galerie .une.sans-photo .vide { left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; padding: 40px; text-align: center; color: var(--blanc); font-size: 64px; line-height: 1.02; }
+
+/* Salon sans photo sur ordinateur (maquettes 1 bis / 2 bis) : colonne centrée, blanc de chaque côté, carte récap en haut à gauche de la colonne. */
+@media (min-width: 900px) {
+  .page-client.ordi.sans-photos { position: relative; justify-content: center; background: #F1F1F2; }
+  .page-client.ordi.sans-photos .colonne-resa { width: 496px; margin: 16px 0; }
+  .page-client.ordi.sans-photos .galerie.flottante { position: absolute; top: 16px; right: calc(50% + 272px); width: 320px; flex: none; padding: 0; display: block; }
+  .page-client.ordi.sans-photos .galerie.flottante .carte-resume { position: static; width: auto; background: var(--blanc); box-shadow: 0 18px 40px rgba(15,15,16,.08); animation: apparait .3s ease both; }
+}
+@media (min-width: 900px) and (max-width: 1219px) {
+  .page-client.ordi.sans-photos .galerie.flottante { right: auto; left: 16px; width: calc(50% - 280px); }
+}
+@media (min-width: 900px) and (max-width: 999px) {
+  .page-client.ordi.sans-photos .galerie.flottante { display: none; }
+}

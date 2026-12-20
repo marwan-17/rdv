@@ -190,7 +190,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug, dan
   const telephone = salon.phone.replace(/[^0-9+]/g, "");
 
   return (
-    <div ref={racine} className={dansTelephone ? "page-client dans-tel" : "page-client ordi"}>
+    <div ref={racine} className={dansTelephone ? "page-client dans-tel" : salon.photos.length ? "page-client ordi" : "page-client ordi sans-photos"}>
       {dansTelephone ? null : <Galerie salon={salon} resume={etape === "salon" || etape === "confirme" || !prestation ? null : [
         { label: t("Prestation"), valeur: `${prestation.title} · ${libelleDuree(prestation.duration_min)}${prestation.price_cents != null ? ` · ${fmtPrice(prestation.price_cents)}` : ""}` },
         ...(sel && etape !== "creneau" ? [{ label: t("Créneau"), valeur: `${capitaliser(fmtDayLong(sel.starts_at))} · ${heureAffichee(sel.heure)}` }, { label: t("Avec"), valeur: membreAffiche }] : []),
@@ -336,6 +336,19 @@ function capitaliser(s: string) { return s.charAt(0).toUpperCase() + s.slice(1);
 /** Ordinateur, à gauche (maquette client ordinateur) : photos du salon, ou pendant la réservation une grande photo avec le résumé. */
 function Galerie({ salon, resume }: { salon: SalonData; resume: { label: string; valeur: string }[] | null }) {
   const [une, ...autres] = salon.photos;
+  // Sans photo (maquette 1 bis / 2 bis) : pas de grand bloc, seulement la carte récap à gauche de la colonne pendant la réservation.
+  if (!une) {
+    if (!resume) return null;
+    return (
+      <div className="galerie flottante">
+        <div className="carte-resume">
+          <span className="surtitre">{metier(salon.trade).label} · {salon.city}</span>
+          <TitreDegressif texte={salon.name} as="p" className="nom" />
+          {resume.map((r) => <div key={r.label} className="ligne"><span>{r.label}</span><strong>{r.valeur}</strong></div>)}
+        </div>
+      </div>
+    );
+  }
   if (resume) {
     return (
       <div className="galerie resume">
