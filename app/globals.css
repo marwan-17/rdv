@@ -1404,11 +1404,7 @@ img { max-width: 100%; display: block; }
 .gp-noir .gp-apercu .ecran-tel { box-shadow: 0 0 0 6px var(--graphite), 0 40px 120px rgba(255,79,139,.28); animation: gp-lueur 6s ease-in-out infinite; }
 
 /* Téléphone interactif : on fait défiler la page, les photos et on choisit une prestation. */
-.gp-apercu.interactif .ecran-tel { pointer-events: auto; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
-.gp-apercu.interactif .ecran-tel::-webkit-scrollbar { display: none; }
 .gp-apercu.interactif .page-salon a { pointer-events: none; }
-.gp-apercu.interactif .page-salon .feuille { padding-bottom: 22px; }
-.gp-apercu.interactif .cl-pied { position: sticky; left: auto; right: auto; bottom: 22px; margin-top: auto; }
 
 /* Halo rose qui respire et dérive lentement derrière le téléphone */
 .gp-noir-halo { position: absolute; z-index: 0; left: 50%; top: 50%; width: 760px; height: 760px; margin: -380px 0 0 -380px; border-radius: 50%; pointer-events: none;
@@ -1440,15 +1436,17 @@ img { max-width: 100%; display: block; }
 }
 .gp-noir .btn.rose { background: linear-gradient(110deg, #FF4F8B 0%, #FF86AE 55%, #FFC2D6 100%); color: var(--noir); font-weight: 600; padding: 17px; }
 /* Parcours client joué dans le téléphone de l'aperçu */
-.gp-apercu.interactif .page-client.dans-tel { min-height: 820px; display: flex; flex-direction: column; }
-.gp-apercu.interactif .colonne-resa { flex: 1; display: flex; flex-direction: column; }
-.gp-apercu.interactif .colonne-resa > .page-salon, .gp-apercu.interactif .cl-ecran { flex: 1; min-height: 820px; padding-bottom: 0; }
-.gp-apercu.interactif .cl-ecran .cl-pied { margin-top: auto; }
 .gp-apercu.interactif a { pointer-events: none; }
 @media (min-width: 900px) {
   /* Tout centré : téléphone + texte forment un bloc au milieu de l'écran */
   .gp-noir-grille { grid-template-columns: auto minmax(0, 520px); justify-content: center; align-content: center; column-gap: clamp(48px, 7vw, 120px); padding: 0 56px 56px; }
 }
-.gp-apercu.interactif .cl-ecran .cl-corps { flex: 1; padding-bottom: 22px; }
-.gp-apercu.interactif .cl-ecran > .cl-pied { padding: 0 22px; bottom: 22px; }
 .cl-avis .btn { align-self: stretch; margin-top: 2px; }
+
+/* Téléphone interactif : la page défile DANS le téléphone ; les boutons du bas (position: fixed) restent collés
+   en bas, car le téléphone (transform) devient leur cadre de référence, comme sur un vrai écran, Safari compris. */
+.gp-apercu.interactif .ecran-tel { pointer-events: auto; overflow: hidden; }
+.gp-apercu.interactif .page-client.dans-tel { height: 820px; min-height: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.gp-apercu.interactif .page-client.dans-tel::-webkit-scrollbar { display: none; }
+.gp-apercu.interactif .cl-ecran, .gp-apercu.interactif .colonne-resa > .page-salon { min-height: 820px; }
+.gp-apercu.interactif .cl-pied { position: fixed; left: 22px; right: 22px; bottom: 22px; margin: 0; padding: 0; }

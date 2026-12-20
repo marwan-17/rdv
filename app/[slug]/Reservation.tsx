@@ -128,7 +128,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug, dan
     setErreur("");
     if (!dansTelephone && e !== "confirme") history.pushState({ e }, "");
     setEtape(e);
-    if (dansTelephone) racine.current?.closest(".ecran-tel")?.scrollTo({ top: 0 });
+    if (dansTelephone) racine.current?.scrollTo({ top: 0 });
     else window.scrollTo({ top: 0 });
   }
   const reculer = () => (dansTelephone ? (setErreur(""), setEtape((e) => AVANT[e] ?? e)) : history.back());
