@@ -19,6 +19,7 @@ import {
 import { etatOuverture, semaineDepuisLignes } from "@/lib/ouverture";
 import { BRAND } from "@/lib/config";
 import { fmtPrice } from "@/lib/time";
+import { quandRelatif, heureAffichee } from "@/lib/creneaux";
 import { ILLUSTRATIONS } from "@/components/mise-en-place/illustrations";
 
 export type SalonCree = {
@@ -220,6 +221,29 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
   const retourVisible = Boolean(PRECEDENTE[b.etape]);
   const sombre = b.etape === "apercu";
   const nbMembres = b.equipe.filter((x) => x.first_name.trim()).length;
+  // « Voici votre page » : écran plein noir (maquette 12 bis), téléphone à gauche sur ordinateur, halo rose animé.
+  if (sombre && cree) return (
+    <main className="gp-noir">
+      <p className="gp-noir-marque">{BRAND}</p>
+      <div className="gp-noir-grille">
+        <div className="gp-noir-tel">
+          <span className="gp-noir-halo" aria-hidden="true" />
+          <ApercuTelephone salon={cree} interactif />
+        </div>
+        <div className="gp-noir-texte">
+          <Progression etape={3} total={3} />
+          <Retour href={demo ? "/design/espace" : "/espace"} label={t("Retour à mon espace")} />
+          <TitreDegressif texte={t("Voici votre page.")} className="gp-noir-titre mobile-seul" />
+          <TitreDegressif texte={t("Passer à l'étape supérieure et propulser votre business.")} as="p" className="gp-noir-titre ordi-seul" />
+          <p className="gp-noir-sous mobile-seul">{t("C'est exactement ce que verront vos clients. Essayez-la\u00a0: tout est cliquable.")}</p>
+          <p className="gp-noir-sous ordi-seul">{t("À gauche, votre page telle que vos clients la verront. Essayez-la, puis publiez-la et partagez le lien : les réservations arrivent.")}</p>
+          <div className="gp-noir-pied">
+            <div className="double-pilule seul rose"><Bouton bloc variante="rose" onClick={() => aller("paiement")}>{t("Je publie ma page")}</Bouton></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
   return (
     <main className={`gp${sombre ? " sombre" : ""}`}>
       <aside className="gp-panneau">
@@ -488,9 +512,10 @@ function Panneau({ etape, b, cree, prix }: { etape: Etape; b: Brouillon; cree: S
   );
 }
 
-function ApercuTelephone({ salon, petit = false }: { salon: SalonCree; petit?: boolean }) {
+function ApercuTelephone({ salon, petit = false, interactif = false }: { salon: SalonCree; petit?: boolean; interactif?: boolean }) {
   const semaine = semaineDepuisLignes(salon.heures);
-  // Le téléphone tient en entier entre le titre et le bouton « Publier », sans défilement.
+  const [choisie, setChoisie] = useState<string | undefined>(salon.prestations[1]?.id ?? salon.prestations[0]?.id);
+  // Le téléphone tient en entier dans l'écran, sans défilement de la page.
   const ref = useRef<HTMLDivElement>(null);
   const [k, setK] = useState<number | null>(null);
   useEffect(() => {
@@ -498,25 +523,45 @@ function ApercuTelephone({ salon, petit = false }: { salon: SalonCree; petit?: b
     const calculer = () => {
       const el = ref.current;
       if (!el) return;
-      const haut = el.getBoundingClientRect().top + (el.closest(".gp-etape")?.scrollTop ?? 0) + window.scrollY;
-      const bas = window.innerWidth >= 900 ? 150 : 128;
-      setK(Math.max(0.4, Math.min(0.65, (window.innerHeight - haut - bas) / 820)));
+      if (window.innerWidth >= 900) { setK(Math.max(0.5, Math.min(0.74, (window.innerHeight - 150) / 820))); return; }
+      const haut = el.getBoundingClientRect().top + window.scrollY;
+      setK(Math.max(0.4, Math.min(0.65, (window.innerHeight - haut - 128) / 820)));
     };
     calculer();
     window.addEventListener("resize", calculer);
     return () => window.removeEventListener("resize", calculer);
   }, [petit]);
   const taille = k ? { width: Math.round(366 * k), height: Math.round(820 * k), "--k": k } as React.CSSProperties : undefined;
+  const prochain = useMemo(() => prochainCreneau(semaine), [semaine]);
   return (
-    <div ref={ref} className={`gp-apercu${petit ? " petit" : ""}`} style={taille} aria-label={t("Aperçu de votre page sur un téléphone")}>
+    <div ref={ref} className={`gp-apercu${petit ? " petit" : ""}${interactif ? " interactif" : ""}`} style={taille} aria-label={t("Aperçu de votre page sur un téléphone")}>
       <div className="ecran-tel">
         <PageSalon apercu
           salon={{ nom: salon.nom, metier: metier(salon.trade).label, ville: salon.ville, adresse: salon.adresse, telephone: salon.telephone, photos: salon.photos, ouverture: etatOuverture(semaine) }}
-          prestations={salon.prestations} choisie={salon.prestations[1]?.id ?? salon.prestations[0]?.id}
-          pied={<div className="cl-pied"><DoublePilule gauche={t("Prochain créneau")} droite={t("aujourd'hui {heure}", { heure: "17:15" })}><span className="btn bloc">{t("Choisir un créneau")}</span></DoublePilule></div>} />
+          prestations={salon.prestations} choisie={choisie} onChoisir={interactif ? setChoisie : undefined}
+          pied={<div className="cl-pied"><DoublePilule gauche={t("Prochain créneau")} droite={prochain}><span className="btn bloc">{t("Choisir un créneau")}</span></DoublePilule></div>} />
       </div>
     </div>
   );
+}
+
+/** Premier quart d'heure libre selon les horaires saisis (aperçu seulement : pas de RDV encore). */
+function prochainCreneau(semaine: Semaine, maintenant = new Date()): string {
+  const min = (h: string) => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
+  const jourIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const auj = jourIso(maintenant);
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(maintenant); d.setDate(d.getDate() + i);
+    const plancher = i === 0 ? Math.ceil((maintenant.getHours() * 60 + maintenant.getMinutes() + 15) / 15) * 15 : 0;
+    for (const p of semaine[d.getDay()] ?? []) {
+      const debut = Math.max(min(p.starts), plancher);
+      if (debut + 15 <= min(p.ends)) {
+        const hh = `${Math.floor(debut / 60)}:${String(debut % 60).padStart(2, "0")}`;
+        return `${quandRelatif(jourIso(d), auj)} ${heureAffichee(hh)}`;
+      }
+    }
+  }
+  return t("aucun");
 }
 
 /* ---------- Animation « on assemble » ---------- */

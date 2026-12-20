@@ -1387,3 +1387,55 @@ img { max-width: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) { .voile:not(.tiroir) .fenetre { animation: none; } }
 .onglets a { transition: flex-grow .32s cubic-bezier(.22,.61,.36,1), background-color .25s ease, color .25s ease; }
 @media (prefers-reduced-motion: reduce) { .onglets a { transition: none; } }
+
+/* ---------- « Voici votre page » plein noir (maquette 12 bis) ---------- */
+.gp-noir { position: relative; min-height: 100dvh; background: var(--noir); color: var(--blanc); overflow: hidden; }
+.gp-noir-marque { display: none; }
+.gp-noir-grille { display: flex; flex-direction: column; padding: 26px 22px 120px; }
+.gp-noir-texte { display: contents; }
+.gp-noir-texte .retour { order: 1; align-self: flex-start; background: var(--graphite); border-color: #3A3A3E; color: var(--blanc); }
+.gp-noir-texte .progression { order: 2; margin-top: 16px; }
+.gp-noir .progression span, .gp-noir .progression span.fait { background: var(--blanc); }
+.gp-noir-titre { order: 3; margin: 18px 0 0; font-family: var(--police-titre); font-size: 34px; line-height: 1.04; letter-spacing: -0.025em; color: var(--blanc); }
+.gp-noir-sous { order: 4; margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: #B9BAC0; }
+.gp-noir-tel { order: 5; position: relative; display: flex; justify-content: center; margin-top: 14px; }
+.gp-noir-pied { position: fixed; z-index: 5; left: 22px; right: 22px; bottom: calc(18px + env(safe-area-inset-bottom)); }
+.gp-noir .gp-apercu { position: relative; z-index: 1; margin: 0; }
+.gp-noir .gp-apercu .ecran-tel { box-shadow: 0 0 0 6px var(--graphite), 0 40px 120px rgba(255,79,139,.28); animation: gp-lueur 6s ease-in-out infinite; }
+
+/* Téléphone interactif : on fait défiler la page, les photos et on choisit une prestation. */
+.gp-apercu.interactif .ecran-tel { pointer-events: auto; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.gp-apercu.interactif .ecran-tel::-webkit-scrollbar { display: none; }
+.gp-apercu.interactif .page-salon a { pointer-events: none; }
+.gp-apercu.interactif .page-salon .feuille { padding-bottom: 22px; }
+.gp-apercu.interactif .cl-pied { position: sticky; left: auto; right: auto; bottom: 22px; margin-top: auto; }
+
+/* Halo rose qui respire et dérive lentement derrière le téléphone */
+.gp-noir-halo { position: absolute; z-index: 0; left: 50%; top: 50%; width: 760px; height: 760px; margin: -380px 0 0 -380px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,79,139,.34) 0%, rgba(255,79,139,.12) 34%, rgba(255,79,139,0) 64%); filter: blur(6px);
+  animation: gp-halo 9s ease-in-out infinite alternate; }
+@keyframes gp-halo {
+  0% { transform: translate(-6%, 4%) scale(.88); opacity: .75; }
+  50% { transform: translate(4%, -3%) scale(1.06); opacity: 1; }
+  100% { transform: translate(-2%, -6%) scale(.94); opacity: .85; }
+}
+@keyframes gp-lueur { 0%, 100% { box-shadow: 0 0 0 6px var(--graphite), 0 40px 110px rgba(255,79,139,.22); } 50% { box-shadow: 0 0 0 6px var(--graphite), 0 40px 140px rgba(255,79,139,.40); } }
+@media (prefers-reduced-motion: reduce) { .gp-noir-halo, .gp-noir .gp-apercu .ecran-tel { animation: none; } }
+
+@media (min-width: 900px) {
+  .gp-noir { height: 100dvh; display: flex; flex-direction: column; }
+  .gp-noir-marque { display: block; margin: 0; padding: 28px 56px 0; font-family: var(--police-titre); font-size: 22px; font-weight: 600; position: relative; z-index: 2; }
+  .gp-noir-grille { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(420px, 520px) 1fr; align-items: center; gap: 40px; padding: 0 56px 0 40px; }
+  .gp-noir-tel { order: 0; margin: 0; }
+  .gp-noir-halo { width: 900px; height: 900px; margin: -450px 0 0 -450px; }
+  .gp-noir-texte { display: flex; flex-direction: column; gap: 22px; max-width: 560px; position: relative; z-index: 1; }
+  .gp-noir-texte .progression { order: 0; margin: 0 0 6px; max-width: 400px; }
+  .gp-noir-texte .retour { order: 0; }
+  .gp-noir-titre, .gp-noir-sous { order: 0; margin: 0; }
+  .gp-noir-titre { font-size: 54px; line-height: 1.02; }
+  .gp-noir-sous { font-size: 17px; max-width: 460px; }
+  .gp-noir-pied { position: static; width: 400px; margin-top: 14px; }
+  .gp-noir .mobile-seul { display: none; }
+  .gp-noir .ordi-seul { display: block; }
+}
+.gp-noir .btn.rose { background: linear-gradient(110deg, #FF4F8B 0%, #FF86AE 55%, #FFC2D6 100%); color: var(--noir); font-weight: 600; padding: 17px; }
