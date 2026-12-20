@@ -17,6 +17,14 @@ export async function GET() {
       etat.cle_secrete_ok = false;
     }
   }
+  const sk = process.env.STRIPE_SECRET_KEY ?? "";
+  etat.stripe_mode = /^(sk|rk)_live_/.test(sk) ? "live" : /^(sk|rk)_test_/.test(sk) ? "test" : sk ? "inconnu" : "";
+  if (sk) {
+    try {
+      const r = await fetch("https://api.stripe.com/v1/prices/" + (process.env.STRIPE_PRICE_SALON ?? "x"), { headers: { authorization: `Bearer ${sk}` }, cache: "no-store" });
+      etat.prix_stripe_ok = r.ok;
+    } catch { etat.prix_stripe_ok = false; }
+  }
   etat.base = url ? new URL(url).hostname.split(".")[0] : "";
   return NextResponse.json(etat, { headers: { "cache-control": "no-store" } });
 }
