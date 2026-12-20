@@ -6,7 +6,7 @@ export default function Accueil() {
   return (
     <main className="ecran">
       <div className="colonne" style={{ justifyContent: "center", flex: 1 }}>
-        <p className="surtitre">{BRAND} · préproduction</p>
+        <p className="surtitre">{process.env.VERCEL_ENV === "production" ? BRAND : `${BRAND} · version de test`}</p>
         <TitreDegressif texte="Vos clients réservent seuls." className="titre-xl" anime />
         <p className="texte-l secondaire">Votre page de rendez-vous en ligne en 3 minutes. Sans engagement.</p>
         <div className="pile serree">
