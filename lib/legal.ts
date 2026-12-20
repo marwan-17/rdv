@@ -1,15 +1,14 @@
 /**
  * Informations légales de l'éditeur, affichées dans les mentions légales, les CGV
- * et la politique de confidentialité. Les valeurs entre crochets sont À COMPLÉTER
- * par marwan avant d'encaisser de vrais paiements.
+ * et la politique de confidentialité.
  */
 export const EDITEUR = {
-  nom: "[Prénom NOM]",
+  nom: "Marwan Yakhoui",
   statut: "Entrepreneur individuel (micro-entreprise)",
-  adresse: "[Adresse postale complète]",
-  siret: "[SIRET : 14 chiffres]",
+  adresse: "11 impasse des Peupliers, 25400 Audincourt, France",
+  siret: "SIRET 920 116 159 00012",
   email: "contact@go-rdv.app",
-  directeurPublication: "[Prénom NOM]",
+  directeurPublication: "Marwan Yakhoui",
   tva: "TVA non applicable, art. 293 B du CGI",
 };
 
