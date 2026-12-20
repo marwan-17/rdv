@@ -1,5 +1,5 @@
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
-import { BRAND } from "@/lib/config";
+import { Logo } from "@/components/ui/Logo";
 import { LiensLegaux } from "@/components/legal/PageLegale";
 
 // Page d'accueil provisoire : la vraie page de présentation viendra avant le lancement.
@@ -7,7 +7,7 @@ export default function Accueil() {
   return (
     <main className="ecran">
       <div className="colonne" style={{ justifyContent: "center", flex: 1 }}>
-        <p className="surtitre">{process.env.VERCEL_ENV === "production" ? BRAND : `${BRAND} · version de test`}</p>
+        <div className="marque-accueil"><Logo taille={34} />{process.env.VERCEL_ENV === "production" ? null : <span className="surtitre">version de test</span>}</div>
         <TitreDegressif texte="Vos clients réservent seuls." className="titre-xl" anime />
         <p className="texte-l secondaire">Votre page de rendez-vous en ligne en 3 minutes. Sans engagement.</p>
         <div className="pile serree">

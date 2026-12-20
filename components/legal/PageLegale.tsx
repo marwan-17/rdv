@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BRAND } from "@/lib/config";
+import { Logo } from "@/components/ui/Logo";
 import { MAJ_LEGALE } from "@/lib/legal";
 
 /** Mise en page commune des pages légales : colonne de lecture simple, liens entre les trois textes. */
@@ -7,7 +7,7 @@ export function PageLegale({ titre, children }: { titre: string; children: React
   return (
     <main className="ecran">
       <article className="colonne legal">
-        <a className="btn lien" href="/">← {BRAND}</a>
+        <a className="btn lien lien-logo" href="/"><span aria-hidden="true">←</span> <Logo taille={20} /></a>
         <h1 className="titre-l">{titre}</h1>
         <p className="secondaire">Dernière mise à jour : {MAJ_LEGALE}</p>
         {children}

@@ -5,6 +5,8 @@
  * mais la plupart des messageries retombent sur la police système : la mise
  * en page tient sans elles.
  */
+import { siteUrl } from "@/lib/config";
+
 
 export const C = {
   noir: "#0F0F10",
@@ -101,11 +103,17 @@ export function encadre(html: string): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border:1px solid ${C.noir};border-radius:16px"><tr><td style="padding:14px 16px;font-family:${TEXTE};font-size:14px;line-height:1.5;color:${C.noir}">${html}</td></tr></table>`;
 }
 
+/** Logo « go rdv » en image (les messageries n'affichent pas le SVG). */
+function logo(base: string = siteUrl()): string {
+  return `<img src="${base}/logo/go-rdv-noir.png" width="84" height="26" alt="go rdv" style="display:block;border:0;width:84px;height:auto;margin:0 0 22px">`;
+}
+
 /**
  * Enveloppe complète : fond brume, carte blanc cassé arrondie, pied de page.
  * `apercu` = texte gris affiché par la messagerie à côté de l'objet.
+ * `base` = adresse du site pour le logo (par défaut siteUrl()).
  */
-export function enveloppe(opts: { apercu: string; corps: string; pied?: string }): string {
+export function enveloppe(opts: { apercu: string; corps: string; pied?: string; base?: string }): string {
   return `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
@@ -115,6 +123,7 @@ export function enveloppe(opts: { apercu: string; corps: string; pied?: string }
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(opts.apercu)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.brume}"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:${C.blancCasse};border-radius:28px"><tr><td style="padding:32px 28px 24px">
+${logo(opts.base)}
 ${opts.corps}
 </td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px"><tr><td style="padding:18px 28px 0;font-family:${TEXTE};font-size:12px;line-height:1.5;color:${C.gris};text-align:center">

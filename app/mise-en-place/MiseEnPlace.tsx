@@ -18,7 +18,7 @@ import {
   verifierSemaine, semaineDepuisGoogle, type Semaine,
 } from "@/lib/metiers";
 import { etatOuverture, semaineDepuisLignes } from "@/lib/ouverture";
-import { BRAND } from "@/lib/config";
+import { Logo } from "@/components/ui/Logo";
 import { fmtPrice } from "@/lib/time";
 import { quandRelatif, heureAffichee } from "@/lib/creneaux";
 import { ILLUSTRATIONS } from "@/components/mise-en-place/illustrations";
@@ -225,7 +225,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
   // « Voici votre page » : écran plein noir (maquette 12 bis), téléphone à gauche sur ordinateur, halo rose animé.
   if (sombre && cree) return (
     <main className="gp-noir">
-      <p className="gp-noir-marque">{BRAND}</p>
+      <div className="gp-noir-marque"><Logo taille={26} /></div>
       <div className="gp-noir-grille">
         <div className="gp-noir-tel">
           <span className="gp-noir-halo" aria-hidden="true" />
@@ -485,7 +485,7 @@ function Panneau({ etape, b, cree, prix }: { etape: Etape; b: Brouillon; cree: S
   const p = PANNEAU[etape];
   return (
     <>
-      <p className="marque">{BRAND}</p>
+      <div className="marque"><Logo taille={26} /></div>
       {etape === "enligne" && cree ? (
         <div className="centre">
           <ApercuTelephone salon={cree} petit />

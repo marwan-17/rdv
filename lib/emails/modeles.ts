@@ -180,7 +180,7 @@ Connectez-vous avec ${p.email}.`;
 }
 
 /** Code de connexion (version envoyée par l'appli si un jour on ne passe plus par Supabase). */
-export function codeConnexion(p: { code: string; lien: string }): Email {
+export function codeConnexion(p: { code: string; lien: string; base?: string }): Email {
   const corps = [
     surtitre("Connexion"),
     titreDegressif("Votre code."),
@@ -192,7 +192,7 @@ export function codeConnexion(p: { code: string; lien: string }): Email {
   ].join("");
   return {
     sujet: `${p.code} est votre code de connexion`,
-    html: enveloppe({ apercu: `Code : ${p.code}. Valable 1 heure.`, corps, pied: piedPro }),
+    html: enveloppe({ apercu: `Code : ${p.code}. Valable 1 heure.`, corps, pied: piedPro, base: p.base }),
     texte: `Votre code de connexion : ${p.code} (valable 1 heure).\nOu : ${p.lien}`,
   };
 }

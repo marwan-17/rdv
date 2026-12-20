@@ -7,7 +7,7 @@ import { esc } from "@/lib/emails/layout";
  * Les modèles d'e-mail de Supabase (code de connexion) sont générés à partir
  * de lib/emails. Pour les régénérer : UPDATE_TEMPLATES=1 npx vitest run tests/emails.test.ts
  */
-const supabase = codeConnexion({ code: "{{ .Token }}", lien: "{{ .ConfirmationURL }}" });
+const supabase = codeConnexion({ code: "{{ .Token }}", lien: "{{ .ConfirmationURL }}", base: "{{ .SiteURL }}" });
 const fichiers = {
   "supabase/templates/code-connexion.html": supabase.html,
   "supabase/templates/code-connexion.sujet.txt": supabase.sujet + "\n",

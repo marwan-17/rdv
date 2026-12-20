@@ -1477,3 +1477,9 @@ img { max-width: 100%; display: block; }
 .legal ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .liens-legaux { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; padding: var(--s4) 0; font-size: 13px; }
 .liens-legaux a { color: var(--gris); }
+
+/* Logo « go rdv » (components/ui/Logo.tsx) */
+.marque-accueil { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.marque-accueil .surtitre { margin: 0; }
+.lien-logo { display: inline-flex; align-items: center; gap: 8px; }
+.es-marque { display: inline-flex; align-items: center; }

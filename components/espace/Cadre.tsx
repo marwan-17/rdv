@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { BarreOnglets, MenuLateral, type Onglet } from "@/components/ui/Navigation";
 import { useEspace } from "./Contexte";
-import { BRAND } from "@/lib/config";
+import { Logo } from "@/components/ui/Logo";
 import { Icone } from "@/components/ui/Icone";
 import { t } from "@/lib/i18n";
 
@@ -22,7 +22,7 @@ export function Cadre({ vue, children, sousPage = false, cle }: { vue: Vue; chil
   return (
     <div className="espace">
       <div className="ordi-seul">
-        <MenuLateral onglets={onglets} actif={actif} marque={<span className="es-marque">{BRAND}</span>} bas={
+        <MenuLateral onglets={onglets} actif={actif} marque={<span className="es-marque"><Logo taille={26} /></span>} bas={
           <div className="es-menu-bas">
             <a className="es-nouveau" href={`${lien("agenda")}#planifier`} onClick={(e) => {
               if (vue === "accueil" || vue === "agenda") { e.preventDefault(); window.dispatchEvent(new Event("espace:planifier")); }
