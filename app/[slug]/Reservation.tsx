@@ -70,7 +70,10 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug, dan
   const [service, setService] = useState<string | null>(null);
   const [prochain, setProchain] = useState<{ jour: string; heure: string } | null | undefined>(undefined);
   const [sel, setSel] = useState<Selection | null>(null);
-  const [client, setClient] = useState({ prenom: "", nom: "", tel: "", email: "" });
+  // Aperçu de l'inscription : coordonnées fictives déjà remplies, pour montrer le résultat sans rien taper.
+  const [client, setClient] = useState(dansTelephone
+    ? { prenom: "Camille", nom: "Martin", tel: "06 12 34 56 78", email: "camille.martin@exemple.fr" }
+    : { prenom: "", nom: "", tel: "", email: "" });
   const [erreur, setErreur] = useState("");
   const [occupe, setOccupe] = useState(false);
   const [resultat, setResultat] = useState<Resultat | null>(null);
@@ -135,6 +138,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug, dan
   async function confirmer(renvoyer = false) {
     if (!sel || !service) return;
     setOccupe(true); setErreur("");
+    if (demo && dansTelephone) return reserver(""); // aperçu de l'inscription : pas d'écran du code, on montre le résultat
     if (demo) { await new Promise((r) => setTimeout(r, 500)); setOccupe(false); setCode(""); return aller("code"); } // démo : on montre l'écran du code
     // Première réservation dans ce salon : un code part par e-mail avant de confirmer (anti-robots).
     if (etape !== "code" || renvoyer) {

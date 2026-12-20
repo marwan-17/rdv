@@ -1450,3 +1450,4 @@ img { max-width: 100%; display: block; }
   .gp-noir-grille { grid-template-columns: auto minmax(0, 520px); justify-content: center; align-content: center; column-gap: clamp(48px, 7vw, 120px); padding: 0 56px 56px; }
 }
 .gp-apercu.interactif .cl-ecran .cl-corps { flex: 1; padding-bottom: 22px; }
+.gp-apercu.interactif .cl-ecran > .cl-pied { padding: 0 22px; bottom: 22px; }
