@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { envoyerEmail, emailsActifs } from "@/lib/emails/envoi";
 import {
-  alerteAdminAbonnement, annulationMembre, changementOffre, confirmationRdv, impaye, nouveauRdvMembre, paiementRecu, rappelVeille, rdvAnnule, rdvModifie,
+  alerteAdminAbonnement, alerteAdminBrouillon, annulationMembre, changementOffre, confirmationRdv, impaye, nouveauRdvMembre, paiementRecu, rappelVeille, rdvAnnule, rdvModifie,
   type EvenementAbonnement, type Rdv as RdvEmail, type Salon as SalonEmail,
 } from "@/lib/emails/modeles";
 import type { Email } from "@/lib/emails/layout";
@@ -170,4 +170,40 @@ export async function notifierAdminAbonnement(businessId: string, evt: Evenement
       lienAdmin: `${origine}/admin/salon/${businessId}`,
     }));
   }
+}
+
+export type Brouillon = { id: string; nom: string; gerant: string; telephone: string; email: string; cree_le: string };
+
+/** Salons créés mais jamais payés (ni offerts) : la liste « À relancer » de l'admin. */
+export async function brouillonsARelancer(): Promise<Brouillon[]> {
+  const admin = supabaseAdmin();
+  const { data } = await admin.from("businesses").select("id, name, phone, email, created_at, members(first_name, email, role, active), billing(status)")
+    .eq("status", "draft").order("created_at", { ascending: false }).limit(200);
+  type L = { id: string; name: string; phone: string | null; email: string | null; created_at: string;
+    members: { first_name: string; email: string | null; role: string; active: boolean }[] | null; billing: { status: string } | { status: string }[] | null };
+  return ((data ?? []) as unknown as L[]).filter((b) => {
+    const bi = Array.isArray(b.billing) ? b.billing[0] : b.billing;
+    return !bi || !["active", "trialing", "offert"].includes(bi.status);
+  }).map((b) => {
+    const g = b.members?.find((m) => m.role === "owner" && m.active);
+    return { id: b.id, nom: b.name, gerant: g?.first_name ?? "", telephone: b.phone ?? "", email: g?.email ?? b.email ?? "", cree_le: b.created_at };
+  });
+}
+
+/** E-mail aux admins pour chaque brouillon créé il y a plus d'1 h (et moins de 3 jours), une seule fois par salon. */
+export async function notifierBrouillons(origine: string) {
+  if (!notificationsActives()) return 0;
+  const maintenant = Date.now();
+  const liste = (await brouillonsARelancer()).filter((b) => {
+    const age = maintenant - new Date(b.cree_le).getTime();
+    return age >= 3600000 && age <= 3 * 86400000;
+  });
+  const admins = liste.length ? await emailsAdmins() : [];
+  let n = 0;
+  for (const b of liste) for (const a of admins) {
+    if (await une("admin_brouillon", `${b.id}:${a}`, b.id, a, () => alerteAdminBrouillon({
+      salon: b.nom, gerant: b.gerant, telephone: b.telephone, email: b.email, creeLe: b.cree_le, lienAdmin: `${origine}/admin#a-relancer`,
+    }))) n++;
+  }
+  return n;
 }

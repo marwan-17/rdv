@@ -310,3 +310,17 @@ export function alerteAdminAbonnement(p: { salon: string; offre: "Salon" | "Équ
   ].join("");
   return { sujet: textes.sujet, html: enveloppe({ apercu: textes.sujet, corps, pied: piedPro }), texte: `${textes.sujet}. ${p.lienAdmin}` };
 }
+
+/** Un gérant a créé son salon mais n'a pas payé : à rappeler. */
+export function alerteAdminBrouillon(p: { salon: string; gerant: string; telephone: string; email: string; creeLe: string; lienAdmin: string }): Email {
+  const sujet = `Salon créé sans paiement : ${p.salon}`;
+  const corps = [
+    surtitre(`${BRAND} · admin`),
+    titreDegressif("À rappeler."),
+    paragraphe(`${esc(p.gerant || "Un gérant")} a créé la page de ${esc(p.salon)} le ${esc(fmtDayLong(p.creeLe))} à ${esc(fmtHour(p.creeLe))}, mais n'a pas encore payé.`, { gris: true }),
+    encadre([p.telephone ? `Téléphone : <a href="tel:${esc(p.telephone.replace(/\s/g, ""))}">${esc(p.telephone)}</a>` : "", p.email ? `E-mail : ${esc(p.email)}` : ""].filter(Boolean).join("<br>") || "Aucune coordonnée."),
+    bouton("Voir les salons à relancer", p.lienAdmin, "blanc"),
+  ].join("");
+  return { sujet, html: enveloppe({ apercu: `${p.gerant} · ${p.telephone}`, corps, pied: piedPro }),
+    texte: `${sujet}. ${p.gerant} · ${p.telephone} · ${p.email}. ${p.lienAdmin}` };
+}

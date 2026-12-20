@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import {
-  alerteAdminAbonnement, annulationMembre, changementOffre, codeConnexion, codeReservation, modificationsAdmin, confirmationRdv, impaye, invitationEquipe,
+  alerteAdminAbonnement, alerteAdminBrouillon, annulationMembre, changementOffre, codeConnexion, codeReservation, modificationsAdmin, confirmationRdv, impaye, invitationEquipe,
   nouveauRdvMembre, paiementRecu, rappelVeille, rdvAnnule, rdvModifie,
 } from "@/lib/emails/modeles";
 import type { Email } from "@/lib/emails/layout";
@@ -29,6 +29,7 @@ const exemples: { groupe: string; nom: string; email: Email }[] = [
   { groupe: "Admin", nom: "Espace modifié par l'équipe", email: modificationsAdmin({ salon, lignes: ["Horaires du samedi : 9:00 – 18:00", "Prestation « Barbe » : 15 €"], lienEspace: lien }) },
   { groupe: "Admin", nom: "Nouveau salon abonné", email: alerteAdminAbonnement({ salon: "Maison Fade", offre: "Salon", evt: "nouveau", lienAdmin: lien }) },
   { groupe: "Admin", nom: "Résiliation programmée", email: alerteAdminAbonnement({ salon: "Maison Fade", offre: "Équipe", evt: "resiliation_prevue", fin: "2027-01-20T10:00:00Z", lienAdmin: lien }) },
+  { groupe: "Admin", nom: "Salon créé sans paiement", email: alerteAdminBrouillon({ salon: "Maison Fade", gerant: "Karim", telephone: "06 12 34 56 78", email: "karim@exemple.fr", creeLe: "2026-12-20T14:05:00Z", lienAdmin: lien }) },
   { groupe: "Admin", nom: "Impayé définitif", email: alerteAdminAbonnement({ salon: "Maison Fade", offre: "Salon", evt: "impaye", lienAdmin: lien }) },
 ];
 

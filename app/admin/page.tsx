@@ -4,6 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { fmtPrice } from "@/lib/time";
 import { BoutonOffrir } from "./BoutonOffrir";
+import { brouillonsARelancer } from "@/lib/notifications";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -23,6 +24,8 @@ export default async function Admin() {
   if (!estAdmin) notFound();
   const { data } = await sb.rpc("admin_salons");
   const salons = (data ?? []) as Ligne[];
+  const aRelancer = await brouillonsARelancer();
+  const date = (d: string) => new Date(d).toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   const payants = salons.filter((s) => s.abonnement === "active");
   const mrr = payants.reduce((t, s) => t + (s.plan === "equipe" ? 2999 : 1999), 0);
   const chiffres: [string, string][] = [
@@ -40,6 +43,29 @@ export default async function Admin() {
           <div className="grille-admin">
             {chiffres.map(([l, v]) => <div key={l} className="carte"><span className="chiffre titre-l">{v}</span><br /><span className="legende">{l}</span></div>)}
           </div>
+          <div id="a-relancer" className="pile serree">
+            <h2 className="titre-m">À relancer ({aRelancer.length})</h2>
+            <span className="legende">Gérants qui ont créé leur page sans payer. Appelez-les pour les aider à finir.</span>
+          </div>
+          <div className="carte" style={{ padding: 0, overflowX: "auto" }}>
+            <table className="table-clients">
+              <thead><tr><th>Salon</th><th>Gérant</th><th>Téléphone</th><th>E-mail</th><th>Créé le</th><th /></tr></thead>
+              <tbody>
+                {aRelancer.map((b) => (
+                  <tr key={b.id} style={{ cursor: "default" }}>
+                    <td><strong>{b.nom}</strong></td>
+                    <td>{b.gerant || "—"}</td>
+                    <td>{b.telephone ? <a href={`tel:${b.telephone.replace(/\s/g, "")}`}>{b.telephone}</a> : "—"}</td>
+                    <td>{b.email ? <a href={`mailto:${b.email}`}>{b.email}</a> : "—"}</td>
+                    <td>{date(b.cree_le)}</td>
+                    <td><a className="mini" href={`/admin/salon/${b.id}`}>Ouvrir son espace</a></td>
+                  </tr>
+                ))}
+                {aRelancer.length === 0 ? <tr><td colSpan={6} className="legende">Personne à relancer pour le moment.</td></tr> : null}
+              </tbody>
+            </table>
+          </div>
+          <h2 className="titre-m">Tous les salons</h2>
           <div className="carte" style={{ padding: 0, overflowX: "auto" }}>
             <table className="table-clients">
               <thead><tr><th>Salon</th><th>Gérant</th><th>Statut</th><th>Abonnement</th><th>Équipe</th><th>RDV 30 j</th><th>À venir</th><th>Clients</th><th>Créé le</th><th /></tr></thead>
