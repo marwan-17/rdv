@@ -352,9 +352,9 @@ function Galerie({ salon, resume }: { salon: SalonData; resume: { label: string;
   }
   return (
     <div className="galerie">
-      <div className="une">
+      <div className={une ? "une" : "une sans-photo"}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {une ? <img src={une} alt={t("Photo de {nom}", { nom: salon.name })} /> : <span className="vide">{salon.name}</span>}
+        {une ? <img src={une} alt={t("Photo de {nom}", { nom: salon.name })} /> : <TitreDegressif texte={salon.name} as="span" className="vide" />}
         {salon.photos.length > 1 ? <span className="compteur">1 / {salon.photos.length}</span> : null}
       </div>
       {autres.length ? (

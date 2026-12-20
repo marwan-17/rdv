@@ -1449,4 +1449,8 @@ img { max-width: 100%; display: block; }
 .gp-apercu.interactif .page-client.dans-tel { height: 820px; min-height: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .gp-apercu.interactif .page-client.dans-tel::-webkit-scrollbar { display: none; }
 .gp-apercu.interactif .cl-ecran, .gp-apercu.interactif .colonne-resa > .page-salon { min-height: 820px; }
-.gp-apercu.interactif .cl-pied { position: fixed; left: 22px; right: 22px; bottom: 22px; margin: 0; padding: 0; }
+.gp-apercu.interactif .cl-pied { position: fixed; left: 22px; right: 22px; bottom: 22px; margin: 0; padding: 0; }/* Salon sans photo : son nom au centre, sur un dégradé noir (noir profond vers un noir plus doux) */
+.page-salon .sans-photo { background: linear-gradient(160deg, #0F0F10 0%, #2A2A2D 70%, #3A3A3E 100%); padding: 0 28px 28px; box-sizing: border-box; }
+.page-salon .sans-photo .nom-fond { font-family: var(--police-titre); font-size: 36px; line-height: 1.04; letter-spacing: -0.02em; color: var(--blanc); text-align: center; }
+.page-client.ordi .galerie .une.sans-photo, .page-client.ordi .galerie.resume:not(:has(> img)) { background: linear-gradient(160deg, #0F0F10 0%, #2A2A2D 70%, #3A3A3E 100%); }
+.page-client.ordi .galerie .une.sans-photo .vide { left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; padding: 40px; text-align: center; color: var(--blanc); font-size: 64px; line-height: 1.02; }
