@@ -43,7 +43,7 @@ export function EspaceApp({ initial, demo = false, base, suffixe = "", chemin, b
   return (
     <EspaceProvider initial={initial} demo={demo} base={base} suffixe={suffixe}>
       {bandeau}
-      <Cadre vue={vue} sousPage={vue === "reglages" && Boolean(sec)}>
+      <Cadre vue={vue} sousPage={vue === "reglages" && Boolean(sec)} cle={[vue, sec, sous].filter(Boolean).join("/")}>
         {vue === "accueil" ? <Accueil /> : null}
         {vue === "agenda" ? <Agenda /> : null}
         {vue === "clients" ? <Clients /> : null}

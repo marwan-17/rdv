@@ -9,7 +9,7 @@ import { t } from "@/lib/i18n";
 export type Vue = "accueil" | "agenda" | "clients" | "page" | "reglages";
 
 /** Cadre de l'espace : menu latéral blanc sur ordinateur, barre d'onglets noire sur téléphone. */
-export function Cadre({ vue, children, sousPage = false }: { vue: Vue; children: ReactNode; sousPage?: boolean }) {
+export function Cadre({ vue, children, sousPage = false, cle }: { vue: Vue; children: ReactNode; sousPage?: boolean; cle?: string }) {
   const { ctx, lien, demo } = useEspace();
   const onglets: (Onglet & { vue: Vue; ordiSeul?: boolean })[] = [
     { vue: "accueil", href: lien(), label: t("Accueil"), icone: "accueil" },
@@ -34,7 +34,7 @@ export function Cadre({ vue, children, sousPage = false }: { vue: Vue; children:
           </div>
         } />
       </div>
-      <main className={`espace-contenu${sousPage ? " sous-page" : ""}`}>{children}</main>
+      <main className={`espace-contenu${sousPage ? " sous-page" : ""}`}><div key={cle ?? vue} className="trans-vue">{children}</div></main>
       {sousPage ? null : (
         <div className="mobile-seul">
           <BarreOnglets onglets={onglets.filter((o) => !o.ordiSeul)} actif={actif} />

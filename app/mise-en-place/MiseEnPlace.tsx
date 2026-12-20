@@ -469,7 +469,7 @@ function Panneau({ etape, b, cree, prix }: { etape: Etape; b: Brouillon; cree: S
         </div>
       ) : p ? (
         <>
-          <div className="texte">
+          <div className="texte" key={p[0]}>
             <div aria-hidden="true" style={{ lineHeight: 0 }} dangerouslySetInnerHTML={{ __html: ILLUSTRATIONS[p[2]] }} />
             <TitreDegressif texte={t(p[0]).replace("%prix%", prix)} as="p" className="titre" />
             <p className="sous">{t(p[1]).replace("%membre%", metier(b.trade).membre)}</p>

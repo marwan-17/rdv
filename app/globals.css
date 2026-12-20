@@ -354,7 +354,7 @@ img { max-width: 100%; display: block; }
   .voile.tiroir .fenetre { height: auto; max-height: 92vh; border-radius: var(--r-bloc) var(--r-bloc) 0 0; animation: monte 0.25s ease; }
 }
 @keyframes apparait { from { opacity: 0; } to { opacity: 1; } }
-@keyframes glisse { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes glisse { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes monte { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ---------- Messages ---------- */
@@ -1369,3 +1369,21 @@ img { max-width: 100%; display: block; }
   .voile.tiroir .fenetre { max-height: calc(100dvh - 24px - env(safe-area-inset-top)); }
 }
 @media (min-width: 900px) { .gp-tete .gp-tete-ligne .retour { order: 0; } }
+
+/* ---------- Transitions douces entre étapes et pages ---------- */
+/* Fondu seul sur les blocs (pas de transform : les pieds fixes restent en place), petite montée sur les titres. */
+@keyframes doux-fondu { from { opacity: 0; } }
+@keyframes doux-monte { from { opacity: 0; transform: translateY(10px); } }
+.gp-corps, .gp-corps-sans, .cl-corps, .cl-confirme, .cl-ecran, .trans-vue { animation: doux-fondu .34s cubic-bezier(.22,.61,.36,1) backwards; }
+.gp-titre, .cl-titre, .gp-sous, .trans-vue h1 { animation: doux-monte .46s cubic-bezier(.22,.61,.36,1) backwards; }
+.gp-sous { animation-delay: .04s; }
+.partage .panneau .texte { animation: doux-monte .5s cubic-bezier(.22,.61,.36,1) backwards; }
+.voile { animation-duration: .26s; animation-timing-function: cubic-bezier(.22,.61,.36,1); }
+.voile .fenetre { animation-duration: .32s !important; animation-timing-function: cubic-bezier(.22,.61,.36,1) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .gp-corps, .gp-corps-sans, .cl-corps, .cl-confirme, .cl-ecran, .trans-vue, .gp-titre, .cl-titre, .gp-sous, .trans-vue h1, .partage .panneau .texte { animation: none; }
+}
+.voile:not(.tiroir) .fenetre { animation: doux-monte .32s cubic-bezier(.22,.61,.36,1) backwards; }
+@media (prefers-reduced-motion: reduce) { .voile:not(.tiroir) .fenetre { animation: none; } }
+.onglets a { transition: flex-grow .32s cubic-bezier(.22,.61,.36,1), background-color .25s ease, color .25s ease; }
+@media (prefers-reduced-motion: reduce) { .onglets a { transition: none; } }
