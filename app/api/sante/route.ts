@@ -18,7 +18,18 @@ export async function GET() {
     }
   }
   const sk = process.env.STRIPE_SECRET_KEY ?? "";
+  const wh = process.env.STRIPE_WEBHOOK_SECRET ?? "";
+  etat.whsec_format_ok = /^whsec_/.test(wh);
   etat.stripe_mode = /^(sk|rk)_live_/.test(sk) ? "live" : /^(sk|rk)_test_/.test(sk) ? "test" : sk ? "inconnu" : "";
+  if (etat.stripe_mode === "inconnu") {
+    // Aide au diagnostic sans rien révéler : quel genre de valeur a été collé ?
+    const t = sk.trim();
+    etat.stripe_cle_genre = sk !== t && /^(sk|rk)_/.test(t) ? "clé secrète avec espaces autour"
+      : /^pk_/.test(t) ? "clé PUBLIQUE (pk_) au lieu de la secrète"
+      : /^whsec_/.test(t) ? "secret de webhook (whsec_) au lieu de la clé"
+      : /^["']/.test(t) ? "valeur entre guillemets"
+      : `autre (${t.length} caractères)`;
+  }
   if (sk) {
     try {
       const r = await fetch("https://api.stripe.com/v1/prices/" + (process.env.STRIPE_PRICE_SALON ?? "x"), { headers: { authorization: `Bearer ${sk}` }, cache: "no-store" });
