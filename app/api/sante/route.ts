@@ -11,7 +11,7 @@ export async function GET() {
   const cle = process.env.SUPABASE_SECRET_KEY;
   if (url && cle) {
     try {
-      const r = await fetch(`${url}/auth/v1/admin/users?per_page=1`, { headers: { apikey: cle, authorization: `Bearer ${cle}` }, cache: "no-store" });
+      const r = await fetch(`${url}/auth/v1/admin/users?per_page=1`, { headers: cle.startsWith("sb_") ? { apikey: cle } : { apikey: cle, authorization: `Bearer ${cle}` }, cache: "no-store" });
       etat.cle_secrete_ok = r.ok;
     } catch {
       etat.cle_secrete_ok = false;
