@@ -540,7 +540,7 @@ function ApercuTelephone({ salon, petit = false, interactif = false, membres = [
           // Le vrai parcours client, joué dans le téléphone avec les infos saisies (créneaux fictifs, rien n'est réservé).
           <Reservation demo dansTelephone salon={{
             id: "apercu", slug: salon.slug, name: salon.nom, trade: salon.trade, address: salon.adresse, postal_code: "", city: salon.ville,
-            phone: salon.telephone, photos: salon.photos, socials: {}, google_review_url: null, booking_days: 30, cancel_notice_minutes: 120, reservable: true,
+            phone: salon.telephone, photos: salon.photos, socials: {}, google_review_url: "https://www.google.com/maps", booking_days: 30, cancel_notice_minutes: 120, reservable: true,
             services: salon.prestations, hours: salon.heures,
             members: (membres.length ? membres : [metier(salon.trade).membre]).map((n, i) => ({ id: `m${i}`, first_name: n, slug: `m${i}`, services: salon.prestations.map((x) => x.id) })),
           }} />

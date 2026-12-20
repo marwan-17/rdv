@@ -24,6 +24,7 @@ export function Etoiles({ nom, avis, instagram }: { nom: string; avis: string | 
             ))}
           </div>
           <span className="l">{t("Touchez une étoile pour nous noter sur Google.")}</span>
+          <a className="btn secondaire" href={avis} target="_blank" rel="noopener">{t("Laisser un avis Google")}</a>
         </>
       ) : (
         <>

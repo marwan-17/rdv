@@ -291,6 +291,7 @@ const d: Record<string, string> = {
   "La réservation en ligne est fermée pour le moment. Appelez le salon.": "La prenotazione online è chiusa per ora. Chiama il locale.",
   "La réservation n'a pas abouti. Vérifiez votre connexion et réessayez.": "La prenotazione non è riuscita. Controlla la connessione e riprova.",
   "La veille": "Il giorno prima",
+  "Laisser un avis Google": "Lascia una recensione su Google",
   "Langue": "Lingua",
   "Le client est-il venu ?": "Il cliente è venuto?",
   "Le client peut annuler ou déplacer jusqu'à": "Il cliente può annullare o spostare fino a",

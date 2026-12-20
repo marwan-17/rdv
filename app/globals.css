@@ -1451,3 +1451,4 @@ img { max-width: 100%; display: block; }
 }
 .gp-apercu.interactif .cl-ecran .cl-corps { flex: 1; padding-bottom: 22px; }
 .gp-apercu.interactif .cl-ecran > .cl-pied { padding: 0 22px; bottom: 22px; }
+.cl-avis .btn { align-self: stretch; margin-top: 2px; }
