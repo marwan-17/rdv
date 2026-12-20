@@ -719,7 +719,8 @@ function EtapePrestations({ b, setB, m, aller, erreur, setErreur }: PropsEtape &
 /* ---------- Équipe ---------- */
 function EtapeEquipe({ b, setB, m, aller, erreur, setErreur }: PropsEtape & { m: ReturnType<typeof metier> }) {
   const n = b.equipe.filter((x) => x.first_name.trim()).length;
-  const [edite, setEdite] = useState<string | null>(null);
+  // Votre propre prénom encore vide : le champ est ouvert d'office, pour qu'on comprenne qu'il faut le taper.
+  const [edite, setEdite] = useState<string | null>(() => b.equipe.find((x) => x.me && !x.first_name.trim())?.cle ?? null);
   function ajouter() {
     const cle = nouvelleCle();
     setB({ ...b, equipe: [...b.equipe, { cle, first_name: "", me: false }] });
