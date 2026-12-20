@@ -1,6 +1,6 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { notifierChangementOffre } from "@/lib/notifications";
+import { notifierAdminAbonnement, notifierChangementOffre } from "@/lib/notifications";
 import { finDePeriode, planDuPrix, planPour, prixPour, stripe, type Abonnement } from "@/lib/stripe";
 
 export type Billing = {
@@ -51,6 +51,21 @@ export async function enregistrerAbonnement(s: Abonnement, businessId?: string) 
   }
   if (avant?.status !== ligne.status) {
     await admin.from("audit_log").insert({ business_id: b, action: "billing.status", details: { de: avant?.status ?? null, vers: ligne.status } });
+  }
+  await alerterAdmins(b, s, avant?.status ?? null, ligne.status, ligne.plan, ligne.current_period_end);
+}
+
+/** E-mail aux admins : nouvel abonné, résiliation programmée, fin d'abonnement, impayé définitif. */
+async function alerterAdmins(b: string, s: Abonnement, de: string | null, vers: string, plan: Billing["plan"], fin: string | null) {
+  if (vers === "offert") return;
+  try {
+    const dejaActif = de === "active" || de === "trialing" || de === "past_due" || de === "unpaid";
+    if ((vers === "active" || vers === "trialing") && !dejaActif) await notifierAdminAbonnement(b, "nouveau", s.id, plan);
+    if (vers === "canceled" && de !== "canceled") await notifierAdminAbonnement(b, "resilie", s.id, plan);
+    if (vers === "unpaid" && de !== "unpaid") await notifierAdminAbonnement(b, "impaye", `${s.id}:${fin ?? ""}`, plan);
+    if (s.cancel_at_period_end && vers !== "canceled") await notifierAdminAbonnement(b, "resiliation_prevue", `${s.id}:${fin ?? ""}`, plan, fin);
+  } catch (e) {
+    console.error("alerte admin abonnement", e); // ne bloque jamais le webhook
   }
 }
 

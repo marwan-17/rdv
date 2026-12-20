@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import {
-  annulationMembre, changementOffre, codeConnexion, codeReservation, modificationsAdmin, confirmationRdv, impaye, invitationEquipe,
+  alerteAdminAbonnement, annulationMembre, changementOffre, codeConnexion, codeReservation, modificationsAdmin, confirmationRdv, impaye, invitationEquipe,
   nouveauRdvMembre, paiementRecu, rappelVeille, rdvAnnule, rdvModifie,
 } from "@/lib/emails/modeles";
 import type { Email } from "@/lib/emails/layout";
@@ -27,6 +27,9 @@ const exemples: { groupe: string; nom: string; email: Email }[] = [
   { groupe: "Abonnement", nom: "J+30 : page hors ligne", email: impaye({ salon, etape: "j30", montant: 1999, lienPaiement: lien }) },
   { groupe: "Abonnement", nom: "Passage à l'offre Équipe", email: changementOffre({ salon, vers: "Équipe", nbMembres: 4, lienAbonnement: lien }) },
   { groupe: "Admin", nom: "Espace modifié par l'équipe", email: modificationsAdmin({ salon, lignes: ["Horaires du samedi : 9:00 – 18:00", "Prestation « Barbe » : 15 €"], lienEspace: lien }) },
+  { groupe: "Admin", nom: "Nouveau salon abonné", email: alerteAdminAbonnement({ salon: "Maison Fade", offre: "Salon", evt: "nouveau", lienAdmin: lien }) },
+  { groupe: "Admin", nom: "Résiliation programmée", email: alerteAdminAbonnement({ salon: "Maison Fade", offre: "Équipe", evt: "resiliation_prevue", fin: "2027-01-20T10:00:00Z", lienAdmin: lien }) },
+  { groupe: "Admin", nom: "Impayé définitif", email: alerteAdminAbonnement({ salon: "Maison Fade", offre: "Salon", evt: "impaye", lienAdmin: lien }) },
 ];
 
 export default function PageEmails() {

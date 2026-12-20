@@ -1,8 +1,8 @@
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { envoyerEmail, emailsActifs } from "@/lib/emails/envoi";
 import {
-  annulationMembre, changementOffre, confirmationRdv, impaye, nouveauRdvMembre, paiementRecu, rappelVeille, rdvAnnule, rdvModifie,
-  type Rdv as RdvEmail, type Salon as SalonEmail,
+  alerteAdminAbonnement, annulationMembre, changementOffre, confirmationRdv, impaye, nouveauRdvMembre, paiementRecu, rappelVeille, rdvAnnule, rdvModifie,
+  type EvenementAbonnement, type Rdv as RdvEmail, type Salon as SalonEmail,
 } from "@/lib/emails/modeles";
 import type { Email } from "@/lib/emails/layout";
 
@@ -145,4 +145,29 @@ export async function notifierChangementOffre(businessId: string, vers: "salon" 
   await une("offre", `${businessId}:${vers}:${new Date().toISOString().slice(0, 13)}`, businessId, g.email, () => changementOffre({
     salon: g.salon, vers: vers === "equipe" ? "Équipe" : "Salon", nbMembres: nb, lienAbonnement: `${origine}/espace/reglages/abonnement`,
   }));
+}
+
+/** Adresses des admins Go RDV (table admins + e-mail du compte). */
+async function emailsAdmins(): Promise<string[]> {
+  const admin = supabaseAdmin();
+  const { data } = await admin.from("admins").select("user_id");
+  const l: string[] = [];
+  for (const a of data ?? []) {
+    const { data: u } = await admin.auth.admin.getUserById(a.user_id);
+    if (u?.user?.email) l.push(u.user.email.toLowerCase());
+  }
+  return l;
+}
+
+/** Alerte aux admins sur la vie des abonnements (une seule fois par événement, grâce à email_log). */
+export async function notifierAdminAbonnement(businessId: string, evt: EvenementAbonnement, cle: string, offre: "salon" | "equipe" | null, fin?: string | null) {
+  if (!notificationsActives()) return;
+  const { data: b } = await supabaseAdmin().from("businesses").select("name").eq("id", businessId).maybeSingle();
+  const origine = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://go-rdv.app").replace(/\/$/, "");
+  for (const a of await emailsAdmins()) {
+    await une(`admin_${evt}`, `${cle}:${a}`, businessId, a, () => alerteAdminAbonnement({
+      salon: b?.name ?? "Un salon", offre: offre === "equipe" ? "Équipe" : offre === "salon" ? "Salon" : null, evt, fin,
+      lienAdmin: `${origine}/admin/salon/${businessId}`,
+    }));
+  }
 }

@@ -53,7 +53,7 @@ export function signatureValide(corps: string, entete: string | null, secret: st
 
 export type Abonnement = {
   id: string; status: string; customer: string; metadata?: { business_id?: string };
-  current_period_end?: number;
+  current_period_end?: number; cancel_at_period_end?: boolean;
   items: { data: { id: string; price: { id: string }; current_period_end?: number }[] };
 };
 

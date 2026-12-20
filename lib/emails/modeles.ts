@@ -286,3 +286,27 @@ export function modificationsAdmin(p: { salon: Salon; lignes: string[]; lienEspa
   return { sujet, html: enveloppe({ apercu: `${p.lignes.length} changement${p.lignes.length > 1 ? "s" : ""} dans votre espace.`, corps, pied: piedPro }),
     texte: `${sujet}\n\n${p.lignes.map((l) => `- ${l}`).join("\n")}\n\n${p.lienEspace}` };
 }
+
+// ---------------------------------------------------------------------
+// Alertes pour l'équipe Go RDV (admins)
+// ---------------------------------------------------------------------
+
+export type EvenementAbonnement = "nouveau" | "resiliation_prevue" | "resilie" | "impaye";
+
+/** Prévient les admins quand un salon s'abonne, programme sa résiliation, résilie ou passe en impayé définitif. */
+export function alerteAdminAbonnement(p: { salon: string; offre: "Salon" | "Équipe" | null; evt: EvenementAbonnement; fin?: string | null; lienAdmin: string }): Email {
+  const offre = p.offre ? `offre ${p.offre}` : "offre inconnue";
+  const textes = {
+    nouveau: { sujet: `Nouveau salon abonné : ${p.salon}, ${offre}`, titre: "Nouveau salon abonné.", corps: `${esc(p.salon)} vient de payer son abonnement (${esc(offre)}). Sa page est en ligne.` },
+    resiliation_prevue: { sujet: `Résiliation programmée : ${p.salon}`, titre: "Résiliation programmée.", corps: `${esc(p.salon)} a demandé l'arrêt de son abonnement (${esc(offre)}).${p.fin ? ` Il reste actif jusqu'au ${esc(fmtDayLong(p.fin))}.` : ""}` },
+    resilie: { sujet: `Abonnement terminé : ${p.salon}`, titre: "Abonnement terminé.", corps: `L'abonnement de ${esc(p.salon)} (${esc(offre)}) est terminé.` },
+    impaye: { sujet: `Impayé définitif : ${p.salon}`, titre: "Impayé définitif.", corps: `Toutes les relances de paiement de ${esc(p.salon)} ont échoué. L'abonnement est marqué « non payé ».` },
+  }[p.evt];
+  const corps = [
+    surtitre(`${BRAND} · admin`),
+    titreDegressif(textes.titre),
+    paragraphe(textes.corps, { gris: true }),
+    bouton("Voir le salon dans l'admin", p.lienAdmin, "blanc"),
+  ].join("");
+  return { sujet: textes.sujet, html: enveloppe({ apercu: textes.sujet, corps, pied: piedPro }), texte: `${textes.sujet}. ${p.lienAdmin}` };
+}
