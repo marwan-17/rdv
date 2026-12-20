@@ -348,6 +348,7 @@ export function MiseEnPlace({ salonCree, prenomCompte, demo = false, paiement }:
 
             <p className="gp-note">{CADENAS}{t("Paiement sécurisé par Stripe. Facture envoyée par e-mail.")}</p>
             <p className="gp-note">{t("TVA non applicable, art. 293 B du CGI.")}</p>
+            <p className="gp-note">{t("En payant, vous acceptez les")} <a href="/cgv" target="_blank" rel="noreferrer">{t("conditions générales de vente")}</a>.</p>
             {erreur ? <p className="message erreur" role="alert">{erreur}</p> : null}
             {paiement === "attente" ? (
               <p className="message" role="status">{t("Paiement reçu. Votre page se met en ligne, cela prend quelques secondes…")}</p>

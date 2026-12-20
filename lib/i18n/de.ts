@@ -512,6 +512,8 @@ const d: Record<string, string> = {
   "Séance découverte": "Probetraining",
   "Séance individuelle": "Einzeltraining",
   "TVA non applicable, art. 293 B du CGI.": "Keine MwSt., Art. 293 B des frz. Steuergesetzbuchs.",
+  "En payant, vous acceptez les": "Mit der Zahlung akzeptieren Sie die",
+  "conditions générales de vente": "Allgemeinen Geschäftsbedingungen",
   "Terminé": "Beendet",
   "Touchez un nom pour le modifier, puis la durée et le prix.": "Tippen Sie auf einen Namen, um ihn zu ändern, dann auf Dauer und Preis.",
   "Touchez une heure pour la changer. Congés et jours fériés : plus tard.": "Tippen Sie auf eine Uhrzeit, um sie zu ändern. Urlaub und Feiertage: später.",

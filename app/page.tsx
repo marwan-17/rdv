@@ -1,5 +1,6 @@
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { BRAND } from "@/lib/config";
+import { LiensLegaux } from "@/components/legal/PageLegale";
 
 // Page d'accueil provisoire : la vraie page de présentation viendra avant le lancement.
 export default function Accueil() {
@@ -17,6 +18,7 @@ export default function Accueil() {
           <a className="btn lien" href="/connexion">J&apos;ai déjà un compte</a>
         </div>
       </div>
+      <LiensLegaux />
     </main>
   );
 }

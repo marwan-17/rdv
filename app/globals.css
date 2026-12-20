@@ -1468,3 +1468,12 @@ img { max-width: 100%; display: block; }
 @media (min-width: 900px) and (max-width: 999px) {
   .page-client.ordi.sans-photos .galerie.flottante { display: none; }
 }
+
+/* ---------- Pages légales ---------- */
+.colonne.legal { max-width: 680px; }
+.legal h2 { font-size: 20px; margin: var(--s4) 0 var(--s2); }
+.legal h3 { font-size: 16px; margin: var(--s3) 0 var(--s1); }
+.legal p, .legal li { font-size: 15px; line-height: 1.6; }
+.legal ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.liens-legaux { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; padding: var(--s4) 0; font-size: 13px; }
+.liens-legaux a { color: var(--gris); }
