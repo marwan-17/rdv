@@ -65,7 +65,7 @@ export function PageSalon({ salon, prestations, choisie, onChoisir, pied, apercu
             ) : null}
           </>
         ) : (
-          <div className="sans-photo" aria-hidden="true"><TitreDegressif texte={salon.nom} as="span" className="nom-fond" /></div>
+          <div className="sans-photo" aria-hidden="true" />
         )}
       </div>
 
