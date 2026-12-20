@@ -1,8 +1,22 @@
 import { NextResponse } from "next/server";
 
 /** État de la configuration (présence des variables seulement, jamais leurs valeurs). */
-export function GET() {
+export async function GET() {
   const noms = ["SUPABASE_SECRET_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_PRICE_SALON", "STRIPE_PRICE_EQUIPE",
     "STRIPE_PORTAL_CONFIG", "SMTP_USER", "SMTP_PASS", "SMTP_FROM", "CRON_SECRET"];
-  return NextResponse.json(Object.fromEntries(noms.map((n) => [n, Boolean(process.env[n])])), { headers: { "cache-control": "no-store" } });
+  const etat: Record<string, boolean | string> = Object.fromEntries(noms.map((n) => [n, Boolean(process.env[n])]));
+
+  // La clé secrète correspond-elle bien à la base utilisée par ce déploiement ?
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const cle = process.env.SUPABASE_SECRET_KEY;
+  if (url && cle) {
+    try {
+      const r = await fetch(`${url}/auth/v1/admin/users?per_page=1`, { headers: { apikey: cle, authorization: `Bearer ${cle}` }, cache: "no-store" });
+      etat.cle_secrete_ok = r.ok;
+    } catch {
+      etat.cle_secrete_ok = false;
+    }
+  }
+  etat.base = url ? new URL(url).hostname.split(".")[0] : "";
+  return NextResponse.json(etat, { headers: { "cache-control": "no-store" } });
 }
