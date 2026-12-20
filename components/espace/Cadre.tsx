@@ -29,7 +29,7 @@ export function Cadre({ vue, children, sousPage = false, cle }: { vue: Vue; chil
             }}><Icone nom="plus" />{t("Nouveau rendez-vous")}</a>
             <a className="es-salon-carte" href={`/${ctx.salon.slug}${!ctx.gerant && ctx.moi.slug ? `/${ctx.moi.slug}` : ""}`} target="_blank" rel="noreferrer">
               {ctx.salon.photos[0] ? <img src={ctx.salon.photos[0]} alt="" /> : <span className="vide">{ctx.salon.name[0]}</span>}
-              <span><b>{ctx.salon.name}</b><small>{(process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "") || "goct.fr"}/{ctx.salon.slug}{demo ? ` · ${t("démo")}` : ""}</small></span>
+              <span><b>{ctx.salon.name}</b><small>{(process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "") || "go-rdv.app"}/{ctx.salon.slug}{demo ? ` · ${t("démo")}` : ""}</small></span>
             </a>
           </div>
         } />
