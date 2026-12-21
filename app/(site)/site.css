@@ -90,7 +90,7 @@
 .s-hero-illu { position: relative; height: 780px; border-radius: 36px; overflow: hidden; animation: s-entree 1.1s .2s cubic-bezier(.2, .7, .2, 1) both; }
 
 /* ---------- Démo espace gérant ---------- */
-.s-demo { position: relative; overflow: hidden; background: linear-gradient(180deg, #fafaf9 0px, #0f0f10 120px, #26262a calc(100% - 200px), #fafaf9 100%); color: #0f0f10; }
+.s-demo { position: relative; overflow: hidden; background: #0f0f10; color: #0f0f10; }
 .s-demo-in { position: relative; max-width: 1280px; margin: 0 auto; padding: 84px 48px 76px; }
 .s-demo .dd-desk, .s-demo .dd-page { zoom: var(--zd, 1); }
 /* Pas de surbrillance rose au survol des zones cliquables du menu de la démo (demande marwan) */
@@ -449,3 +449,15 @@
   .s-hero-illu[data-defil] > div, .s-demo[data-defil] .dd-stage, .s-fin[data-defil] > div[aria-hidden] > svg { transform: none !important; }
   .s-anim .revele .mot, .s-anim .s-creer .defile-x > div { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
+
+/* Passage au noir : toute la page vire au noir quand « Votre espace » occupe l'écran */
+.s-page { transition: background-color .9s cubic-bezier(.4, 0, .2, 1); }
+.s-page.s-js-noir .s-demo { background: transparent; }
+.s-page.s-js-noir main > section:not(.s-demo) { transition: opacity .9s cubic-bezier(.4, 0, .2, 1); }
+.s-page.s-noir { background-color: #0f0f10; }
+.s-page.s-noir main > section:not(.s-demo) { opacity: 0; }
+.s-page.s-js-noir .s-demo .dd-head, .s-page.s-js-noir .s-demo .dd-stage { transition: opacity .9s ease; }
+.s-page.s-js-noir:not(.s-noir) .s-demo .dd-head, .s-page.s-js-noir:not(.s-noir) .s-demo .dd-stage { opacity: .25; }
+.s-entete .s-nav a, .s-entete .s-logo { transition: color .6s ease; }
+.s-page.s-noir .s-entete.colle { background: rgba(15, 15, 16, .72); box-shadow: 0 1px 0 rgba(255, 255, 255, .06); }
+.s-page.s-noir .s-entete .s-nav a, .s-page.s-noir .s-entete .s-logo { color: #fafaf9; }

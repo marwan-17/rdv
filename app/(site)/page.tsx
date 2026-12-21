@@ -88,7 +88,7 @@ export default function Accueil() {
       </section>
 
       {/* 1 ter. Démo de l'espace gérant */}
-      <section id="demo" className="s-demo" aria-label="Démo de l’espace gérant" data-defil>
+      <section id="demo" className="s-demo" aria-label="Démo de l’espace gérant" data-defil data-noir>
         <DemoEspace html={DEMO} />
       </section>
 
