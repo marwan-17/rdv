@@ -1501,3 +1501,6 @@ html.appli body { padding-top: env(safe-area-inset-top); }
 .es-agenda .cal-rdv[data-court] { padding-top: 0; padding-bottom: 0; }
 .es-agenda .cal-rdv[data-court] strong, .es-agenda .cal-rdv[data-court] span { line-height: 1.2; }
 .es-agenda .cal-rdv[data-court] { flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px; }
+/* Nombre de RDV du jour, discret, à côté du jour (ordinateur seulement). */
+.es-semaine .jour .nb { display: none; font-style: normal; }
+@media (min-width: 900px) { .es-agenda .es-semaine .jour .nb { display: inline; opacity: .75; } }

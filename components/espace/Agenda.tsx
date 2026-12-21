@@ -132,7 +132,7 @@ export function Agenda() {
           return (
             <button key={j} role="tab" aria-selected={j === jour} className="jour" onClick={() => setJour(j)} data-passe={j < auj || undefined}
               aria-label={`${e.court} ${e.numero}, ${t("{n} rendez-vous", { n })}`}>
-              <span className="court">{e.court}</span><span className="numero">{e.numero}</span>
+              <span className="court">{e.court}{n ? <em className="nb"> ({n})</em> : null}</span><span className="numero">{e.numero}</span>
             </button>
           );
         })}
