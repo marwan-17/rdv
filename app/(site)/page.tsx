@@ -39,12 +39,11 @@ function TitreHero() {
   const debut = "Vosclients";
   let i = 0;
   const lettres = (mot: string) => [...mot].map((c) => { const n = i++; return <span key={n} style={{ fontWeight: Math.round(800 - n * 20.9) }}>{c}</span>; });
+  const mot = (contenu: React.ReactNode, k: number) => <span className="mot-hero" style={{ ["--i" as string]: k }}><span>{contenu}</span></span>;
   return (
     <h1 className="s-h1" aria-label="Vos clients réservent seuls.">
       <span aria-hidden="true">
-        <span style={{ whiteSpace: "nowrap" }}>{lettres(debut.slice(0, 3))}</span>{" "}
-        <span style={{ whiteSpace: "nowrap" }}>{lettres(debut.slice(3))}</span>{" "}
-        <span style={{ whiteSpace: "nowrap" }}>réservent</span> <span style={{ whiteSpace: "nowrap" }}>seuls.</span>
+        {mot(lettres(debut.slice(0, 3)), 0)}{" "}{mot(lettres(debut.slice(3)), 1)}{" "}{mot("réservent", 2)} {mot("seuls.", 3)}
       </span>
     </h1>
   );
@@ -83,21 +82,21 @@ export default function Accueil() {
             </a>
           </div>
         </div>
-        <div className="s-hero-illu" aria-hidden="true">
+        <div className="s-hero-illu" aria-hidden="true" data-defil>
           <Echelle html={HERO_FICHES} largeur={560} style={{ position: "relative", height: 780, margin: "0 auto" }} />
         </div>
       </section>
 
       {/* 1 ter. Démo de l'espace gérant */}
-      <section id="demo" className="s-demo" aria-label="Démo de l’espace gérant">
+      <section id="demo" className="s-demo" aria-label="Démo de l’espace gérant" data-defil>
         <DemoEspace html={DEMO} />
       </section>
 
       {/* 1 bis. Trois faits */}
       <section className="s-conteneur" style={{ paddingBottom: 112, display: "flex", flexDirection: "column", gap: 20 }}>
         <div className="s-faits">
-          <div className="s-fait sombre ap"><span className="grand">19,99 €</span><p>par mois, affiché et le même pour tous. 29,99 € dès 4 personnes.</p></div>
-          <div className="s-fait ap" style={{ ["--d" as string]: ".08s" }}><span className="grand">2 clics</span><p>pour résilier, en ligne. Pas d’engagement ni de lettre recommandée.</p></div>
+          <div className="s-fait sombre ap"><span className="grand" data-compte="19.99" data-dec="2" data-suffixe=" €">19,99 €</span><p>par mois, affiché et le même pour tous. 29,99 € dès 4 personnes.</p></div>
+          <div className="s-fait ap" style={{ ["--d" as string]: ".08s" }}><span className="grand" data-compte="2" data-depart="9" data-suffixe=" clics">2 clics</span><p>pour résilier, en ligne. Pas d’engagement ni de lettre recommandée.</p></div>
           <div className="s-fait ap" style={{ ["--d" as string]: ".16s" }}><span className="grand">0 compte</span><p>à créer pour vos clients : ils réservent sans mot de passe ni appli.</p></div>
         </div>
         <p className="s-texte" style={{ fontSize: 14 }}>Sans commission sur vos rendez-vous. Paiement par carte, facture chaque mois.</p>
@@ -122,7 +121,7 @@ export default function Accueil() {
         <div className="s-client-texte ap">
           <TitreDegressif texte="Trois touches, et c’est réservé." as="h2" className="s-h2" />
           <p className="s-texte" style={{ fontSize: 17, lineHeight: 1.6 }}>Votre client choisit la prestation, le barbier s’il veut, puis l’heure. Il reçoit sa confirmation tout de suite, avec un lien pour déplacer ou annuler. Sans compte, sans mot de passe.</p>
-          <ul className="s-coches">
+          <ul className="s-coches ap-groupe">
             <li><Coche />Vos photos, vos prix, vos horaires d’ouverture</li>
             <li><Coche />Itinéraire et appel en un bouton</li>
             <li><Coche />Après la visite : 5 étoiles vers vos avis Google</li>
@@ -130,7 +129,7 @@ export default function Accueil() {
           <a href="/design/salon" target="_blank" rel="noopener" className="s-lien-rose">Découvrir une page client type <Fleche taille={14} /></a>
         </div>
         <div className="ap" style={{ display: "flex", justifyContent: "center", minWidth: 0, width: "100%", ["--d" as string]: ".12s" }} aria-hidden="true">
-          <Echelle html={CLIENT_TELS} largeur={540} />
+          <Echelle html={CLIENT_TELS} largeur={540} className="s-tels" />
         </div>
       </section>
 
@@ -152,7 +151,7 @@ export default function Accueil() {
       {/* 5. Métiers */}
       <section className="s-conteneur s-metiers">
         <TitreDegressif texte="Pensé pour les barbiers. Prêt pour votre métier." as="h2" className="s-h2 moyen ap" />
-        <div className="s-puces ap">
+        <div className="s-puces ap-groupe">
           {METIERS_PUCES.map((m, i) => <a key={m.href} href={m.href} className={`s-puce${i === 0 ? " actif" : ""}`}>{m.label}</a>)}
         </div>
         <div className="s-texte ap" style={{ fontSize: 14 }}>Disponible en français, anglais, espagnol, allemand et italien.</div>
@@ -170,7 +169,7 @@ export default function Accueil() {
             <div className="s-carte-prix ap">
               <div className="gauche">
                 <div className="offre"><strong>Salon</strong><span className="s-pastille">1 à 3 personnes</span></div>
-                <div className="s-montant"><span className="chiffres">19,99</span><span className="euro">€</span><span className="mois">/ mois</span></div>
+                <div className="s-montant"><span className="chiffres" data-compte="19.99" data-dec="2">19,99</span><span className="euro">€</span><span className="mois">/ mois</span></div>
                 <BoutonRose className="" />
               </div>
               <div className="droite">
@@ -222,7 +221,7 @@ export default function Accueil() {
       </section>
 
       {/* 7. Dernier appel + pied de page */}
-      <section className="s-fin">
+      <section className="s-fin" data-defil>
         <div aria-hidden="true" dangerouslySetInnerHTML={{ __html: CERCLES }} style={{ display: "contents" }} />
         <div className="s-fin-cta">
           <TitreDegressif texte="Votre page en ligne ce soir." as="h2" className="s-h1 ap" />

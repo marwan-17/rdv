@@ -378,3 +378,74 @@
 .s-billet:hover .lire svg { transform: translateX(3px); }
 .s-billet .lire svg { transition: transform .3s; }
 @media (max-width: 640px) { .s-blog { grid-template-columns: minmax(0, 1fr); } .s-billet { padding: 24px; } .s-billet .t { font-size: 21px; } }
+
+/* ==========================================================================
+   Animations (v2)
+   ========================================================================== */
+.s-page { interpolate-size: allow-keywords; }
+@keyframes s-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes s-descend { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+@keyframes s-mot { from { opacity: 0; transform: translateY(70%); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes s-reflet { 0%, 70% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+
+.s-entete { animation: s-descend .7s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* Titre du hero : mot par mot au chargement */
+.s-hero .s-h1 { animation: none; }
+.mot-hero { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; white-space: nowrap; }
+.mot-hero > span { display: inline-block; animation: s-mot 1s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * .09s + .15s); }
+
+/* Titres de section : mot par mot à l'apparition */
+.s-anim .revele.ap { opacity: 1; transform: none; }
+.s-anim .revele .mot { display: inline-block; opacity: 0; transform: translateY(.5em); filter: blur(6px); transition: opacity .9s cubic-bezier(.2, .8, .2, 1), transform .9s cubic-bezier(.2, .8, .2, 1), filter .9s; transition-delay: calc(var(--i, 0) * .07s); }
+.s-anim .revele.vu .mot { opacity: 1; transform: none; filter: none; }
+
+/* Bouton rose : reflet qui passe (au survol, et régulièrement dans le hero) */
+.s-cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .6) 50%, transparent 70%); transform: translateX(-130%); pointer-events: none; z-index: 0; }
+.s-cta:hover::after { transform: translateX(130%); transition: transform .8s ease; }
+.s-hero .s-cta::after { animation: s-reflet 4.5s 1.6s ease-in-out infinite; }
+.s-cta .fleche { position: relative; z-index: 1; }
+
+/* Illustration du hero : léger parallaxe */
+.s-hero-illu[data-defil] > div { transform: translateY(calc((var(--p, .5) - .5) * -90px)); will-change: transform; }
+
+/* Démo : l'écran se redresse en arrivant */
+@media (min-width: 981px) {
+  .s-demo[data-defil] .dd-stage { transform-origin: 50% 0; transform: perspective(1600px) rotateX(calc((1 - min(1, var(--p, 1) * 2.4)) * 16deg)) scale(calc(.88 + min(1, var(--p, 1) * 2.4) * .12)); will-change: transform; }
+}
+
+/* Téléphones côté client et pictos : flottent doucement */
+.s-tels > div > div:nth-child(1) { animation: s-flotte 6s ease-in-out infinite; }
+.s-tels > div > div:nth-child(2) { animation: s-flotte 6s -3s ease-in-out infinite; }
+.s-etape .picto svg { animation: s-flotte 5s ease-in-out infinite; }
+.s-etape:nth-child(2) .picto svg { animation-delay: -1.6s; }
+.s-etape:nth-child(3) .picto svg { animation-delay: -3.2s; }
+
+/* Écrans (section noire) : arrivent en cascade */
+.s-anim .s-creer .defile-x > div { opacity: 0; transform: translateX(70px); transition: opacity .9s cubic-bezier(.2, .8, .2, 1), transform .9s cubic-bezier(.2, .8, .2, 1); }
+.s-anim .s-creer .ap.vu .defile-x > div { opacity: 1; transform: none; }
+.s-anim .s-creer .defile-x > div:nth-child(2) { transition-delay: .1s; }
+.s-anim .s-creer .defile-x > div:nth-child(3) { transition-delay: .2s; }
+.s-anim .s-creer .defile-x > div:nth-child(4) { transition-delay: .3s; }
+.s-anim .s-creer .defile-x > div:nth-child(n+5) { transition-delay: .4s; }
+
+/* Dernier appel : les cercles glissent au défilement */
+.s-fin[data-defil] > div[aria-hidden] > svg { transform: translateY(calc(var(--p, 0) * -140px)) rotate(calc(var(--p, 0) * 10deg)); transform-origin: 60% 45%; will-change: transform; }
+
+/* Cartes : légère montée au survol */
+.s-etape { transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s; }
+.s-etape:hover { transform: translateY(-4px); box-shadow: 0 24px 50px -24px rgba(15, 15, 16, .18); }
+.s-carte-prix { transition: box-shadow .4s; }
+.s-carte-prix:hover { box-shadow: 0 30px 70px -36px rgba(15, 15, 16, .3); }
+
+/* FAQ : ouverture fluide (navigateurs récents) */
+.s-faq details::details-content { block-size: 0; overflow: hidden; transition: block-size .45s cubic-bezier(.2, .8, .2, 1), content-visibility .45s allow-discrete; }
+.s-faq details[open]::details-content { block-size: auto; }
+.s-faq details .signe { transition: transform .4s cubic-bezier(.2, .8, .2, 1), border-color .2s, background .2s; }
+.s-faq details[open] .signe { transform: rotate(180deg); background: #0f0f10; border-color: #0f0f10; }
+.s-faq details[open] .signe::before, .s-faq details[open] .signe::after { background: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .s-hero-illu[data-defil] > div, .s-demo[data-defil] .dd-stage, .s-fin[data-defil] > div[aria-hidden] > svg { transform: none !important; }
+  .s-anim .revele .mot, .s-anim .s-creer .defile-x > div { opacity: 1 !important; transform: none !important; filter: none !important; }
+}
