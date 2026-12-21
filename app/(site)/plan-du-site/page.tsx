@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Article, Bloc } from "@/components/site/Article";
-import { PAGES } from "@/lib/site/contenu";
+import { pagesSite } from "@/lib/site/contenu";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = { title: "Plan du site", description: "Toutes les pages de go-rdv.app.", alternates: { canonical: "/plan-du-site" } };
 
@@ -15,7 +17,7 @@ export default function PlanDuSite() {
           {GROUPES.map((g) => (
             <div key={g}>
               <h2 className="s-h3">{g}</h2>
-              <ul>{PAGES.filter((p) => p.groupe === g).map((p) => <li key={p.chemin}><a href={p.chemin}>{p.titre}</a></li>)}</ul>
+              <ul>{pagesSite().filter((p) => p.groupe === g).map((p) => <li key={p.chemin}><a href={p.chemin}>{p.titre}</a></li>)}</ul>
             </div>
           ))}
         </div>

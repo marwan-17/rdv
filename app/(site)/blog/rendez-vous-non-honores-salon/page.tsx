@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Article, Bloc, Figure, articleSchema, metaArticle } from "@/components/site/Article";
+import { Article, Bloc, Figure, articleSchema, metaArticle, verifierSortie } from "@/components/site/Article";
 import { article } from "@/lib/site/contenu";
 
 const SLUG = "rendez-vous-non-honores-salon";
@@ -8,6 +8,7 @@ const A = article(SLUG);
 const TITRE = A.titre;
 const DESC = "Pour réduire les rendez-vous non honorés en salon : rappel la veille, annulation facile en ligne, confirmation à la première réservation, règle claire et liste d’attente.";
 export const metadata: Metadata = metaArticle(SLUG, "Rendez-vous non honorés en salon : 7 solutions contre les lapins", DESC);
+export const revalidate = 3600;
 
 const FACONS = [
   { t: "Envoyez un rappel la veille", d: "C’est le geste qui fait le plus de différence. La plupart des clients qui ne viennent pas ont simplement oublié. Un message la veille, avec l’heure, l’adresse et un lien pour annuler, règle une bonne partie du problème. Avec un logiciel de réservation, il part tout seul." },
@@ -20,6 +21,7 @@ const FACONS = [
 ];
 
 export default function NoShow() {
+  verifierSortie("rendez-vous-non-honores-salon");
   const howto = { "@context": "https://schema.org", "@type": "HowTo", name: "Réduire les rendez-vous non honorés dans un salon", step: FACONS.map((f, i) => ({ "@type": "HowToStep", position: i + 1, name: f.t, text: f.d })) };
   return (
     <Article chemin={CHEMIN} fil={[{ label: "Blog", href: "/blog" }, { label: "Rendez-vous non honorés" }]} titre={TITRE} auteur couverture={{ src: A.image, alt: A.alt }}

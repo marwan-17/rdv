@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Article, Bloc, Figure, articleSchema, metaArticle } from "@/components/site/Article";
+import { Article, Bloc, Figure, articleSchema, metaArticle, verifierSortie } from "@/components/site/Article";
 import { article } from "@/lib/site/contenu";
 
 const SLUG = "logiciel-reservation-gratuit-salon";
@@ -8,8 +8,10 @@ const A = article(SLUG);
 const TITRE = A.titre;
 const DESC = "Un logiciel de réservation « gratuit » se paie souvent autrement : commissions sur les nouveaux clients, SMS ou options payantes. Comment calculer le vrai coût sur un an.";
 export const metadata: Metadata = metaArticle(SLUG, "Logiciel de réservation gratuit pour salon : le vrai coût (2027)", DESC);
+export const revalidate = 3600;
 
 export default function LogicielGratuit() {
+  verifierSortie("logiciel-reservation-gratuit-salon");
   return (
     <Article chemin={CHEMIN} fil={[{ label: "Blog", href: "/blog" }, { label: "Logiciel de réservation gratuit" }]} titre={TITRE} auteur couverture={{ src: A.image, alt: A.alt }}
       chapoFort="Un logiciel de réservation gratuit se paie presque toujours autrement : commission sur les nouveaux clients, SMS facturés ou options payantes."

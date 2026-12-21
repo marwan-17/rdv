@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Article, Bloc, Figure, NoteErreur, Tableau, articleSchema, metaArticle } from "@/components/site/Article";
+import { Article, Bloc, Figure, NoteErreur, Tableau, articleSchema, metaArticle, verifierSortie } from "@/components/site/Article";
 import { article } from "@/lib/site/contenu";
 
 const SLUG = "prix-planity";
@@ -9,8 +9,10 @@ const TITRE = A.titre;
 const DESC = "Planity ne publie pas ses tarifs : le prix se fixe sur devis avec un conseiller. Ce qui est public, les 8 questions à poser avant de signer et comment comparer.";
 const RELEVE = "21 décembre 2026";
 export const metadata: Metadata = metaArticle(SLUG, "Prix de Planity en 2027 : tarifs, devis et questions à poser", DESC);
+export const revalidate = 3600;
 
 export default function PrixPlanity() {
+  verifierSortie("prix-planity");
   return (
     <Article chemin={CHEMIN} fil={[{ label: "Blog", href: "/blog" }, { label: "Prix de Planity" }]} titre={TITRE} auteur couverture={{ src: A.image, alt: A.alt }}
       chapoFort="Planity n’affiche pas ses prix : chaque salon reçoit un devis après un échange avec un conseiller."

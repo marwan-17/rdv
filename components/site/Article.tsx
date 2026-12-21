@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { notFound } from "next/navigation";
 import { Faq, JsonLd, faqSchema } from "@/components/site/Commun";
 import { PiedNoir } from "@/components/site/PiedDePage";
-import { ARTICLES, CONTACT, INSCRIPTION, MAJ, MAJ_ISO, SITE, type Cellule, type QR } from "@/lib/site/contenu";
+import { ARTICLES, estPublie, CONTACT, INSCRIPTION, MAJ, MAJ_ISO, SITE, type Cellule, type QR } from "@/lib/site/contenu";
 
 export type Miette = { label: string; href?: string };
 
@@ -159,4 +160,10 @@ export function metaArticle(slug: string, titre: string, description: string): M
     title: { absolute: titre }, description, alternates: { canonical: `/blog/${slug}` },
     openGraph: { siteName: "Go RDV", locale: "fr_FR", type: "article", title: titre, description, publishedTime: a.dateIso, images: [{ url: a.image, width: 1600, height: 900, alt: a.alt }] },
   };
+}
+
+/** À appeler en haut de chaque page d'article : 404 tant que l'article n'est pas sorti (sortie programmée). */
+export function verifierSortie(slug: string) {
+  const a = ARTICLES.find((x) => x.slug === slug);
+  if (!a || !estPublie(a)) notFound();
 }

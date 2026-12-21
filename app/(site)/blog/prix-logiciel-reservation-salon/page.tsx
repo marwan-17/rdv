@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import { Article, Bloc, articleSchema, metaArticle } from "@/components/site/Article";
+import { Article, Bloc, articleSchema, metaArticle, verifierSortie } from "@/components/site/Article";
 import { RELEVE, article } from "@/lib/site/contenu";
 
 const TITRE = "Combien coûte un logiciel de réservation pour salon en 2027 ?";
 const DESC = "Un logiciel de réservation pour salon coûte de 0 à plus de 100 € par mois : abonnement, commissions et frais de paiement. Comment calculer le vrai prix.";
 const A = article("prix-logiciel-reservation-salon");
 export const metadata: Metadata = metaArticle("prix-logiciel-reservation-salon", "Prix d’un logiciel de réservation pour salon en 2027", DESC);
+export const revalidate = 3600;
 
 export default function GuidePrix() {
+  verifierSortie("prix-logiciel-reservation-salon");
   return (
     <Article chemin="/blog/prix-logiciel-reservation-salon" fil={[{ label: "Blog", href: "/blog" }, { label: "Prix d’un logiciel de réservation" }]} titre={TITRE} auteur couverture={{ src: A.image, alt: A.alt }}
       chapoFort="Un logiciel de réservation pour salon coûte de 0 à plus de 100 € par mois, selon trois choses : l’abonnement, les commissions et les frais de paiement."

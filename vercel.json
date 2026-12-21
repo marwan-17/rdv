@@ -1,7 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
-    { "path": "/api/cron/quotidien", "schedule": "0 16 * * *" },
-    { "path": "/api/cron/brouillons", "schedule": "5 * * * *" }
+    {
+      "path": "/api/cron/quotidien",
+      "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/cron/brouillons",
+      "schedule": "5 * * * *"
+    },
+    {
+      "path": "/api/cron/indexnow",
+      "schedule": "0 6 * * *"
+    }
   ]
 }

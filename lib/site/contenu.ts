@@ -209,10 +209,27 @@ export const ARTICLES: ArticleBlog[] = [
 /** Données d'un article par son slug (pour les pages d'article). */
 export const article = (slug: string) => ARTICLES.find((a) => a.slug === slug)!;
 
+/*
+ * Sortie programmée : un article n'est visible (blog, page, sitemap, llms.txt) qu'à partir de sa date,
+ * à 6 h UTC (7 h à Paris en hiver, 8 h en été). Les pages du blog se rafraîchissent chaque heure,
+ * et la tâche /api/cron/indexnow les rafraîchit à l'heure de sortie puis prévient les moteurs.
+ */
+export const sortieArticle = (a: ArticleBlog) => new Date(`${a.dateIso}T06:00:00Z`);
+export const estPublie = (a: ArticleBlog, maintenant = new Date()) => sortieArticle(a) <= maintenant;
+export const articlesPublies = (maintenant = new Date()) => ARTICLES.filter((a) => estPublie(a, maintenant));
+
 /* ---------------------------------------------------------------- Pages (sitemap, plan du site, llms.txt) */
 
 export type PageSite = { chemin: string; titre: string; groupe: "Go RDV" | "Comparer" | "Métiers" | "Villes" | "Blog" | "Légal"; priorite: number };
 
+/** Toutes les pages publiées à cet instant (pages fixes + articles déjà sortis). */
+export function pagesSite(maintenant = new Date()): PageSite[] {
+  const blog = articlesPublies(maintenant).map((a) => ({ chemin: `/blog/${a.slug}`, titre: a.titre, groupe: "Blog" as const, priorite: 0.7 }));
+  const i = PAGES.findIndex((p) => p.chemin === "/blog");
+  return [...PAGES.slice(0, i + 1), ...blog, ...PAGES.slice(i + 1)];
+}
+
+/** Pages fixes du site (sans les articles du blog : voir pagesSite). */
 export const PAGES: PageSite[] = [
   { chemin: "/", titre: "Accueil", groupe: "Go RDV", priorite: 1 },
   { chemin: "/tarifs", titre: "Tarifs", groupe: "Go RDV", priorite: 0.9 },
@@ -226,7 +243,7 @@ export const PAGES: PageSite[] = [
   { chemin: "/villes", titre: "Toutes les villes", groupe: "Villes", priorite: 0.7 },
   ...VILLES.map((v) => ({ chemin: `/logiciel-rendez-vous/${v.slug}`, titre: `Logiciel de rendez-vous ${v.dans}`, groupe: "Villes" as const, priorite: 0.7 })),
   { chemin: "/blog", titre: "Blog", groupe: "Blog", priorite: 0.7 },
-  ...ARTICLES.map((a) => ({ chemin: `/blog/${a.slug}`, titre: a.titre, groupe: "Blog" as const, priorite: 0.7 })),
+  // Les articles sont ajoutés par pagesSite(), selon leur date de sortie.
   { chemin: "/mentions-legales", titre: "Mentions légales", groupe: "Légal", priorite: 0.2 },
   { chemin: "/cgv", titre: "CGV", groupe: "Légal", priorite: 0.2 },
   { chemin: "/confidentialite", titre: "Confidentialité", groupe: "Légal", priorite: 0.2 },

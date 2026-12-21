@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Article, Bloc, Etapes, articleSchema, metaArticle } from "@/components/site/Article";
+import { Article, Bloc, Etapes, articleSchema, metaArticle, verifierSortie } from "@/components/site/Article";
 import { article } from "@/lib/site/contenu";
 
 const TITRE = "Comment ajouter un bouton Réserver sur sa fiche Google ?";
@@ -13,8 +13,10 @@ const ETAPES = [
 ];
 const A = article("bouton-reserver-google");
 export const metadata: Metadata = metaArticle("bouton-reserver-google", "Ajouter un bouton Réserver sur Google (2027)", DESC);
+export const revalidate = 3600;
 
 export default function GuideGoogle() {
+  verifierSortie("bouton-reserver-google");
   const howto = { "@context": "https://schema.org", "@type": "HowTo", name: TITRE, totalTime: "PT5M", step: ETAPES.map((e, i) => ({ "@type": "HowToStep", position: i + 1, text: e })) };
   return (
     <Article chemin="/blog/bouton-reserver-google" fil={[{ label: "Blog", href: "/blog" }, { label: "Bouton Réserver sur Google" }]} titre={TITRE} auteur couverture={{ src: A.image, alt: A.alt }}

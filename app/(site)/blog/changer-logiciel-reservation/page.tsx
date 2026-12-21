@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Article, Bloc, Figure, articleSchema, metaArticle } from "@/components/site/Article";
+import { Article, Bloc, Figure, articleSchema, metaArticle, verifierSortie } from "@/components/site/Article";
 import { article } from "@/lib/site/contenu";
 
 const SLUG = "changer-logiciel-reservation";
@@ -8,6 +8,7 @@ const A = article(SLUG);
 const TITRE = A.titre;
 const DESC = "Pour changer de logiciel de réservation sans perdre de clients : préparez la nouvelle page, remplacez le lien partout le même jour, prévenez vos clients, puis résiliez l’ancien.";
 export const metadata: Metadata = metaArticle(SLUG, "Changer de logiciel de réservation pour son salon : le plan en 6 étapes", DESC);
+export const revalidate = 3600;
 
 const ETAPES = [
   { t: "Lisez votre contrat actuel", d: "Avant tout, regardez la durée d’engagement, le préavis et la façon de résilier (en ligne, par courrier, par e-mail). Notez la date à partir de laquelle vous pouvez arrêter sans frais. C’est elle qui fixe votre calendrier." },
@@ -19,6 +20,7 @@ const ETAPES = [
 ];
 
 export default function ChangerLogiciel() {
+  verifierSortie("changer-logiciel-reservation");
   const howto = { "@context": "https://schema.org", "@type": "HowTo", name: "Changer de logiciel de réservation sans perdre ses clients", step: ETAPES.map((e, i) => ({ "@type": "HowToStep", position: i + 1, name: e.t, text: e.d })) };
   return (
     <Article chemin={CHEMIN} fil={[{ label: "Blog", href: "/blog" }, { label: "Changer de logiciel de réservation" }]} titre={TITRE} auteur couverture={{ src: A.image, alt: A.alt }}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Article, Bloc, Etapes, Figure, articleSchema, metaArticle } from "@/components/site/Article";
+import { Article, Bloc, Etapes, Figure, articleSchema, metaArticle, verifierSortie } from "@/components/site/Article";
 import { article } from "@/lib/site/contenu";
 
 const SLUG = "avis-google-salon";
@@ -8,6 +8,7 @@ const A = article(SLUG);
 const TITRE = A.titre;
 const DESC = "Pour obtenir plus d’avis Google : demandez juste après la prestation, envoyez le lien direct vers votre fiche et répondez à chaque avis. Sans récompense : c’est interdit.";
 export const metadata: Metadata = metaArticle(SLUG, "Plus d’avis Google pour son salon : la méthode (et ce qui est interdit)", DESC);
+export const revalidate = 3600;
 
 const LIEN = [
   "Ouvrez business.google.com, ou tapez le nom de votre salon dans Google en étant connecté au compte de la fiche.",
@@ -17,6 +18,7 @@ const LIEN = [
 ];
 
 export default function AvisGoogle() {
+  verifierSortie("avis-google-salon");
   const howto = { "@context": "https://schema.org", "@type": "HowTo", name: "Obtenir le lien direct pour recevoir des avis Google", step: LIEN.map((e, i) => ({ "@type": "HowToStep", position: i + 1, text: e })) };
   return (
     <Article chemin={CHEMIN} fil={[{ label: "Blog", href: "/blog" }, { label: "Avis Google" }]} titre={TITRE} auteur couverture={{ src: A.image, alt: A.alt }}

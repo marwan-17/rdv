@@ -1,6 +1,6 @@
-import { COMPARAISONS, CONTACT, FAQ_ACCUEIL, METIERS_SITE, PAGES, SITE } from "@/lib/site/contenu";
+import { COMPARAISONS, CONTACT, FAQ_ACCUEIL, METIERS_SITE, PAGES, SITE, articlesPublies } from "@/lib/site/contenu";
 
-export const dynamic = "force-static";
+export const revalidate = 3600;
 
 /** llms.txt : résumé du site pour les moteurs de réponse IA (https://llmstxt.org). */
 export function GET() {
@@ -26,6 +26,9 @@ export function GET() {
     "",
     "## Villes",
     ...PAGES.filter((p) => p.groupe === "Villes").map((p) => lien(p.chemin, p.titre)),
+    "",
+    "## Blog (guides pour gérants de salon)",
+    ...articlesPublies().map((a) => lien(`/blog/${a.slug}`, a.titre, a.extrait)),
     "",
     "## Questions fréquentes",
     ...FAQ_ACCUEIL.map((f) => `- ${f.q} ${f.r}`),

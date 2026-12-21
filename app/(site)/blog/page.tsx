@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Article, Bloc } from "@/components/site/Article";
-import { ARTICLES, SITE } from "@/lib/site/contenu";
+import { SITE, articlesPublies } from "@/lib/site/contenu";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Blog : gérer ses rendez-vous en salon",
@@ -9,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function Blog() {
+  const ARTICLES = articlesPublies();
   const schema = {
     "@context": "https://schema.org", "@type": "Blog", name: "Le blog Go RDV", url: `${SITE}/blog`, inLanguage: "fr-FR",
     blogPost: ARTICLES.map((a) => ({ "@type": "BlogPosting", headline: a.titre, url: `${SITE}/blog/${a.slug}`, datePublished: a.dateIso, image: `${SITE}${a.image}`, author: { "@type": "Person", name: "Marwan" } })),
