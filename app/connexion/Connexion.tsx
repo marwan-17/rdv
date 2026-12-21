@@ -7,6 +7,7 @@ import { Champ, SaisieCode } from "@/components/ui/Champs";
 import { LogoGoogle } from "@/components/ui/Icone";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { t } from "@/lib/i18n";
+import { EMAIL_DEMO } from "@/lib/appli";
 import { SelecteurLangue } from "@/components/i18n/Langue";
 
 const DELAI_RENVOI = 60; // secondes avant de pouvoir redemander un code
@@ -60,6 +61,10 @@ export function Connexion({ erreurLien, suite = "/espace", emailInitial = "", in
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adresse)) return setErreur(t("Cette adresse e-mail ne semble pas complète."));
     setOccupe(true);
     setErreur("");
+    if (adresse === EMAIL_DEMO) { // compte de démo Apple : pas d'e-mail, code fixe
+      setOccupe(false); setEmail(adresse); setCode(""); setEtape("code"); setAttente(DELAI_RENVOI);
+      return;
+    }
     const { error } = await supabaseBrowser().auth.signInWithOtp({
       email: adresse,
       options: { shouldCreateUser: !appli, data: { langue: document.documentElement.lang || "fr" }, emailRedirectTo: `${window.location.origin}/auth/callback?suite=${encodeURIComponent(suite)}` },
@@ -78,6 +83,12 @@ export function Connexion({ erreurLien, suite = "/espace", emailInitial = "", in
   async function verifier(valeur: string) {
     setOccupe(true);
     setErreur("");
+    if (email === EMAIL_DEMO) {
+      const r = await fetch("/api/auth/demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code: valeur }) }).then((x) => x.json()).catch(() => ({}));
+      if (r.demo) { router.replace(suite); router.refresh(); return; }
+      setOccupe(false); setCode("");
+      return setErreur(t("Code incorrect."));
+    }
     const { error } = await supabaseBrowser().auth.verifyOtp({ email, token: valeur, type: "email" });
     if (error) {
       setOccupe(false);

@@ -1,4 +1,5 @@
 import { supabaseServer } from "@/lib/supabase/server";
+import { EMAIL_DEMO } from "@/lib/appli";
 import type { Contexte, Membre, Prestation, Salon } from "./types";
 
 const COLONNES_SALON = "id, slug, name, trade, address, postal_code, city, phone, photos, socials, google_review_url, min_notice_minutes, booking_days, cancel_notice_minutes, options, status";
@@ -36,7 +37,7 @@ export async function chargerContexte(adminBusinessId?: string): Promise<Context
       : Promise.resolve({ data: null }),
   ]);
   if (!salon) return null;
-  if (!adminBusinessId && moi.role === "owner" && salon.status === "draft") return null;
+  if (!adminBusinessId && moi.role === "owner" && salon.status === "draft" && user.email !== EMAIL_DEMO) return null; // salon de démo Apple : jamais publié
   // Horaires du salon (pour les résumés) : enregistrés ou déduits.
   if (!salon.options?.hours) {
     const { data: h } = await sb.rpc("horaires_salon", { b: salon.id });

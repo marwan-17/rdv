@@ -741,5 +741,6 @@ const d: Record<string, string> = {
   "Activer les notifications": "Turn on notifications",
   "nom de la page ou lien": "page name or link",
   "numéro, si différent du téléphone": "number, if different from the phone",
+  "Code incorrect.": "Incorrect code.",
 };
 export default d;

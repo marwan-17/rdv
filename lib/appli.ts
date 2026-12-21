@@ -7,3 +7,6 @@
 export const MARQUEUR_APPLI = "GoRDVApp";
 
 export const estAppli = (userAgent: string | null | undefined) => Boolean(userAgent?.includes(MARQUEUR_APPLI));
+
+/** Compte de démonstration pour la vérification Apple : connexion avec un code fixe (DEMO_CODE), sans e-mail. */
+export const EMAIL_DEMO = "demo-apple@go-rdv.app";
