@@ -70,10 +70,17 @@ export function Animations() {
 
     // Effets liés au défilement.
     const defil = Array.from(racine.querySelectorAll<HTMLElement>("[data-defil]"));
+    // Section « Votre espace » : toute la page passe au noir quand elle occupe l'écran.
+    const sombre = racine.querySelector<HTMLElement>("[data-noir]");
+    if (sombre) racine.classList.add("s-js-noir");
     let attente = false;
     const majDefil = () => {
       attente = false;
       const h = window.innerHeight;
+      if (sombre) {
+        const r = sombre.getBoundingClientRect();
+        racine.classList.toggle("s-noir", r.top < h * 0.55 && r.bottom > h * 0.45);
+      }
       defil.forEach((el) => {
         const r = el.getBoundingClientRect();
         const p = Math.min(1, Math.max(0, (h - r.top) / (h + r.height)));
@@ -84,7 +91,7 @@ export function Animations() {
     majDefil();
     window.addEventListener("scroll", surDefil, { passive: true });
     window.addEventListener("resize", surDefil);
-    nettoyages.push(() => { window.removeEventListener("scroll", surDefil); window.removeEventListener("resize", surDefil); });
+    nettoyages.push(() => { racine.classList.remove("s-noir", "s-js-noir"); window.removeEventListener("scroll", surDefil); window.removeEventListener("resize", surDefil); });
 
     // Écrans qui défilent tout seuls, doucement, tant que personne n'y touche.
     racine.querySelectorAll<HTMLElement>(".defile-x").forEach((piste) => {
