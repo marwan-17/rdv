@@ -7,7 +7,11 @@ import { esc } from "@/lib/emails/layout";
  * Les modèles d'e-mail de Supabase (code de connexion) sont générés à partir
  * de lib/emails. Pour les régénérer : UPDATE_TEMPLATES=1 npx vitest run tests/emails.test.ts
  */
-const supabase = codeConnexion({ code: "{{ .Token }}", lien: "{{ .ConfirmationURL }}", base: "{{ .SiteURL }}" });
+// Le bouton pointe directement sur go-rdv.app (et pas sur supabase.co) : avec les liens universels,
+// l'iPhone ouvre alors l'appli Go RDV au lieu du navigateur. /auth/callback vérifie le jeton.
+const LIEN = "{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email";
+// Le code passe après « # » : il n'est jamais envoyé au serveur ni noté dans un journal.
+const supabase = codeConnexion({ code: "{{ .Token }}", lien: LIEN, base: "{{ .SiteURL }}", lienCopier: "{{ .SiteURL }}/code#{{ .Token }}" });
 const fichiers = {
   "supabase/templates/code-connexion.html": supabase.html,
   "supabase/templates/code-connexion.sujet.txt": supabase.sujet + "\n",
@@ -22,7 +26,7 @@ describe("modèles Supabase", () => {
   }
   it("garde les variables Supabase intactes", () => {
     expect(supabase.html).toContain("{{ .Token }}");
-    expect(supabase.html).toContain("{{ .ConfirmationURL }}");
+    expect(supabase.html).toContain("{{ .TokenHash }}");
   });
 });
 

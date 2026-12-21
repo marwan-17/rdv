@@ -180,12 +180,14 @@ Connectez-vous avec ${p.email}.`;
 }
 
 /** Code de connexion (version envoyée par l'appli si un jour on ne passe plus par Supabase). */
-export function codeConnexion(p: { code: string; lien: string; base?: string }): Email {
+export function codeConnexion(p: { code: string; lien: string; base?: string; lienCopier?: string }): Email {
   const corps = [
     surtitre("Connexion"),
     titreDegressif("Votre code."),
     paragraphe("Tapez ce code sur l'écran de connexion. Il est valable 1 heure.", { gris: true }),
     blocCode(p.code),
+    // Un e-mail ne peut pas copier (pas de JavaScript) : le bouton ouvre une mini-page go-rdv.app/code qui copie.
+    p.lienCopier ? bouton("Copier le code", p.lienCopier, "blanc") : "",
     paragraphe("Ou, depuis cet appareil :", { gris: true, taille: 14, marge: 10 }),
     bouton("Me connecter directement", p.lien),
     paragraphe("Vous n'avez rien demandé ? Ignorez cet e-mail : personne ne peut se connecter sans ce code.", { gris: true, taille: 12, marge: 0 }),
