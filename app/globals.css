@@ -797,6 +797,8 @@ img { max-width: 100%; display: block; }
 .gp-presta .durees { display: flex; gap: 6px; flex-wrap: wrap; }
 .gp-presta .durees button { padding: 6px 10px; border-radius: 999px; font: inherit; font-size: 12px; line-height: 1.5; border: 1px solid var(--perle); background: none; color: var(--graphite); cursor: pointer; }
 .gp-presta .durees button[aria-pressed="true"] { background: var(--noir); border-color: var(--noir); color: var(--blanc); }
+.gp-presta .qui { align-items: center; padding-top: 10px; border-top: 1px solid var(--brume); }
+.gp-presta .qui .libelle { font-size: 12px; line-height: 1.5; color: var(--gris); margin-right: 2px; }
 .gp-ajout { padding: 14px; border-radius: 18px; border: 1px dashed var(--gris); background: none; font: inherit; font-size: 14px; line-height: 1.5; color: var(--noir); text-align: center; cursor: pointer; }
 
 /* Équipe */

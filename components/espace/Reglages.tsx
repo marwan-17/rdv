@@ -413,13 +413,27 @@ function Prestations({ retour }: { retour: string }) {
   const [saisie, setSaisie] = useState<Record<string, { title: string; prix: string }>>(
     () => Object.fromEntries(ctx.prestations.map((p) => [p.id, { title: p.title, prix: p.price_cents == null ? "" : String(p.price_cents / 100).replace(".", ",") }])));
   const [toutes, setToutes] = useState<string[]>([]);
+  const [erreurQui, setErreurQui] = useState("");
+  // Qui réalise chaque prestation : seulement utile à partir de 2 personnes qui prennent des clients.
+  const preneurs = ctx.membres.filter((m) => m.bookable);
+  const fait = (p: Prestation, id: string) => !p.membres?.length || p.membres.includes(id);
+  const basculerMembre = (p: Prestation, id: string) => {
+    const actuels = preneurs.filter((m) => fait(p, m.id)).map((m) => m.id);
+    const suivants = actuels.includes(id) ? actuels.filter((x) => x !== id) : [...actuels, id];
+    if (!suivants.length) return setErreurQui(t("Au moins une personne doit réaliser « {nom} ».", { nom: p.title }));
+    setErreurQui("");
+    enregistrer(async () => {
+      await api.membresPrestation(p.id, suivants);
+      setCtx((c) => ({ ...c, prestations: c.prestations.map((x) => x.id === p.id ? { ...x, membres: suivants } : x) }));
+    });
+  };
   const maj = (id: string, p: Partial<Prestation>) => enregistrer(async () => {
     await api.majPrestation(id, p);
     setCtx((c) => ({ ...c, prestations: c.prestations.map((x) => x.id === id ? { ...x, ...p } : x) }));
   });
   return (
     <div className="pile colonne-reglage">
-      <Entete titre="Vos prestations." intro="Touchez un nom pour le modifier, puis la durée et le prix." retour={retour} />
+      <Entete titre="Vos prestations." intro={preneurs.length > 1 ? "Touchez un nom pour le modifier, puis la durée et le prix. Cochez qui réalise chaque prestation." : "Touchez un nom pour le modifier, puis la durée et le prix."} retour={retour} />
       {ctx.prestations.map((p) => (
         <div key={p.id} className="gp-presta" data-actif={p.active ? "true" : "false"}>
           <div className="haut">
@@ -446,6 +460,14 @@ function Prestations({ retour }: { retour: string }) {
             ))}
             {!toutes.includes(p.id) ? <button type="button" aria-label={t("Autres durées")} onClick={() => setToutes([...toutes, p.id])}>…</button> : null}
           </div>
+          {preneurs.length > 1 ? (
+            <div className="durees qui" role="group" aria-label={t("Qui réalise {nom}", { nom: p.title })}>
+              <span className="libelle">{t("Qui la fait ?")}</span>
+              {preneurs.map((m) => (
+                <button key={m.id} type="button" aria-pressed={fait(p, m.id)} onClick={() => basculerMembre(p, m.id)}>{m.first_name}</button>
+              ))}
+            </div>
+          ) : null}
         </div>
       ))}
       <button type="button" className="gp-ajout" onClick={() => enregistrer(async () => {
@@ -453,7 +475,7 @@ function Prestations({ retour }: { retour: string }) {
         setSaisie((s) => ({ ...s, [n.id]: { title: n.title, prix: "" } }));
         setCtx((c) => ({ ...c, prestations: [...c.prestations, n] }));
       })}>{t("+ Ajouter une prestation")}</button>
-      {pied}
+      {erreurQui ? <p className="message erreur" role="alert">{erreurQui}</p> : pied}
     </div>
   );
 }
@@ -491,7 +513,8 @@ function Equipe({ retour }: { retour: string }) {
     await enregistrer(async () => {
       const m = await api.ajouterMembre(nouveau.prenom.trim(), nouveau.email.trim());
       setEmails((e) => ({ ...e, [m.id]: m.email ?? "" }));
-      setCtx((c) => ({ ...c, membres: [...c.membres, m] }));
+      // Le serveur l'ajoute aux prestations qui ont déjà une liste de membres.
+      setCtx((c) => ({ ...c, membres: [...c.membres, m], prestations: c.prestations.map((x) => x.membres?.length ? { ...x, membres: [...x.membres, m.id] } : x) }));
       setNouveau(null);
     });
   }

@@ -71,13 +71,18 @@ export function apiSupabase(ctx: Contexte): Api {
       ok(await sb.from("businesses").update(p).eq("id", b));
     },
     async ajouterPrestation(p) {
-      return ok(await sb.from("services").insert({ ...p, business_id: b }).select("id, title, duration_min, price_cents, position, active").single<Prestation>());
+      return { ...ok(await sb.from("services").insert({ ...p, business_id: b }).select("id, title, duration_min, price_cents, position, active").single<Prestation>()), membres: [] };
     },
     async majPrestation(id, p) {
       ok(await sb.from("services").update(p).eq("id", id));
     },
     async retirerPrestation(id) {
       ok(await sb.from("services").update({ active: false }).eq("id", id));
+    },
+    async membresPrestation(id, membres) {
+      if (!membres.length) throw new Error("NO_MEMBER");
+      ok(await sb.from("service_members").delete().eq("service_id", id).not("member_id", "in", `(${membres.join(",")})`));
+      ok(await sb.from("service_members").upsert(membres.map((m) => ({ service_id: id, member_id: m })), { onConflict: "service_id,member_id", ignoreDuplicates: true }));
     },
     async ajouterMembre(prenom, email) {
       const id = ok(await sb.rpc("ajouter_membre", { b, p_first_name: prenom, p_email: email || null })) as string;

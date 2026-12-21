@@ -16,7 +16,8 @@ export type Membre = {
   custom_hours: boolean; user_id: string | null; position: number;
 };
 
-export type Prestation = { id: string; title: string; duration_min: number; price_cents: number | null; position: number; active: boolean };
+/** membres : qui réalise la prestation (vide = toute l'équipe). */
+export type Prestation = { id: string; title: string; duration_min: number; price_cents: number | null; position: number; active: boolean; membres?: string[] };
 
 export type Statut = "confirmed" | "done" | "no_show" | "cancelled";
 
@@ -67,6 +68,8 @@ export type Api = {
   ajouterPrestation(p: Omit<Prestation, "id" | "active">): Promise<Prestation>;
   majPrestation(id: string, p: Partial<Prestation>): Promise<void>;
   retirerPrestation(id: string): Promise<void>;
+  /** Remplace la liste des membres qui réalisent la prestation (au moins un). */
+  membresPrestation(id: string, membres: string[]): Promise<void>;
   ajouterMembre(prenom: string, email: string): Promise<Membre>;
   majMembre(id: string, p: Partial<Pick<Membre, "first_name" | "email" | "bookable">>): Promise<void>;
   retirerMembre(id: string): Promise<void>;

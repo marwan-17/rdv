@@ -29,7 +29,8 @@ export async function chargerContexte(adminBusinessId?: string): Promise<Context
   const [{ data: salon }, { data: membres }, { data: prestations }, { data: abonnement }] = await Promise.all([
     sb.from("businesses").select(COLONNES_SALON).eq("id", moi.business_id).single<Salon>(),
     sb.from("members").select(COLONNES_MEMBRE).eq("business_id", moi.business_id).eq("active", true).order("position").returns<Membre[]>(),
-    sb.from("services").select("id, title, duration_min, price_cents, position, active").eq("business_id", moi.business_id).eq("active", true).order("position").returns<Prestation[]>(),
+    sb.from("services").select("id, title, duration_min, price_cents, position, active, service_members(member_id)").eq("business_id", moi.business_id).eq("active", true).order("position")
+      .returns<(Prestation & { service_members?: { member_id: string }[] })[]>(),
     moi.role === "owner"
       ? sb.from("billing").select("plan, status, current_period_end").eq("business_id", moi.business_id).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -47,7 +48,7 @@ export async function chargerContexte(adminBusinessId?: string): Promise<Context
     moi,
     gerant: moi.role === "owner",
     membres: membres ?? [moi],
-    prestations: prestations ?? [],
+    prestations: (prestations ?? []).map(({ service_members, ...p }) => ({ ...p, membres: (service_members ?? []).map((x) => x.member_id) })),
     abonnement: moi.role === "owner" ? { plan: null, status: "none", current_period_end: null, ...(abonnement ?? {}), etat: (etat ?? "ferme") as "ok" } : null,
   };
 }
