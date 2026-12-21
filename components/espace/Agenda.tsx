@@ -2,6 +2,7 @@
 import { locale, t } from "@/lib/i18n";
 import { fmtPrice } from "@/lib/time";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRafraichir } from "./useRafraichir";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { addDays, fromMin, parisDay, parisTime, toMin, weekday } from "@/lib/time";
 import { etiquetteJour, moisAnnee } from "@/lib/creneaux";
@@ -57,6 +58,10 @@ export function Agenda() {
     api.rdvEntre(debutSemaine, addDays(debutSemaine, 6)).then(setRdv).catch(() => setRdv([]));
   }, [api, debutSemaine]);
   useEffect(() => { charger(); }, [charger]);
+  // Mise à jour discrète (sans « Chargement… ») : un RDV ajouté depuis l'appli ou un autre écran apparaît tout seul.
+  useRafraichir(useCallback(() => {
+    api.rdvEntre(debutSemaine, addDays(debutSemaine, 6)).then(setRdv).catch(() => {});
+  }, [api, debutSemaine]));
   useEffect(() => {
     api.absences().then(setAbsences).catch(() => setAbsences([]));
     const ids = ctx.gerant ? ctx.membres.filter((m) => m.bookable).map((m) => m.id) : [ctx.moi.id];
@@ -229,9 +234,9 @@ export function Agenda() {
                     const a = toMin(parisTime(new Date(r.starts_at)));
                     const h = Math.max(y(a + dureeMin(r)) - y(a) - 2, 22);
                     return (
-                      <button key={r.id} className="cal-rdv" data-statut={r.status} data-encours={jour === auj && maintenant >= a && maintenant < a + dureeMin(r) ? "true" : undefined} style={{ top: y(a) + 1, height: h }} onClick={() => setOuvert(r)}>
+                      <button key={r.id} className="cal-rdv" data-statut={r.status} data-court={h <= 36 || undefined} data-encours={jour === auj && maintenant >= a && maintenant < a + dureeMin(r) ? "true" : undefined} style={{ top: y(a) + 1, height: h }} onClick={() => setOuvert(r)}>
                         <strong>{nomClient(r)}</strong>
-                        {ordi ? <span>{r.service_title}</span> : h > 36 ? <span>{heure(r.starts_at)} · {r.service_title}</span> : null}
+                        {ordi ? <span>{r.service_title}</span> : h > 36 ? <span>{heure(r.starts_at)} · {r.service_title}</span> : <span>{heure(r.starts_at)}</span>}
                       </button>
                     );
                   })}

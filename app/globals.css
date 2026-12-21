@@ -1185,7 +1185,13 @@ img { max-width: 100%; display: block; }
   .es-auj:disabled { cursor: default; }
   .es-agenda .es-entete { align-items: flex-end; }
   .es-agenda .es-actions .es-rond.noir { display: none; }
-  .es-agenda .es-semaine { display: none; }
+  /* Jours de la semaine en cartes, comme sur mobile (demande marwan 21/12). */
+  .es-agenda .es-semaine { gap: 8px; align-items: stretch; }
+  .es-agenda .es-semaine .jour { padding: 12px 0; border-radius: 16px; background: var(--blanc); border: 1px solid var(--perle); }
+  .es-agenda .es-semaine .jour:hover:not([aria-selected="true"]) { border-color: var(--noir); }
+  .es-agenda .es-semaine .jour .court { font-size: 13px; }
+  .es-agenda .es-semaine .jour .numero { font-size: 22px; }
+  .es-agenda .es-semaine .jour[aria-selected="true"] { border-color: var(--noir); background: var(--noir); color: var(--blanc); }
   .es-agenda .es-filtres { align-self: flex-start; gap: 6px; padding: 0; background: none; }
   .es-agenda .es-filtres button { flex: none; padding: 8px 13px; font-size: 13px; background: var(--blanc); border: 1px solid var(--perle); }
   .es-agenda .es-filtres button[aria-selected="true"] { border-color: var(--noir); background: var(--noir); color: var(--blanc); }
@@ -1489,3 +1495,9 @@ img { max-width: 100%; display: block; }
 
 /* Appli mobile Go RDV : la vue web occupe tout l'écran, on laisse la place à l'heure et à l'encoche. */
 html.appli body { padding-top: env(safe-area-inset-top); }
+
+/* Planning : RDV courts (30 min ou moins) — nom centré verticalement, plus coupé en deux. */
+.es-agenda .cal-rdv { justify-content: center; }
+.es-agenda .cal-rdv[data-court] { padding-top: 0; padding-bottom: 0; }
+.es-agenda .cal-rdv[data-court] strong, .es-agenda .cal-rdv[data-court] span { line-height: 1.2; }
+.es-agenda .cal-rdv[data-court] { flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px; }

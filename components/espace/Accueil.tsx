@@ -1,6 +1,7 @@
 "use client";
 import { locale, t } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
+import { useRafraichir } from "./useRafraichir";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { addDays, parisDay, weekday } from "@/lib/time";
 import type { Rdv } from "@/lib/espace/types";
@@ -28,6 +29,7 @@ export function Accueil() {
     api.rdvEntre(auj, addDays(finSemaine, finSemaine === auj ? 7 : 0)).then(setRdv).catch(() => setRdv([]));
   }, [api, auj, finSemaine]);
   useEffect(() => { charger(); }, [charger]);
+  useRafraichir(charger);
   const [stats, setStats] = useState<{ vues: number; reservations: number } | null>(null);
   useEffect(() => { if (ctx.gerant) api.stats(addDays(auj, -6), auj, null).then(setStats).catch(() => setStats(null)); }, [api, auj, ctx.gerant]);
   useEffect(() => { const t = setInterval(() => setMaintenant(Date.now()), 60000); return () => clearInterval(t); }, []);
