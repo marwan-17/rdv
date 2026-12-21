@@ -48,7 +48,7 @@ export function EnTete() {
         <nav aria-label="Menu">
           {LIENS.map((l) => <a key={l.href} href={l.href} onClick={() => setOuvert(false)} tabIndex={ouvert ? 0 : -1}>{l.label}</a>)}
           <a href="/comparer" onClick={() => setOuvert(false)} tabIndex={ouvert ? 0 : -1}>Comparer les logiciels</a>
-          <a href="/guides" onClick={() => setOuvert(false)} tabIndex={ouvert ? 0 : -1}>Guides</a>
+          <a href="/blog" onClick={() => setOuvert(false)} tabIndex={ouvert ? 0 : -1}>Blog</a>
         </nav>
         <div className="bas">
           <a href={INSCRIPTION} className="s-btn-rose-petit" tabIndex={ouvert ? 0 : -1}>Créer un compte</a>

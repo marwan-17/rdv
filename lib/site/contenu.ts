@@ -188,9 +188,19 @@ export const COMPARAISONS: Comparaison[] = [
   },
 ];
 
+/* ---------------------------------------------------------------- Blog */
+
+export type ArticleBlog = { slug: string; titre: string; extrait: string; categorie: string; date: string; dateIso: string; lecture: string };
+
+/** Articles du blog, du plus récent au plus ancien. Ajouter un article = une ligne ici + son dossier app/(site)/blog/<slug>. */
+export const ARTICLES: ArticleBlog[] = [
+  { slug: "prix-logiciel-reservation-salon", titre: "Combien coûte un logiciel de réservation pour salon en 2027 ?", extrait: "Abonnement, commissions, frais de paiement : comment calculer le vrai prix avant de signer.", categorie: "Prix", date: "20 décembre 2026", dateIso: "2026-12-20", lecture: "4 min" },
+  { slug: "bouton-reserver-google", titre: "Comment ajouter un bouton Réserver sur sa fiche Google ?", extrait: "Étape par étape, en 5 minutes : votre lien de réservation sur Google Maps et dans la recherche.", categorie: "Google", date: "20 décembre 2026", dateIso: "2026-12-20", lecture: "3 min" },
+];
+
 /* ---------------------------------------------------------------- Pages (sitemap, plan du site, llms.txt) */
 
-export type PageSite = { chemin: string; titre: string; groupe: "Go RDV" | "Comparer" | "Métiers" | "Villes" | "Guides" | "Légal"; priorite: number };
+export type PageSite = { chemin: string; titre: string; groupe: "Go RDV" | "Comparer" | "Métiers" | "Villes" | "Blog" | "Légal"; priorite: number };
 
 export const PAGES: PageSite[] = [
   { chemin: "/", titre: "Accueil", groupe: "Go RDV", priorite: 1 },
@@ -204,9 +214,8 @@ export const PAGES: PageSite[] = [
   ...METIERS_SITE.map((m) => ({ chemin: `/${m.slug}`, titre: m.nom, groupe: "Métiers" as const, priorite: 0.8 })),
   { chemin: "/villes", titre: "Toutes les villes", groupe: "Villes", priorite: 0.7 },
   ...VILLES.map((v) => ({ chemin: `/logiciel-rendez-vous/${v.slug}`, titre: `Logiciel de rendez-vous ${v.dans}`, groupe: "Villes" as const, priorite: 0.7 })),
-  { chemin: "/guides", titre: "Guides", groupe: "Guides", priorite: 0.6 },
-  { chemin: "/guides/prix-logiciel-reservation-salon", titre: "Prix d’un logiciel de réservation", groupe: "Guides", priorite: 0.7 },
-  { chemin: "/guides/bouton-reserver-google", titre: "Bouton Réserver sur Google", groupe: "Guides", priorite: 0.7 },
+  { chemin: "/blog", titre: "Blog", groupe: "Blog", priorite: 0.7 },
+  ...ARTICLES.map((a) => ({ chemin: `/blog/${a.slug}`, titre: a.titre, groupe: "Blog" as const, priorite: 0.7 })),
   { chemin: "/mentions-legales", titre: "Mentions légales", groupe: "Légal", priorite: 0.2 },
   { chemin: "/cgv", titre: "CGV", groupe: "Légal", priorite: 0.2 },
   { chemin: "/confidentialite", titre: "Confidentialité", groupe: "Légal", priorite: 0.2 },

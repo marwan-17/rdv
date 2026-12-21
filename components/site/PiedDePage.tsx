@@ -13,7 +13,7 @@ export function PiedDePage({ seul = false }: { seul?: boolean }) {
           <b>Produit</b>
           <a href="/#etapes">Comment ça marche</a>
           <a href="/tarifs">Tarifs</a>
-          <a href="/guides">Guides</a>
+          <a href="/blog">Blog</a>
           <a href="/connexion">Se connecter</a>
         </div>
         <div>

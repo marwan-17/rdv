@@ -4,15 +4,15 @@ import { RELEVE } from "@/lib/site/contenu";
 
 const TITRE = "Combien coûte un logiciel de réservation pour salon en 2027 ?";
 const DESC = "Un logiciel de réservation pour salon coûte de 0 à plus de 100 € par mois : abonnement, commissions et frais de paiement. Comment calculer le vrai prix.";
-export const metadata: Metadata = { title: { absolute: "Prix d’un logiciel de réservation pour salon en 2027" }, description: DESC, alternates: { canonical: "/guides/prix-logiciel-reservation-salon" } };
+export const metadata: Metadata = { title: { absolute: "Prix d’un logiciel de réservation pour salon en 2027" }, description: DESC, alternates: { canonical: "/blog/prix-logiciel-reservation-salon" } };
 
 export default function GuidePrix() {
   return (
-    <Article chemin="/guides/prix-logiciel-reservation-salon" fil={[{ label: "Guides", href: "/guides" }, { label: "Prix d’un logiciel de réservation" }]} titre={TITRE} auteur
+    <Article chemin="/blog/prix-logiciel-reservation-salon" fil={[{ label: "Blog", href: "/blog" }, { label: "Prix d’un logiciel de réservation" }]} titre={TITRE} auteur
       chapoFort="Un logiciel de réservation pour salon coûte de 0 à plus de 100 € par mois, selon trois choses : l’abonnement, les commissions et les frais de paiement."
       chapo="Voici comment calculer le vrai prix."
       faq={[{ q: "Existe-t-il des logiciels gratuits ?", r: "Certains ont une offre gratuite, financée par des commissions ou des frais de paiement. Calculez le coût total sur un an." }]}
-      schema={[articleSchema(TITRE, "/guides/prix-logiciel-reservation-salon", DESC)]}
+      schema={[articleSchema(TITRE, "/blog/prix-logiciel-reservation-salon", DESC)]}
       mention={`Prix relevés le ${RELEVE} sur les pages officielles des éditeurs.`}>
       <Bloc titre="Les 3 coûts à additionner">
         <h3 className="s-h3">L’abonnement</h3><p>Prix fixe par mois, parfois par membre. Exemple : Go RDV 19,99 €, Booksy 59 € HT.</p>

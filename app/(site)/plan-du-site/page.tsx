@@ -4,7 +4,7 @@ import { PAGES } from "@/lib/site/contenu";
 
 export const metadata: Metadata = { title: "Plan du site", description: "Toutes les pages de go-rdv.app.", alternates: { canonical: "/plan-du-site" } };
 
-const GROUPES = ["Go RDV", "Comparer", "Métiers", "Villes", "Guides", "Légal"] as const;
+const GROUPES = ["Go RDV", "Comparer", "Métiers", "Villes", "Blog", "Légal"] as const;
 
 export default function PlanDuSite() {
   return (
