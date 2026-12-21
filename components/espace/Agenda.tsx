@@ -1,7 +1,7 @@
 "use client";
 import { locale, t } from "@/lib/i18n";
 import { fmtPrice } from "@/lib/time";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRafraichir } from "./useRafraichir";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { addDays, fromMin, parisDay, parisTime, toMin, weekday } from "@/lib/time";
@@ -43,6 +43,20 @@ export function Agenda() {
     if (window.location.hash === "#planifier") { setPlanifier(true); history.replaceState(null, "", window.location.pathname + window.location.search); }
     return () => window.removeEventListener("espace:planifier", ouvrir);
   }, []);
+  // Ouverture d'un RDV précis (toucher une notification : /espace/agenda?rdv=…&jour=AAAA-MM-JJ).
+  const voulu = useRef<string | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const j = q.get("jour");
+    voulu.current = q.get("rdv");
+    if (j && /^\d{4}-\d{2}-\d{2}$/.test(j)) setJour(j);
+    if (q.has("rdv") || q.has("jour")) history.replaceState(null, "", window.location.pathname + window.location.hash);
+  }, []);
+  useEffect(() => {
+    if (!voulu.current || !rdv) return;
+    const r = rdv.find((x) => x.id === voulu.current);
+    if (r) { voulu.current = null; setOuvert(r); }
+  }, [rdv]);
   const debutSemaine = lundi(jour);
   const [ordi, setOrdi] = useState(false);
   useEffect(() => {

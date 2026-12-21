@@ -119,7 +119,7 @@ export async function notifierRdv(evt: Evenement, par: { id?: string; token?: st
 /** Notifications push de l'équipe : seulement pour ce que fait le client (le salon sait déjà ce qu'il a fait lui-même). */
 async function notifierTelephones(evt: Evenement, r: Ligne) {
   const qui = nomClient(r);
-  const lien = `/espace/agenda`;
+  const lien = `/espace/agenda?rdv=${r.id}&jour=${new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date(r.starts_at))}`;
   if (evt === "reservation" && r.status === "confirmed" && r.source === "web") {
     await pushEquipe(r, "push_nouveau", r.id, "nouveau", { titre: "Nouveau rendez-vous", texte: `${qui}, ${quand(r.starts_at)} · ${r.service_title}`, lien });
     await petitSucces(r).catch((e) => console.error("push succès", e));
