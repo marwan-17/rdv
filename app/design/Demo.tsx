@@ -133,7 +133,7 @@ export function Demo() {
           <Progression etape={1} total={3} />
           <TitreDegressif texte={"Quel est votre métier\u00a0?"} as="p" />
           <div className="grille-2">
-            {["Barbier", "Coiffure", "Beauté, ongles", "Contrôle technique", "Garage", "Autre"].map((m) => (
+            {["Barbier", "Coiffure", "Beauté, ongles", "Santé, bien-être", "Coach sportif", "Autre"].map((m) => (
               <Choix key={m} choisi={metier === m} onClick={() => setMetier(m)}>{m}</Choix>
             ))}
           </div>

@@ -11,6 +11,7 @@ export type Metier = {
   membres: string;         // pluriel
   quiQuestion: string;     // titre de l'écran équipe
   prestations: Prestation[];
+  masque?: boolean;        // plus proposé à l'inscription, gardé pour les salons déjà créés
 };
 
 export const METIERS: Metier[] = [
@@ -32,12 +33,12 @@ export const METIERS: Metier[] = [
       { title: "Soin du visage", duration_min: 60, price_cents: 5000 },
       { title: "Épilation sourcils", duration_min: 15, price_cents: 1200 },
     ] },
-  { cle: "controle-technique", label: "Contrôle technique", membre: "contrôleur", membres: "contrôleurs", quiQuestion: "Qui contrôle chez vous ?",
+  { cle: "controle-technique", label: "Contrôle technique", membre: "contrôleur", membres: "contrôleurs", quiQuestion: "Qui contrôle chez vous ?", masque: true,
     prestations: [
       { title: "Contrôle technique", duration_min: 45, price_cents: 7900 },
       { title: "Contre-visite", duration_min: 20, price_cents: 1500 },
     ] },
-  { cle: "garage", label: "Garage", membre: "mécanicien", membres: "mécaniciens", quiQuestion: "Qui travaille à l'atelier ?",
+  { cle: "garage", label: "Garage", membre: "mécanicien", membres: "mécaniciens", quiQuestion: "Qui travaille à l'atelier ?", masque: true,
     prestations: [
       { title: "Vidange", duration_min: 60, price_cents: null },
       { title: "Pneus", duration_min: 45, price_cents: null },
@@ -67,7 +68,8 @@ export function traduireMetier(m: Metier): Metier {
   return { ...m, label: t(m.label), membre: t(m.membre), membres: t(m.membres), quiQuestion: t(m.quiQuestion),
     prestations: m.prestations.map((p) => ({ ...p, title: t(p.title) })) };
 }
-export function metiers(): Metier[] { return METIERS.map(traduireMetier); }
+// Métiers proposés à l'inscription (sans les métiers masqués : contrôle technique, garage).
+export function metiers(): Metier[] { return METIERS.filter((m) => !m.masque).map(traduireMetier); }
 
 export const DUREES = [15, 20, 30, 45, 60, 90, 120];
 
