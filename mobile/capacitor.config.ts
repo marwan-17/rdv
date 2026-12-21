@@ -25,7 +25,7 @@ const config: CapacitorConfig = {
     allowNavigation: [new URL(url).host],
   },
   ios: {
-    contentInset: "automatic",
+    contentInset: "never", // le site gère les marges (env(safe-area-inset-*)) ; "automatic" décalait le menu du bas
   },
 };
 
