@@ -1,0 +1,49 @@
+// Statistiques de visite lues chez Vercel Web Analytics (API REST, côté serveur uniquement).
+// Jeton : VERCEL_ANALYTICS_TOKEN (créé par marwan dans Vercel, jamais exposé au navigateur).
+
+const API = "https://api.vercel.com/v1/query/web-analytics/visits";
+const PROJET = process.env.VERCEL_PROJECT_ID || "prj_QZnnfPeX0gsagMqP9zuRvocP8kR6";
+const EQUIPE = process.env.VERCEL_ANALYTICS_TEAM_ID || "team_k2z7raEXuXq8DMSBH9kbHF47";
+
+export type Ligne = { cle: string; visiteurs: number; vues: number };
+export type Statistiques = {
+  visiteurs: number; vues: number;
+  parJour: Ligne[]; pages: Ligne[]; sources: Ligne[]; appareils: Ligne[]; pays: Ligne[];
+};
+
+export function jetonPresent(): boolean { return !!process.env.VERCEL_ANALYTICS_TOKEN; }
+
+async function appel(chemin: "count" | "aggregate", params: Record<string, string>): Promise<{ data: unknown }> {
+  const q = new URLSearchParams({ projectId: PROJET, teamId: EQUIPE, ...params });
+  const r = await fetch(`${API}/${chemin}?${q}`, {
+    headers: { Authorization: `Bearer ${process.env.VERCEL_ANALYTICS_TOKEN}` },
+    next: { revalidate: 300 },
+  });
+  if (!r.ok) throw new Error(`Vercel Analytics ${r.status}`);
+  return r.json();
+}
+
+const nombre = (v: unknown) => (typeof v === "number" ? v : Number(v) || 0);
+
+/** Transforme les lignes renvoyées par l'API (forme souple) en { cle, visiteurs, vues }. */
+export function lignes(data: unknown, dimension: string): Ligne[] {
+  if (!Array.isArray(data)) return [];
+  return data.map((x: Record<string, unknown>) => ({
+    cle: String(x[dimension] ?? x.key ?? x.timestamp ?? "") || "(direct)",
+    visiteurs: nombre(x.visitors ?? x.devices),
+    vues: nombre(x.pageviews ?? x.total ?? x.count),
+  }));
+}
+
+export async function statistiques(jours: number): Promise<Statistiques> {
+  const until = new Date();
+  const since = new Date(until.getTime() - jours * 86400_000);
+  const periode = { since: since.toISOString(), until: until.toISOString() };
+  const agr = (by: string, limit = 10) => appel("aggregate", { ...periode, by: JSON.stringify([by]), limit: String(limit) })
+    .then((r) => lignes(r.data, by));
+  const [total, parJour, pages, sources, appareils, pays] = await Promise.all([
+    appel("count", periode), agr("day", 100), agr("requestPath", 15), agr("referrerHostname"), agr("deviceType"), agr("country"),
+  ]);
+  const t = (total.data ?? {}) as Record<string, unknown>;
+  return { visiteurs: nombre(t.visitors), vues: nombre(t.pageviews), parJour, pages, sources, appareils, pays };
+}

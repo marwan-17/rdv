@@ -82,7 +82,12 @@ export default function Confidentialite() {
         <h2>5. Cookies</h2>
         <p>
           Seuls des cookies nécessaires sont utilisés : ceux qui gardent un professionnel connecté à son espace et ceux qui
-          retiennent la langue choisie. Pas de cookie publicitaire ni de mesure d&apos;audience.
+          retiennent la langue choisie. Pas de cookie publicitaire.
+        </p>
+        <p>
+          Pour savoir quelles pages sont consultées, le site utilise Vercel Web Analytics, une mesure d&apos;audience sans
+          cookie : elle compte les pages vues de façon anonyme et agrégée (page, pays, type d&apos;appareil, site d&apos;origine),
+          sans suivre une personne d&apos;un site à l&apos;autre ni d&apos;un jour à l&apos;autre.
         </p>
       </section>
 

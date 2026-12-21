@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans } from "next/font/google";
 import { BRAND } from "@/lib/config";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import { FournisseurLangue } from "@/components/i18n/Langue";
 import { langueRequete } from "@/lib/i18n/serveur";
 
@@ -24,7 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const langue = await langueRequete();
   return (
     <html lang={langue} className={`${funnelDisplay.variable} ${funnelSans.variable}`}>
-      <body><FournisseurLangue langue={langue}>{children}</FournisseurLangue></body>
+      <body><FournisseurLangue langue={langue}>{children}</FournisseurLangue><Analytics /></body>
     </html>
   );
 }
