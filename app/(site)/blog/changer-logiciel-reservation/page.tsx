@@ -54,7 +54,7 @@ export default function ChangerLogiciel() {
         <Figure src="/images/blog/changer-logiciel-liens.jpg" alt="Les 6 endroits où remplacer son lien de réservation : fiche Google, Instagram, Facebook, site internet, QR code au comptoir, message WhatsApp" legende="Faites le tour de cette liste le jour J, en cochant au fur et à mesure." />
         <ul className="s-liste">
           <li><b>Votre fiche Google</b> : dans « Modifier le profil », rubrique liens de réservation. <a href="/blog/bouton-reserver-google">Le pas-à-pas est ici</a>.</li>
-          <li><b>Instagram</b> : le lien dans la bio et le bouton d’action « Réserver ».</li>
+          <li><b>Instagram</b> : le lien dans la bio, et le bouton d’action « Réserver » si vous en aviez un.</li>
           <li><b>Facebook</b> : le bouton de la page et la description.</li>
           <li><b>Votre site internet</b>, si vous en avez un : tous les boutons « Prendre rendez-vous ».</li>
           <li><b>Le QR code</b> au comptoir, en vitrine, sur les cartes de visite.</li>
