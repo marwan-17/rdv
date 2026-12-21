@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { fmtPrice } from "@/lib/time";
 import { envoyerEmail, emailsActifs } from "@/lib/emails/envoi";
 import {
   alerteAdminAbonnement, alerteAdminBrouillon, annulationMembre, changementOffre, confirmationRdv, impaye, nouveauRdvMembre, paiementRecu, rappelVeille, rdvAnnule, rdvModifie,
@@ -119,12 +120,28 @@ export async function notifierRdv(evt: Evenement, par: { id?: string; token?: st
 async function notifierTelephones(evt: Evenement, r: Ligne) {
   const qui = nomClient(r);
   const lien = `/espace/agenda`;
-  if (evt === "reservation" && r.status === "confirmed" && r.source === "web")
+  if (evt === "reservation" && r.status === "confirmed" && r.source === "web") {
     await pushEquipe(r, "push_nouveau", r.id, "nouveau", { titre: "Nouveau rendez-vous", texte: `${qui}, ${quand(r.starts_at)} · ${r.service_title}`, lien });
+    await petitSucces(r).catch((e) => console.error("push succès", e));
+  }
   else if (evt === "annulation_client" && r.status === "cancelled")
     await pushEquipe(r, "push_annulation", r.id, "annulation", { titre: "Rendez-vous annulé", texte: `${qui}, ${quand(r.starts_at)} · ${r.service_title}`, lien });
   else if (evt === "deplacement_client" && r.status === "confirmed")
     await pushEquipe(r, "push_deplacement", `${r.id}:${r.starts_at}`, "annulation", { titre: "Rendez-vous déplacé", texte: `${qui} : ${quand(r.starts_at)} · ${r.service_title}`, lien });
+}
+
+const PALIERS = [10, 25, 50, 100, 200];
+
+/** « 10e réservation en ligne ce mois-ci ! » : au gérant, une fois par mois au plus (le premier palier atteint). */
+async function petitSucces(r: Ligne) {
+  if (!pushActif()) return;
+  const mois = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit" }).format(new Date()); // 2026-12
+  const debut = new Date(`${mois}-01T00:00:00+01:00`).toISOString();
+  const { count } = await supabaseAdmin().from("appointments").select("id", { count: "exact", head: true })
+    .eq("business_id", r.business_id).eq("source", "web").gte("created_at", debut);
+  if (!count || !PALIERS.includes(count)) return;
+  await pushUneFois(r.business_id, "push_succes", `${r.business_id}:${mois}`, () => comptesGerants(r.business_id), "infos",
+    { titre: `${count}e réservation en ligne ce mois-ci ! 🎉`, texte: `Vos clients réservent tout seuls sur votre page. Continuez à partager votre lien.`, lien: "/espace" });
 }
 
 /** Rappels de la veille : rendez-vous de demain (heure de Paris) avec un e-mail client. */
@@ -163,7 +180,31 @@ export async function notifierPaiement(businessId: string, facture: { id: string
   }));
 }
 
+/** Gérant(s) du salon qui ont un compte (pour les notifications push). */
+async function comptesGerants(businessId: string): Promise<string[]> {
+  const { data } = await supabaseAdmin().from("members").select("user_id").eq("business_id", businessId).eq("role", "owner").eq("active", true).not("user_id", "is", null);
+  return (data ?? []).map((m) => m.user_id as string);
+}
+
+/** Push « une seule fois » pour un événement du salon (même journal que les e-mails). */
+async function pushUneFois(businessId: string, kind: string, cle: string, comptes: () => Promise<string[]>, pref: Pref | null, n: Notif) {
+  if (!pushActif()) return;
+  const { error } = await supabaseAdmin().from("email_log").insert({ kind, cle, business_id: businessId, destinataire: "push" });
+  if (error) { if (error.code !== "23505") console.error("email_log", kind, error.message); return; }
+  await pousser(await comptes(), pref, n);
+}
+
+// Pas de lien vers l'abonnement dans l'appli (règles Apple) : on renvoie vers le site, en texte.
+const PUSH_IMPAYE = {
+  echec: { titre: "Paiement refusé", texte: (m: string) => `Le prélèvement de ${m} n'est pas passé. Mettez à jour votre carte sur go-rdv.app pour éviter toute coupure.` },
+  j7: { titre: "Réservations en pause", texte: () => "Votre abonnement n'est toujours pas réglé : vos clients ne peuvent plus réserver en ligne. Mettez à jour votre carte sur go-rdv.app." },
+  j30: { titre: "Votre page est hors ligne", texte: () => "Sans paiement depuis 30 jours, votre page n'est plus visible. Mettez à jour votre carte sur go-rdv.app pour la remettre en ligne." },
+};
+
 export async function notifierImpaye(businessId: string, etape: "echec" | "j7" | "j30", cle: string, montant: number, origine: string) {
+  const p = PUSH_IMPAYE[etape];
+  await pushUneFois(businessId, `push_impaye_${etape}`, cle, () => comptesGerants(businessId), null,
+    { titre: p.titre, texte: p.texte(fmtPrice(montant)), lien: "/espace" }).catch((e) => console.error("push impayé", e));
   if (!notificationsActives()) return;
   const g = await gerant(businessId);
   if (!g) return;
