@@ -119,15 +119,16 @@ export async function notifierRdv(evt: Evenement, par: { id?: string; token?: st
 /** Notifications push de l'équipe : seulement pour ce que fait le client (le salon sait déjà ce qu'il a fait lui-même). */
 async function notifierTelephones(evt: Evenement, r: Ligne) {
   const qui = nomClient(r);
+  const avec = r.members?.first_name ? ` · avec ${r.members.first_name}` : "";
   const lien = `/espace/agenda?rdv=${r.id}&jour=${new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date(r.starts_at))}`;
   if (evt === "reservation" && r.status === "confirmed" && r.source === "web") {
-    await pushEquipe(r, "push_nouveau", r.id, "nouveau", { titre: "Nouveau rendez-vous", texte: `${qui}, ${quand(r.starts_at)} · ${r.service_title}`, lien });
+    await pushEquipe(r, "push_nouveau", r.id, "nouveau", { titre: "Nouveau rendez-vous", texte: `${qui}, ${quand(r.starts_at)} · ${r.service_title}${avec}`, lien });
     await petitSucces(r).catch((e) => console.error("push succès", e));
   }
   else if (evt === "annulation_client" && r.status === "cancelled")
-    await pushEquipe(r, "push_annulation", r.id, "annulation", { titre: "Rendez-vous annulé", texte: `${qui}, ${quand(r.starts_at)} · ${r.service_title}`, lien });
+    await pushEquipe(r, "push_annulation", r.id, "annulation", { titre: "Rendez-vous annulé", texte: `${qui}, ${quand(r.starts_at)} · ${r.service_title}${avec}`, lien });
   else if (evt === "deplacement_client" && r.status === "confirmed")
-    await pushEquipe(r, "push_deplacement", `${r.id}:${r.starts_at}`, "annulation", { titre: "Rendez-vous déplacé", texte: `${qui} : ${quand(r.starts_at)} · ${r.service_title}`, lien });
+    await pushEquipe(r, "push_deplacement", `${r.id}:${r.starts_at}`, "annulation", { titre: "Rendez-vous déplacé", texte: `${qui} : ${quand(r.starts_at)} · ${r.service_title}${avec}`, lien });
 }
 
 const PALIERS = [10, 25, 50, 100, 200];
