@@ -16,7 +16,7 @@ type Plugin = {
   register: () => Promise<void>;
   addListener: (evt: string, f: (x: unknown) => void) => Promise<Ecouteur>;
 };
-type Prefs = { nouveau: boolean; annulation: boolean };
+type Prefs = { nouveau: boolean; annulation: boolean; infos: boolean };
 
 const plugin = (): Plugin | null =>
   (typeof window !== "undefined" && (window as unknown as { Capacitor?: { Plugins?: { PushNotifications?: Plugin } } }).Capacitor?.Plugins?.PushNotifications) || null;
@@ -66,7 +66,7 @@ export function NotifsTelephone() {
     if (receive !== "granted") return;
     const token = localStorage.getItem(CLE);
     const r = await fetch(`/api/push/jeton${token ? `?token=${encodeURIComponent(token)}` : ""}`).then((x) => x.json()).catch(() => null);
-    setPrefs(r?.prefs ?? { nouveau: true, annulation: true });
+    setPrefs(r?.prefs ?? { nouveau: true, annulation: true, infos: true });
   };
   useEffect(() => {
     charger().catch((e) => { setEtat("absent"); setSouci(String((e as Error)?.message ?? e)); });
@@ -80,7 +80,7 @@ export function NotifsTelephone() {
     await charger();
   };
   const changer = async (k: keyof Prefs, v: boolean) => {
-    const suivant = { ...(prefs ?? { nouveau: true, annulation: true }), [k]: v };
+    const suivant = { ...(prefs ?? { nouveau: true, annulation: true, infos: true }), [k]: v };
     setPrefs(suivant);
     await fetch("/api/push/jeton", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: localStorage.getItem(CLE), prefs: suivant }) }).catch(() => undefined);
   };
@@ -105,6 +105,7 @@ export function NotifsTelephone() {
         <>
           {ligne("nouveau", "Nouveaux rendez-vous", "Une notification à chaque réservation en ligne")}
           {ligne("annulation", "Annulations et déplacements", "Quand un client annule ou change d'heure")}
+          {ligne("infos", "Conseils et nouveautés", "Les messages de l'équipe Go RDV")}
         </>
       ) : etat === "denied" ? (
         <p className="es-note">{t("Les notifications sont coupées. Pour les activer : Réglages de l'iPhone > Go RDV > Notifications.")}</p>

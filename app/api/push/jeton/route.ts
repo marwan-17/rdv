@@ -10,7 +10,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
  */
 const COOKIE_PUSH = "gordv_push";
 const JETON = /^[0-9a-fA-F]{32,200}$/;
-const DEFAUT = { nouveau: true, annulation: true };
+const DEFAUT = { nouveau: true, annulation: true, infos: true };
 
 async function compte() {
   const sb = await supabaseServer();
@@ -49,7 +49,7 @@ export async function PATCH(req: Request) {
   const corps = await req.json().catch(() => ({}));
   const token = String(corps.token ?? (await cookies()).get(COOKIE_PUSH)?.value ?? "");
   const p = corps.prefs ?? {};
-  const prefs = { nouveau: p.nouveau !== false, annulation: p.annulation !== false };
+  const prefs = { nouveau: p.nouveau !== false, annulation: p.annulation !== false, infos: p.infos !== false };
   const { data, error } = await supabaseAdmin().from("push_tokens").update({ prefs, updated_at: new Date().toISOString() }).eq("token", token).eq("user_id", uid).select("token");
   if (error || !data?.length) return NextResponse.json({ erreur: "NOT_FOUND" }, { status: 404 });
   return NextResponse.json({ ok: true, prefs });

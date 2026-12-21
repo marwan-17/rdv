@@ -63,7 +63,10 @@ export default async function Admin() {
         <div className="pile" style={{ gap: 20 }}>
           <div className="rang" style={{ justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 12 }}>
             <div className="pile serree"><span className="surtitre">Administration</span><TitreDegressif texte="Tableau de bord" /></div>
-            <a className="mini" href="/admin/statistiques">Statistiques de visite</a>
+            <div className="rang" style={{ gap: 8 }}>
+              <a className="mini" href="/admin/notifications">Notifications</a>
+              <a className="mini" href="/admin/statistiques">Statistiques de visite</a>
+            </div>
           </div>
           <div className="grille-admin">
             {chiffres.map(([l, v]) => <div key={l} className="carte"><span className="chiffre titre-l">{v}</span><br /><span className="legende">{l}</span></div>)}

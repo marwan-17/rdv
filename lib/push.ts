@@ -10,7 +10,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
  * APNS_SANDBOX=1 seulement pour une appli lancée depuis Xcode.
  */
 
-export type Pref = "nouveau" | "annulation";
+export type Pref = "nouveau" | "annulation" | "infos";
 export type Notif = { titre: string; texte: string; lien?: string };
 
 const equipe = () => process.env.APNS_TEAM_ID || "4Y96LW8QH5";
@@ -74,13 +74,13 @@ async function envoyerApple(tokens: string[], n: Notif): Promise<Reponse[]> {
 /** Jeton refusé pour de bon par Apple : appli désinstallée, ou jeton d'un autre environnement. */
 export const jetonMort = (r: Reponse) => r.statut === 410 || (r.statut === 400 && ["BadDeviceToken", "DeviceTokenNotForTopic"].includes(r.raison ?? ""));
 
-/** Envoie aux téléphones des comptes donnés qui ont laissé ce type d'alerte activé. */
-export async function pousser(userIds: string[], pref: Pref, n: Notif) {
+/** Envoie aux téléphones des comptes donnés qui ont laissé ce type d'alerte activé. Renvoie le nombre de téléphones touchés. */
+export async function pousser(userIds: string[], pref: Pref | null, n: Notif) {
   if (!pushActif() || !userIds.length) return 0;
   const admin = supabaseAdmin();
   const { data, error } = await admin.from("push_tokens").select("token, prefs").in("user_id", [...new Set(userIds)]).eq("plateforme", "ios");
   if (error) { console.error("push_tokens", error.message); return 0; }
-  const tokens = (data ?? []).filter((l) => (l.prefs as Record<string, boolean> | null)?.[pref] !== false).map((l) => l.token as string);
+  const tokens = (data ?? []).filter((l) => !pref || (l.prefs as Record<string, boolean> | null)?.[pref] !== false).map((l) => l.token as string);
   const reponses = await envoyerApple(tokens, n).catch((e) => { console.error("APNs", e); return [] as Reponse[]; });
   const morts = reponses.filter(jetonMort).map((r) => r.token);
   if (morts.length) await admin.from("push_tokens").delete().in("token", morts);
