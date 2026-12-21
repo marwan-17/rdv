@@ -93,6 +93,8 @@
 .s-demo { position: relative; overflow: hidden; background: linear-gradient(180deg, #fafaf9 0px, #0f0f10 120px, #26262a calc(100% - 200px), #fafaf9 100%); color: #0f0f10; }
 .s-demo-in { position: relative; max-width: 1280px; margin: 0 auto; padding: 84px 48px 76px; }
 .s-demo .dd-desk, .s-demo .dd-page { zoom: var(--zd, 1); }
+/* Pas de surbrillance rose au survol des zones cliquables du menu de la démo (demande marwan) */
+.s-demo #demo-dash .dd-hs:hover { background: transparent !important; box-shadow: none !important; }
 
 /* ---------- Faits ---------- */
 .s-faits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
