@@ -1486,3 +1486,6 @@ img { max-width: 100%; display: block; }
 .marque-accueil .surtitre { margin: 0; }
 .lien-logo { display: inline-flex; align-items: center; gap: 8px; }
 .es-marque { display: inline-flex; align-items: center; }
+
+/* Appli mobile Go RDV : la vue web occupe tout l'écran, on laisse la place à l'heure et à l'encoche. */
+html.appli body { padding-top: env(safe-area-inset-top); }

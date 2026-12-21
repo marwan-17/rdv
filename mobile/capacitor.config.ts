@@ -21,6 +21,8 @@ const config: CapacitorConfig = {
   server: {
     url: `${url}/espace`,
     cleartext: false,
+    // Sans ça, toute page hors de /espace (ex. /connexion) partait dans Safari.
+    allowNavigation: [new URL(url).host],
   },
   ios: {
     contentInset: "automatic",

@@ -24,7 +24,11 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const langue = await langueRequete();
   return (
-    <html lang={langue} className={`${funnelDisplay.variable} ${funnelSans.variable}`}>
+    <html lang={langue} className={`${funnelDisplay.variable} ${funnelSans.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Appli mobile (lib/appli.ts) : classe « appli » pour laisser la place à l'heure et à l'encoche. */}
+        <script dangerouslySetInnerHTML={{ __html: "if(navigator.userAgent.indexOf('GoRDVApp')>-1)document.documentElement.classList.add('appli')" }} />
+      </head>
       <body><FournisseurLangue langue={langue}>{children}</FournisseurLangue><Analytics /></body>
     </html>
   );
