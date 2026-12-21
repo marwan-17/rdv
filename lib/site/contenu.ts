@@ -190,13 +190,24 @@ export const COMPARAISONS: Comparaison[] = [
 
 /* ---------------------------------------------------------------- Blog */
 
-export type ArticleBlog = { slug: string; titre: string; extrait: string; categorie: string; date: string; dateIso: string; lecture: string };
+export type ArticleBlog = { slug: string; titre: string; extrait: string; categorie: string; date: string; dateIso: string; lecture: string; image: string; alt: string };
 
-/** Articles du blog, du plus récent au plus ancien. Ajouter un article = une ligne ici + son dossier app/(site)/blog/<slug>. */
+/** Image de couverture d'un article (1600 × 900, dans public/images/blog). */
+export const couvertureBlog = (slug: string) => `/images/blog/${slug}.jpg`;
+
+/** Articles du blog, du plus récent au plus ancien. */
 export const ARTICLES: ArticleBlog[] = [
-  { slug: "prix-logiciel-reservation-salon", titre: "Combien coûte un logiciel de réservation pour salon en 2027 ?", extrait: "Abonnement, commissions, frais de paiement : comment calculer le vrai prix avant de signer.", categorie: "Prix", date: "20 décembre 2026", dateIso: "2026-12-20", lecture: "4 min" },
-  { slug: "bouton-reserver-google", titre: "Comment ajouter un bouton Réserver sur sa fiche Google ?", extrait: "Étape par étape, en 5 minutes : votre lien de réservation sur Google Maps et dans la recherche.", categorie: "Google", date: "20 décembre 2026", dateIso: "2026-12-20", lecture: "3 min" },
+  { slug: "prix-planity", titre: "Prix de Planity en 2027 : combien ça coûte et comment le savoir ?", extrait: "Planity n’affiche pas ses tarifs. Ce qui est public, les questions à poser au conseiller et comment comparer.", categorie: "Prix", date: "21 décembre 2026", dateIso: "2026-12-21", lecture: "5 min", image: couvertureBlog("prix-planity"), alt: "Une étiquette de prix « Sur devis » à côté d’une étiquette « 19,99 € par mois »" },
+  { slug: "logiciel-reservation-gratuit-salon", titre: "Logiciel de réservation gratuit pour salon : où est le piège ?", extrait: "Commissions, options payantes, outils pas faits pour un salon : comment calculer ce que « gratuit » coûte vraiment sur un an.", categorie: "Prix", date: "21 décembre 2026", dateIso: "2026-12-21", lecture: "5 min", image: couvertureBlog("logiciel-reservation-gratuit-salon"), alt: "Une étiquette « 0 € » avec des petites lignes vues à la loupe" },
+  { slug: "rendez-vous-non-honores-salon", titre: "Rendez-vous non honorés : 7 façons d’en finir avec les lapins", extrait: "Rappel la veille, annulation en un clic, liste d’attente : les gestes simples qui remplissent le fauteuil.", categorie: "Gestion", date: "21 décembre 2026", dateIso: "2026-12-21", lecture: "6 min", image: couvertureBlog("rendez-vous-non-honores-salon"), alt: "Un créneau de l’agenda barré « Absent » à côté d’un e-mail de rappel" },
+  { slug: "changer-logiciel-reservation", titre: "Changer de logiciel de réservation sans perdre ses clients", extrait: "Le bon moment, les liens à remplacer partout et quoi dire à vos clients : le plan en 6 étapes.", categorie: "Gestion", date: "21 décembre 2026", dateIso: "2026-12-21", lecture: "5 min", image: couvertureBlog("changer-logiciel-reservation"), alt: "Un ancien lien de réservation barré, remplacé par un nouveau lien" },
+  { slug: "avis-google-salon", titre: "Comment obtenir plus d’avis Google pour son salon", extrait: "Le bon moment pour demander, le lien direct, et ce qui est interdit (et sanctionné) en France.", categorie: "Google", date: "21 décembre 2026", dateIso: "2026-12-21", lecture: "5 min", image: couvertureBlog("avis-google-salon"), alt: "Une carte d’avis Google avec cinq étoiles" },
+  { slug: "prix-logiciel-reservation-salon", titre: "Combien coûte un logiciel de réservation pour salon en 2027 ?", extrait: "Abonnement, commissions, frais de paiement : comment calculer le vrai prix avant de signer.", categorie: "Prix", date: "20 décembre 2026", dateIso: "2026-12-20", lecture: "4 min", image: couvertureBlog("prix-logiciel-reservation-salon"), alt: "Une calculette qui additionne abonnement, commissions et frais de paiement" },
+  { slug: "bouton-reserver-google", titre: "Comment ajouter un bouton Réserver sur sa fiche Google ?", extrait: "Étape par étape, en 5 minutes : votre lien de réservation sur Google Maps et dans la recherche.", categorie: "Google", date: "20 décembre 2026", dateIso: "2026-12-20", lecture: "3 min", image: couvertureBlog("bouton-reserver-google"), alt: "Une fiche Google sur téléphone avec un bouton « Réserver »" },
 ];
+
+/** Données d'un article par son slug (pour les pages d'article). */
+export const article = (slug: string) => ARTICLES.find((a) => a.slug === slug)!;
 
 /* ---------------------------------------------------------------- Pages (sitemap, plan du site, llms.txt) */
 

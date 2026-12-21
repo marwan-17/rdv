@@ -1,7 +1,8 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Faq, JsonLd, faqSchema } from "@/components/site/Commun";
 import { PiedNoir } from "@/components/site/PiedDePage";
-import { CONTACT, INSCRIPTION, MAJ, MAJ_ISO, SITE, type Cellule, type QR } from "@/lib/site/contenu";
+import { ARTICLES, CONTACT, INSCRIPTION, MAJ, MAJ_ISO, SITE, type Cellule, type QR } from "@/lib/site/contenu";
 
 export type Miette = { label: string; href?: string };
 
@@ -16,9 +17,10 @@ function filSchema(fil: Miette[], chemin: string) {
 
 /** Gabarit commun des pages SEO (maquette « Gabarit page SEO ») : fil d'Ariane, H1, réponse en une phrase, blocs, FAQ, bandeau. */
 export function Article({
-  chemin, fil, surtitre, titre, chapoFort, chapo, auteur = false, faq, schema = [], mention, bandeau = true, children,
+  chemin, fil, surtitre, titre, chapoFort, chapo, auteur = false, couverture, faq, schema = [], mention, bandeau = true, children,
 }: {
   chemin: string; fil: Miette[]; surtitre?: string; titre: string; chapoFort?: string; chapo?: ReactNode; auteur?: boolean;
+  couverture?: { src: string; alt: string };
   faq?: QR[]; schema?: unknown[]; mention?: ReactNode; bandeau?: boolean | { titre: string; texte: string }; children?: ReactNode;
 }) {
   const donnees = [filSchema(fil, chemin), ...(faq?.length ? [faqSchema(faq)] : []), ...schema];
@@ -41,6 +43,12 @@ export function Article({
             <div className="s-auteur"><span className="ini" aria-hidden="true">M</span><span>Par <b>Marwan</b>, fondateur de Go RDV · Mis à jour le <time dateTime={MAJ_ISO}>{MAJ}</time></span></div>
           ) : null}
         </header>
+        {couverture ? (
+          <figure className="s-couverture">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={couverture.src} alt={couverture.alt} width={1600} height={900} fetchPriority="high" />
+          </figure>
+        ) : null}
         {children}
         {faq?.length ? (
           <Bloc titre="Questions fréquentes"><Faq faq={faq} className="s-faq-article" /></Bloc>
@@ -105,6 +113,17 @@ export function DeuxChoix({ nous, eux, nom }: { nous: string[]; eux: string[]; n
   );
 }
 
+/** Image dans le texte d'un article (illustration 1200 × 750, légende facultative). */
+export function Figure({ src, alt, legende }: { src: string; alt: string; legende?: string }) {
+  return (
+    <figure className="s-figure">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} width={1200} height={750} loading="lazy" />
+      {legende ? <figcaption>{legende}</figcaption> : null}
+    </figure>
+  );
+}
+
 export function Etapes({ etapes }: { etapes: string[] }) {
   return <ol className="s-liste">{etapes.map((e) => <li key={e}>{e}</li>)}</ol>;
 }
@@ -123,11 +142,21 @@ export function CartesLiens({ liens }: { liens: { titre: string; texte: string; 
   );
 }
 
-export function articleSchema(titre: string, chemin: string, description: string) {
+export function articleSchema(titre: string, chemin: string, description: string, options: { image?: string; publie?: string } = {}) {
   return {
     "@context": "https://schema.org", "@type": "Article", headline: titre, description, inLanguage: "fr-FR",
-    datePublished: "2026-12-20", dateModified: MAJ_ISO, mainEntityOfPage: `${SITE}${chemin}`,
+    datePublished: options.publie ?? "2026-12-20", dateModified: MAJ_ISO, mainEntityOfPage: `${SITE}${chemin}`,
+    ...(options.image ? { image: `${SITE}${options.image}` } : {}),
     author: { "@type": "Person", name: "Marwan", jobTitle: "Fondateur de Go RDV" },
     publisher: { "@type": "Organization", name: "Go RDV", url: SITE },
+  };
+}
+
+/** Métadonnées d'un article du blog : titre, description, adresse canonique et image de partage (couverture). */
+export function metaArticle(slug: string, titre: string, description: string): Metadata {
+  const a = ARTICLES.find((x) => x.slug === slug)!;
+  return {
+    title: { absolute: titre }, description, alternates: { canonical: `/blog/${slug}` },
+    openGraph: { siteName: "Go RDV", locale: "fr_FR", type: "article", title: titre, description, publishedTime: a.dateIso, images: [{ url: a.image, width: 1600, height: 900, alt: a.alt }] },
   };
 }

@@ -4,22 +4,24 @@ import { ARTICLES, SITE } from "@/lib/site/contenu";
 
 export const metadata: Metadata = {
   title: "Blog : gérer ses rendez-vous en salon",
-  description: "Les articles de Go RDV pour les gérants de salon : prix des logiciels de réservation, fiche Google, rappels, absences. Des réponses courtes et concrètes.",
+  description: "Les articles de Go RDV pour les gérants de salon : prix des logiciels de réservation, Planity, avis et fiche Google, rendez-vous non honorés. Des réponses courtes et concrètes.",
   alternates: { canonical: "/blog" },
 };
 
 export default function Blog() {
   const schema = {
     "@context": "https://schema.org", "@type": "Blog", name: "Le blog Go RDV", url: `${SITE}/blog`, inLanguage: "fr-FR",
-    blogPost: ARTICLES.map((a) => ({ "@type": "BlogPosting", headline: a.titre, url: `${SITE}/blog/${a.slug}`, datePublished: a.dateIso, author: { "@type": "Person", name: "Marwan" } })),
+    blogPost: ARTICLES.map((a) => ({ "@type": "BlogPosting", headline: a.titre, url: `${SITE}/blog/${a.slug}`, datePublished: a.dateIso, image: `${SITE}${a.image}`, author: { "@type": "Person", name: "Marwan" } })),
   };
   return (
     <Article chemin="/blog" fil={[{ label: "Blog" }]} surtitre="Le blog Go RDV" titre="Gérer ses rendez-vous, simplement."
-      chapo="Des réponses courtes aux questions que se posent les gérants de salon : prix, fiche Google, rappels, absences." schema={[schema]}>
+      chapo="Des réponses courtes aux questions que se posent les gérants de salon : prix, avis Google, rendez-vous non honorés, changement de logiciel." schema={[schema]}>
       <Bloc titre={`Tous les articles (${ARTICLES.length})`}>
         <div className="s-blog">
           {ARTICLES.map((a) => (
             <a key={a.slug} href={`/blog/${a.slug}`} className="s-billet">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="img" src={a.image} alt="" width={1600} height={900} loading="lazy" />
               <span className="meta"><span className="s-pastille">{a.categorie}</span><time dateTime={a.dateIso}>{a.date}</time><span>· {a.lecture} de lecture</span></span>
               <span className="t">{a.titre}</span>
               <span className="d">{a.extrait}</span>
