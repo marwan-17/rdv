@@ -528,7 +528,9 @@ function Equipe({ retour }: { retour: string }) {
   return (
     <div className="pile colonne-reglage">
       <Entete titre="Votre équipe." retour={retour}
-        intro={t("Chacun a son agenda et ses horaires. Invitez vos barbiers par e-mail : ils se connectent sans mot de passe et ne voient que leurs rendez-vous. Jusqu'à 3 barbiers : {p1} / mois ; dès le 4e : {p2} / mois.", { p1: fmtPrice(1999), p2: fmtPrice(2999) })} />
+        intro={appli // pas de prix dans l'appli (règle Apple 3.1.1)
+          ? t("Chacun a son agenda et ses horaires. Invitez vos barbiers par e-mail : ils se connectent sans mot de passe et ne voient que leurs rendez-vous.")
+          : t("Chacun a son agenda et ses horaires. Invitez vos barbiers par e-mail : ils se connectent sans mot de passe et ne voient que leurs rendez-vous. Jusqu'à 3 barbiers : {p1} / mois ; dès le 4e : {p2} / mois.", { p1: fmtPrice(1999), p2: fmtPrice(2999) })} />
       <div className="es-equipe">
         {ctx.membres.map((m) => {
           const [txt, couleur] = etat(m);

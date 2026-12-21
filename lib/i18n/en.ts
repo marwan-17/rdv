@@ -126,6 +126,7 @@ const d: Record<string, string> = {
   "Cette personne a déjà rejoint l'équipe.": "This person has already joined the team.",
   "Cette semaine": "This week",
   "Chacun a son agenda et ses horaires. Invitez vos barbiers par e-mail : ils se connectent sans mot de passe et ne voient que leurs rendez-vous. Jusqu'à 3 barbiers : {p1} / mois ; dès le 4e : {p2} / mois.": "Everyone has their own calendar and hours. Invite your team by email: they sign in without a password and only see their own bookings. Up to 3 people: {p1} / month; from the 4th: {p2} / month.",
+  "Chacun a son agenda et ses horaires. Invitez vos barbiers par e-mail : ils se connectent sans mot de passe et ne voient que leurs rendez-vous.": "Everyone has their own calendar and hours. Invite your team by email: they sign in without a password and only see their own bookings.",
   "Chacun son agenda.": "Everyone has their own calendar.",
   "Changer d'adresse": "Change address",
   "Changer d'horaire": "Change time",
