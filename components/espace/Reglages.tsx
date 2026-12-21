@@ -16,8 +16,9 @@ import { useEspace } from "./Contexte";
 import { t, locale } from "@/lib/i18n";
 import { fmtPrice } from "@/lib/time";
 import { EditeurSemaine, lignesDepuisSemaine } from "./EditeurSemaine";
+import { SupprimerCompte } from "@/components/compte/SupprimerCompte";
 
-export const SECTIONS = ["horaires", "fermetures", "prestations", "equipe", "infos", "alertes", "regles", "abonnement", "profil", "mes-horaires", "absences"] as const;
+export const SECTIONS = ["horaires", "fermetures", "prestations", "equipe", "infos", "alertes", "regles", "abonnement", "profil", "mes-horaires", "absences", "compte"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 /* ---------- Enregistrement automatique ---------- */
@@ -44,7 +45,7 @@ function Entete({ titre, intro, retour }: { titre: string; intro?: ReactNode; re
 
 /* ---------- Liste des réglages ---------- */
 export function Reglages({ section, sousSection }: { section: Section | null; sousSection?: string }) {
-  const { ctx, lien } = useEspace();
+  const { ctx, lien, appli } = useEspace();
   const retour = lien("reglages");
   const defaut: Section = ctx.gerant ? "horaires" : "profil";
   const ouverte = section ?? defaut;
@@ -60,7 +61,8 @@ export function Reglages({ section, sousSection }: { section: Section | null; so
       case "infos": return <Infos {...props} />;
       case "alertes": return <Alertes {...props} />;
       case "regles": return <Regles {...props} />;
-      case "abonnement": return <Abonnement {...props} />;
+      case "abonnement": return appli ? <AbonnementAppli {...props} /> : <Abonnement {...props} />;
+      case "compte": return <MonCompte {...props} />;
       case "profil": return <Profil {...props} />;
     }
   })();
@@ -93,7 +95,8 @@ export function Reglages({ section, sousSection }: { section: Section | null; so
           </Groupe>
           <Groupe titre="Compte">
             <Item actif={actif} href={lien("reglages/alertes")} titre="Alertes" detail={alertes} />
-            <Item actif={actif} href={lien("reglages/abonnement")} titre="Abonnement" detail={`${fmtPrice(n >= 4 ? 2999 : 1999)} ${t("/ mois")}`} />
+            {!appli ? <Item actif={actif} href={lien("reglages/abonnement")} titre="Abonnement" detail={`${fmtPrice(n >= 4 ? 2999 : 1999)} ${t("/ mois")}`} /> : null}
+            <Item actif={actif} href={lien("reglages/compte")} titre="Mon compte" />
             <Deconnexion />
           </Groupe>
         </>
@@ -106,6 +109,7 @@ export function Reglages({ section, sousSection }: { section: Section | null; so
           </Groupe>
           <Groupe titre="Compte">
             <Item actif={actif} href={lien("reglages/alertes")} titre="Alertes" detail={alertes} />
+            <Item actif={actif} href={lien("reglages/compte")} titre="Mon compte" />
             <Deconnexion />
           </Groupe>
           <p className="es-info gris es-verrou"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg><span>{t("Horaires du salon, prestations, équipe et abonnement sont gérés par {nom}.", { nom: ctx.membres.find((m) => m.role === "owner")?.first_name ?? t("le gérant") })}</span></p>
@@ -482,7 +486,7 @@ function Prestations({ retour }: { retour: string }) {
 
 /* ---------- Équipe ---------- */
 function Equipe({ retour }: { retour: string }) {
-  const { ctx, api, setCtx, lien } = useEspace();
+  const { ctx, api, setCtx, lien, appli } = useEspace();
   const { enregistrer, pied } = useAuto();
   const [emails, setEmails] = useState<Record<string, string>>(() => Object.fromEntries(ctx.membres.map((m) => [m.id, m.email ?? ""])));
   const [nouveau, setNouveau] = useState<{ prenom: string; email: string } | null>(null);
@@ -508,6 +512,7 @@ function Equipe({ retour }: { retour: string }) {
 
   async function ajouter() {
     if (!nouveau?.prenom.trim()) return setErreur(t("Indiquez le prénom."));
+    if (n + 1 === 4 && appli) return setErreur(t("Pour passer à 4 personnes ou plus, ajoutez-la depuis go-rdv.app sur votre navigateur."));
     if (n + 1 === 4 && !confirmer) return setConfirmer(true);
     setConfirmer(false); setErreur("");
     await enregistrer(async () => {
@@ -765,6 +770,31 @@ function Profil({ retour }: { retour: string }) {
         <div><dt>{t("Salon")}</dt><dd>{ctx.salon.name}</dd></div>
       </dl>
       <p className="legende" style={{ margin: 0 }}>{t("Pour changer votre prénom affiché aux clients, demandez à {nom}.", { nom: ctx.membres.find((m) => m.role === "owner")?.first_name ?? t("votre gérant") })}</p>
+    </div>
+  );
+}
+
+/* ---------- Mon compte (e-mail, déconnexion, suppression) ---------- */
+function MonCompte({ retour }: { retour: string }) {
+  const { ctx, demo } = useEspace();
+  return (
+    <div className="pile colonne-reglage">
+      <Entete titre="Mon compte." retour={retour} />
+      <dl className="recap" style={{ margin: 0 }}>
+        <div><dt>{t("E-mail")}</dt><dd>{ctx.moi.email}</dd></div>
+        <div><dt>{t("Salon")}</dt><dd>{ctx.salon.name}</dd></div>
+      </dl>
+      {demo ? <p className="es-note">{t("Démo : la suppression du compte est désactivée.")}</p> : <SupprimerCompte gerant={ctx.gerant} nomSalon={ctx.salon.name} />}
+    </div>
+  );
+}
+
+/* Dans l'appli mobile : pas de paiement ni de prix (règles Apple), on renvoie au site sans lien. */
+function AbonnementAppli({ retour }: { retour: string }) {
+  return (
+    <div className="pile colonne-reglage">
+      <Entete titre="Abonnement." retour={retour} />
+      <p className="es-note">{t("Votre abonnement se gère sur go-rdv.app, depuis votre navigateur.")}</p>
     </div>
   );
 }

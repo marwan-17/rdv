@@ -34,6 +34,9 @@ export async function enregistrerAbonnement(s: Abonnement, businessId?: string) 
     b = data?.business_id;
   }
   if (!b) return;
+  // Salon supprimé avec le compte du gérant (/api/compte/supprimer) : rien à recopier.
+  const { data: existe } = await admin.from("businesses").select("id").eq("id", b).maybeSingle();
+  if (!existe) return;
   const avant = await lireBilling(b);
   const impaye = s.status === "past_due" || s.status === "unpaid";
   const ligne = {

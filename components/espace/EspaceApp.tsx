@@ -10,8 +10,8 @@ import { MaPage } from "./MaPage";
 import { Reglages, SECTIONS, type Section } from "./Reglages";
 
 /** Espace du gérant ou du barbier : une seule appli, la vue vient de l'adresse. */
-export function EspaceApp({ initial, demo = false, base, suffixe = "", chemin, bandeau }: {
-  initial: Contexte; demo?: boolean; base: string; suffixe?: string; chemin: string[]; bandeau?: ReactNode;
+export function EspaceApp({ initial, demo = false, base, suffixe = "", chemin, bandeau, appli = false }: {
+  initial: Contexte; demo?: boolean; base: string; suffixe?: string; chemin: string[]; bandeau?: ReactNode; appli?: boolean;
 }) {
   // Navigation instantanée : les liens internes changent la vue sans recharger la page
   // (avant, chaque onglet rechargeait tout depuis le serveur, d'où la barre d'onglets peu fluide).
@@ -41,7 +41,7 @@ export function EspaceApp({ initial, demo = false, base, suffixe = "", chemin, b
     : premier === "page" ? "page" : premier === "reglages" ? "reglages" : "accueil";
   const sec = SECTIONS.includes(section as Section) ? (section as Section) : null;
   return (
-    <EspaceProvider initial={initial} demo={demo} base={base} suffixe={suffixe}>
+    <EspaceProvider initial={initial} demo={demo} base={base} suffixe={suffixe} appli={appli}>
       {bandeau}
       <Cadre vue={vue} sousPage={vue === "reglages" && Boolean(sec)} cle={[vue, sec, sous].filter(Boolean).join("/")}>
         {vue === "accueil" ? <Accueil /> : null}

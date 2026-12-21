@@ -25,7 +25,7 @@ function formulaire(obj: Record<string, unknown>, prefixe = "", out = new URLSea
   return out;
 }
 
-export async function stripe<T = Record<string, unknown>>(chemin: string, params?: Record<string, unknown>, methode?: "GET" | "POST"): Promise<T> {
+export async function stripe<T = Record<string, unknown>>(chemin: string, params?: Record<string, unknown>, methode?: "GET" | "POST" | "DELETE"): Promise<T> {
   const m = methode ?? (params ? "POST" : "GET");
   const corps = params ? formulaire(params) : undefined;
   const url = `https://api.stripe.com/v1/${chemin}${m === "GET" && corps ? `?${corps}` : ""}`;

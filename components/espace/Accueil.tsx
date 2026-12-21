@@ -10,7 +10,7 @@ import { FicheRdv, Planifier } from "./FicheRdv";
 
 /** Accueil : le prochain client et la journée en un coup d'œil. */
 export function Accueil() {
-  const { ctx, api, lien } = useEspace();
+  const { ctx, api, lien, appli } = useEspace();
   const [rdv, setRdv] = useState<Rdv[] | null>(null);
   const [ouvert, setOuvert] = useState<Rdv | null>(null);
   const [planifier, setPlanifier] = useState(false);
@@ -55,10 +55,17 @@ export function Accueil() {
       </div>
 
       {ctx.gerant && ctx.abonnement && ctx.abonnement.etat !== "ok" && ctx.abonnement.status !== "offert" ? (
+        appli ? (
+          <p className="message erreur" style={{ margin: 0 }}>
+            {ctx.abonnement.etat === "relance" ? t("Le dernier paiement n'est pas passé. Mettez à jour votre carte sur go-rdv.app depuis votre navigateur.")
+              : t("Réservation en ligne fermée. Rendez-vous sur go-rdv.app depuis votre navigateur. Vos rendez-vous restent visibles ici.")}
+          </p>
+        ) : (
         <a className="message erreur" href={lien("reglages/abonnement")} style={{ textDecoration: "none" }}>
           {ctx.abonnement.etat === "relance" ? t("Le dernier paiement n'est pas passé. Mettez à jour votre carte avant la fermeture des réservations.") + " ›"
             : t("Réservation en ligne fermée : abonnement à régler. Vos rendez-vous restent visibles ici.") + " ›"}
         </a>
+        )
       ) : null}
 
       <div className="es-tableau">
