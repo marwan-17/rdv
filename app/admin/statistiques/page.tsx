@@ -47,7 +47,7 @@ export default async function Statistiques({ searchParams }: { searchParams: Pro
   if (!jetonPresent()) erreur = "Il manque la variable VERCEL_ANALYTICS_TOKEN dans Vercel : les chiffres s'afficheront dès qu'elle sera ajoutée.";
   else {
     try { stats = await statistiques(jours); }
-    catch { erreur = "Vercel n'a pas répondu. Réessayez dans un instant."; }
+    catch (e) { erreur = `Vercel n'a pas répondu (${e instanceof Error ? e.message : "erreur inconnue"}).`; }
   }
   const jour = (d: string) => new Date(d).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit" });
   const maxJour = Math.max(1, ...(stats?.parJour ?? []).map((l) => l.vues));
