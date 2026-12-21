@@ -1,0 +1,214 @@
+import { METIERS } from "@/lib/metiers";
+
+/** Adresse canonique du site (sitemap, liens canoniques, données structurées). */
+export const SITE = "https://go-rdv.app";
+export const MAJ = "21 décembre 2026";
+export const MAJ_ISO = "2026-12-21";
+export const RELEVE = "20 décembre 2026";
+export const CONTACT = "contact@go-rdv.app";
+export const INSCRIPTION = "/connexion";
+
+export type QR = { q: string; r: string };
+
+/** FAQ de l'accueil (reprise en FAQPage). */
+export const FAQ_ACCUEIL: QR[] = [
+  { q: "Combien coûte Go RDV ?", r: "Go RDV coûte 19,99 € par mois de 1 à 3 personnes, et 29,99 € par mois dès la 4e. Sans engagement et sans commission sur vos rendez-vous. TVA non applicable." },
+  { q: "Y a-t-il un engagement ?", r: "Non. Vous résiliez en ligne depuis votre espace, en 2 clics. L’abonnement s’arrête à la fin du mois déjà payé, sans lettre ni frais." },
+  { q: "Mes clients doivent-ils créer un compte ou installer une appli ?", r: "Non. Ils réservent sur votre page, depuis leur téléphone ou leur ordinateur, avec leur prénom, leur téléphone et leur e-mail. Ni compte, ni mot de passe, ni appli." },
+  { q: "Combien de temps pour mettre ma page en ligne ?", r: "Quelques minutes. Vous choisissez votre métier (les prestations sont déjà prêtes), vous posez vos horaires et votre équipe, vous payez le premier mois et votre page est publiée." },
+  { q: "Comment mes clients trouvent-ils ma page ?", r: "Par votre lien, par exemple go-rdv.app/votre-salon : sur votre fiche Google (lien de réservation), en bio Instagram ou en QR code au comptoir. Go RDV n’est pas une place de marché : vos clients viennent de vos liens." },
+  { q: "Mes clients reçoivent-ils un rappel ?", r: "Oui. Ils reçoivent une confirmation par e-mail tout de suite, puis un rappel la veille, avec un lien pour déplacer ou annuler leur rendez-vous." },
+  { q: "Je peux gérer toute mon équipe ?", r: "Oui. Chaque membre a son agenda, ses horaires et son propre lien de réservation. Vous l’invitez par e-mail, il se connecte sans mot de passe. De 1 à 3 personnes : 19,99 € ; dès 4 : 29,99 €, le passage se fait tout seul." },
+  { q: "Quelle différence avec Planity ?", r: "Planity est une place de marché avec caisse et paiement, sur devis. Go RDV fait une seule chose : votre page de réservation, à prix affiché (19,99 € par mois), sans engagement, et vos clients réservent sans compte." },
+];
+
+/* ---------------------------------------------------------------- Métiers */
+
+export type MetierSite = {
+  slug: string;       // URL : /barbier
+  cle: string;        // clé dans lib/metiers.ts (prestations pré-remplies)
+  nom: string;        // « Barbier »
+  pour: string;       // surtitre « Pour les barbiers »
+  h1: string;
+  title: string;      // balise <title>
+  qui: string;        // « barbiers » (phrase d'intro)
+  unSeul: string;     // « un barbier seul »
+  pense: { titre: string; texte: string };
+};
+
+export const METIERS_SITE: MetierSite[] = [
+  { slug: "barbier", cle: "barbier", nom: "Barbier", pour: "Pour les barbiers", h1: "Logiciel de réservation pour barbier.", title: "Logiciel de réservation pour barbier · 19,99 €/mois", qui: "barbiers", unSeul: "un barbier seul",
+    pense: { titre: "Pensé pour votre barbier", texte: "Chaque barbier a son agenda et son lien : vos clients choisissent « avec Yanis » ou « peu importe »." } },
+  { slug: "coiffeur", cle: "coiffure", nom: "Coiffeur", pour: "Pour les salons de coiffure", h1: "Logiciel de réservation pour salon de coiffure.", title: "Logiciel de réservation pour salon de coiffure · 19,99 €/mois", qui: "salons de coiffure", unSeul: "un coiffeur seul",
+    pense: { titre: "Pensé pour votre salon de coiffure", texte: "Les durées sont différentes pour une coupe et une couleur : les créneaux se calculent tout seuls." } },
+  { slug: "institut-de-beaute", cle: "beaute", nom: "Institut et onglerie", pour: "Pour les instituts et ongleries", h1: "Logiciel de réservation pour institut et onglerie.", title: "Logiciel de réservation pour institut de beauté et onglerie", qui: "instituts et ongleries", unSeul: "une esthéticienne seule",
+    pense: { titre: "Pensé pour votre institut", texte: "Soins, épilations, poses : chaque prestation a sa durée, vos clientes réservent la bonne." } },
+  { slug: "sante-bien-etre", cle: "sante", nom: "Santé et bien-être", pour: "Pour les praticiens", h1: "Prise de rendez-vous en ligne pour praticien.", title: "Prise de rendez-vous en ligne pour praticien bien-être", qui: "praticiens", unSeul: "un praticien seul",
+    pense: { titre: "Pensé pour votre cabinet", texte: "Ostéopathe, masseur, sophrologue : une page simple pour vos patients, sans compte à créer." } },
+  { slug: "coach-sportif", cle: "coach", nom: "Coach sportif", pour: "Pour les coachs sportifs", h1: "Réservation de séances pour coach sportif.", title: "Logiciel de réservation pour coach sportif · 19,99 €/mois", qui: "coachs sportifs", unSeul: "un coach seul",
+    pense: { titre: "Pensé pour votre studio", texte: "Séance découverte gratuite, séance individuelle : vos clients réservent leur créneau." } },
+];
+
+export function prestationsMetier(cle: string) {
+  return (METIERS.find((m) => m.cle === cle)?.prestations ?? []).map((p) => ({
+    titre: p.title,
+    duree: p.duration_min < 60 ? `${p.duration_min} min` : `${Math.floor(p.duration_min / 60)} h${p.duration_min % 60 ? ` ${p.duration_min % 60}` : ""}`,
+    prix: p.price_cents === null ? "À fixer" : p.price_cents === 0 ? "Gratuit" : `${(p.price_cents / 100).toLocaleString("fr-FR")} €`,
+  }));
+}
+
+/* ---------------------------------------------------------------- Villes */
+
+export type Ville = { slug: string; nom: string; dans: string; region: string; quartiers: string[] };
+
+/** Les 15 plus grandes villes de France (pages « logiciel de rendez-vous à … », pour les gérants). */
+export const VILLES: Ville[] = [
+  { slug: "paris", nom: "Paris", dans: "à Paris", region: "Île-de-France", quartiers: ["le Marais", "Montmartre", "Belleville", "le Quartier latin", "Batignolles"] },
+  { slug: "marseille", nom: "Marseille", dans: "à Marseille", region: "Provence-Alpes-Côte d’Azur", quartiers: ["le Vieux-Port", "le Panier", "Castellane", "la Joliette", "Endoume"] },
+  { slug: "lyon", nom: "Lyon", dans: "à Lyon", region: "Auvergne-Rhône-Alpes", quartiers: ["la Presqu’île", "la Croix-Rousse", "la Part-Dieu", "le Vieux Lyon", "la Guillotière"] },
+  { slug: "toulouse", nom: "Toulouse", dans: "à Toulouse", region: "Occitanie", quartiers: ["le Capitole", "Saint-Cyprien", "les Carmes", "Compans-Caffarelli", "Saint-Michel"] },
+  { slug: "nice", nom: "Nice", dans: "à Nice", region: "Provence-Alpes-Côte d’Azur", quartiers: ["le Vieux-Nice", "Jean-Médecin", "le Port", "Cimiez", "la Libération"] },
+  { slug: "nantes", nom: "Nantes", dans: "à Nantes", region: "Pays de la Loire", quartiers: ["Bouffay", "Graslin", "l’île de Nantes", "Chantenay", "Doulon"] },
+  { slug: "montpellier", nom: "Montpellier", dans: "à Montpellier", region: "Occitanie", quartiers: ["l’Écusson", "Antigone", "Port Marianne", "Beaux-Arts", "les Arceaux"] },
+  { slug: "strasbourg", nom: "Strasbourg", dans: "à Strasbourg", region: "Grand Est", quartiers: ["la Grande Île", "la Petite France", "la Krutenau", "la Neustadt", "la Robertsau"] },
+  { slug: "bordeaux", nom: "Bordeaux", dans: "à Bordeaux", region: "Nouvelle-Aquitaine", quartiers: ["Saint-Pierre", "les Chartrons", "Saint-Michel", "la Bastide", "Caudéran"] },
+  { slug: "lille", nom: "Lille", dans: "à Lille", region: "Hauts-de-France", quartiers: ["le Vieux-Lille", "Wazemmes", "Vauban", "Moulins", "Fives"] },
+  { slug: "rennes", nom: "Rennes", dans: "à Rennes", region: "Bretagne", quartiers: ["le centre historique", "Thabor", "Sainte-Thérèse", "Cleunay", "Villejean"] },
+  { slug: "toulon", nom: "Toulon", dans: "à Toulon", region: "Provence-Alpes-Côte d’Azur", quartiers: ["la Haute Ville", "le Mourillon", "Saint-Jean-du-Var", "le Pont-du-Las", "la Rode"] },
+  { slug: "reims", nom: "Reims", dans: "à Reims", region: "Grand Est", quartiers: ["le centre-ville", "Clairmarais", "Saint-Remi", "Courlancy", "les Halles du Boulingrin"] },
+  { slug: "saint-etienne", nom: "Saint-Étienne", dans: "à Saint-Étienne", region: "Auvergne-Rhône-Alpes", quartiers: ["Jacquard", "Bellevue", "Carnot", "Saint-Roch", "Fauriel"] },
+  { slug: "le-havre", nom: "Le Havre", dans: "au Havre", region: "Normandie", quartiers: ["le centre reconstruit", "Saint-François", "Sanvic", "Graville", "les Docks"] },
+];
+
+/* ---------------------------------------------------------------- Comparaisons */
+
+export type Cellule = string | { oui: string } | { non: string };
+export type Comparaison = {
+  slug: string; nom: string; title: string; h1: string; chapoFort: string; chapo: string;
+  lignes: [string, Cellule, Cellule][];
+  noteReleve: string;
+  nous: string[]; eux: string[];
+  migration: string[];
+  faq: QR[];
+  description: string;
+};
+
+const ALT_NOUS = ["vous voulez un prix fixe et affiché, sans devis", "vous avez déjà vos clients (Google, Instagram, bouche-à-oreille)", "vous voulez pouvoir arrêter quand vous voulez", "vos clients n’aiment pas créer de compte"];
+
+export const COMPARAISONS: Comparaison[] = [
+  {
+    slug: "alternative-planity", nom: "Planity", title: "Alternative à Planity : Go RDV, prix affiché", h1: "Alternative à Planity : Go RDV, à prix affiché.",
+    description: "Go RDV coûte 19,99 € par mois, sans engagement, et vos clients réservent sans compte. Planity ne publie pas ses tarifs. Le comparatif honnête.",
+    chapoFort: "Go RDV coûte 19,99 € par mois, sans engagement, et vos clients réservent sans créer de compte.",
+    chapo: "Planity ne publie pas ses tarifs. Il est fait pour les salons qui veulent une place de marché, une caisse et le paiement ; Go RDV, pour ceux qui veulent seulement leur page de réservation, simplement.",
+    lignes: [
+      ["Prix", "19,99 € / mois (1 à 3 personnes), 29,99 € dès 4", "Non publié, sur devis"],
+      ["Engagement", "Sans engagement", "Selon votre contrat (non publié)"],
+      ["Résiliation", "En ligne, en 2 clics", "Selon votre contrat"],
+      ["Compte client pour réserver", { oui: "Non, le client réserve sans compte" }, { non: "Oui, compte Planity" }],
+      ["Rappels", "E-mail la veille", "SMS et e-mail"],
+      ["Place de marché (nouveaux clients)", { non: "Non, vos clients viennent de vos liens" }, { oui: "Oui, appli et site Planity" }],
+      ["Caisse et paiement", { non: "Non" }, { oui: "Oui" }],
+      ["Mise en place", "Seul, en quelques minutes", "Avec un conseiller"],
+    ],
+    noteReleve: `Informations Planity relevées sur planity.com le ${RELEVE}.`,
+    nous: ALT_NOUS,
+    eux: ["vous voulez être visible sur une place de marché", "vous avez besoin d’une caisse et du paiement en ligne", "vous voulez des rappels par SMS", "un accompagnement par un conseiller vous rassure"],
+    migration: ["Créez votre page Go RDV : métier, horaires, prestations.", "Remplacez le lien de réservation sur votre fiche Google et votre bio Instagram.", "Résiliez Planity selon votre contrat, une fois vos derniers rendez-vous passés."],
+    faq: [
+      { q: "Planity est-il payant ?", r: "Oui. Planity ne publie pas ses tarifs : le prix se fixe sur devis avec un conseiller." },
+      { q: "Peut-on passer de Planity à Go RDV ?", r: "Oui. Vous créez votre page Go RDV, vous remplacez le lien de réservation sur votre fiche Google et votre Instagram, puis vous résiliez Planity selon votre contrat." },
+      { q: "Go RDV prend-il une commission ?", r: "Non. Vous payez 19,99 € ou 29,99 € par mois, quel que soit le nombre de rendez-vous." },
+      { q: "Mes clients doivent-ils télécharger une appli ?", r: "Non. Ils réservent sur votre page, depuis leur téléphone ou leur ordinateur, sans compte." },
+    ],
+  },
+  {
+    slug: "alternative-booksy", nom: "Booksy", title: "Alternative à Booksy : Go RDV à 19,99 €/mois", h1: "Alternative à Booksy : Go RDV.",
+    description: "Go RDV coûte 19,99 € par mois, sans engagement ni commission. Booksy coûte 59 € HT par mois et fait plus de choses. Le comparatif.",
+    chapoFort: "Go RDV coûte 19,99 € par mois, sans engagement ni commission, et vos clients réservent sans compte.",
+    chapo: "Booksy coûte 59 € HT par mois et fait plus de choses : place de marché, paiements, marketing.",
+    lignes: [
+      ["Prix", "19,99 € / mois (1 à 3 personnes)", "59 € HT / mois + 10 € HT par membre"],
+      ["Engagement", "Non", "Non (selon Booksy)"],
+      ["Commission nouveaux clients", "Non", "Non (selon Booksy)"],
+      ["Place de marché", { non: "Non" }, { oui: "Oui, appli Booksy" }],
+      ["Paiement en ligne", { non: "Non" }, { oui: "Oui, avec frais par transaction" }],
+      ["Compte client pour réserver", { oui: "Non, le client réserve sans compte" }, "Via l’appli ou le site Booksy"],
+    ],
+    noteReleve: `Informations Booksy relevées sur biz.booksy.com le ${RELEVE}.`,
+    nous: ALT_NOUS,
+    eux: ["vous voulez être visible dans l’appli Booksy", "vous voulez encaisser en ligne", "vous voulez des outils marketing intégrés"],
+    migration: ["Créez votre page Go RDV : métier, horaires, prestations.", "Remplacez le lien Booksy sur votre fiche Google et votre Instagram.", "Annulez Booksy une fois vos derniers rendez-vous passés."],
+    faq: [
+      { q: "Booksy est-il sans engagement ?", r: "D’après sa page tarifs, oui : l’abonnement Booksy est mensuel et annulable à tout moment." },
+      { q: "Pourquoi Go RDV est-il moins cher ?", r: "Parce qu’il fait moins : pas de place de marché ni de paiement, seulement votre page de réservation et votre agenda." },
+    ],
+  },
+  {
+    slug: "alternative-treatwell", nom: "Treatwell", title: "Alternative à Treatwell : Go RDV, sans commission", h1: "Alternative à Treatwell : Go RDV.",
+    description: "Go RDV coûte 19,99 € par mois, sans commission. Treatwell est une place de marché qui prend une commission sur les nouveaux clients. Le comparatif.",
+    chapoFort: "Go RDV coûte 19,99 € par mois, sans engagement ni commission, et vos clients réservent sans compte.",
+    chapo: "Treatwell est d’abord une place de marché : il vous amène des clients, et prend une commission sur ceux-là.",
+    lignes: [
+      ["Prix", "19,99 € / mois", "Non publié"],
+      ["Commission nouveaux clients", "Non", "25 % sur les clients venus de la place de marché"],
+      ["Engagement", "Non", "Selon votre contrat (non publié)"],
+      ["Place de marché", { non: "Non" }, { oui: "Oui, Treatwell" }],
+      ["Compte client pour réserver", { oui: "Non, le client réserve sans compte" }, "Via l’appli ou le site Treatwell"],
+    ],
+    noteReleve: `Informations Treatwell relevées le ${RELEVE} à partir de sources publiques.`,
+    nous: ALT_NOUS,
+    eux: ["vous voulez trouver de nouveaux clients", "une commission sur ces clients ne vous gêne pas", "vous voulez le prépaiement en ligne"],
+    migration: ["Créez votre page Go RDV.", "Partagez votre lien Go RDV avec vos clients fidèles.", "Gardez ou arrêtez Treatwell selon votre besoin de nouveaux clients."],
+    faq: [
+      { q: "Treatwell prend-il une commission ?", r: "Oui, sur les nouveaux clients venus par sa place de marché (25 % selon les sources consultées). Pas sur vos clients fidèles." },
+      { q: "Go RDV prend-il une commission ?", r: "Non, jamais. Vous payez 19,99 € ou 29,99 € par mois." },
+    ],
+  },
+  {
+    slug: "alternative-fresha", nom: "Fresha", title: "Alternative à Fresha : Go RDV, prix fixe", h1: "Alternative à Fresha : Go RDV.",
+    description: "Go RDV coûte 19,99 € par mois, sans commission. Fresha facture un abonnement par membre et une commission sur les nouveaux clients. Le comparatif.",
+    chapoFort: "Go RDV coûte 19,99 € par mois, sans engagement ni commission, et vos clients réservent sans compte.",
+    chapo: "Fresha facture un abonnement par membre et une commission sur les nouveaux clients de sa place de marché.",
+    lignes: [
+      ["Prix", "19,99 € / mois (1 à 3 personnes)", "19,95 $ / mois (1 personne), 14,95 $ / membre en équipe"],
+      ["Commission nouveaux clients", "Non", "20 % (6 $ minimum) sur la place de marché"],
+      ["Paiement en ligne", { non: "Non" }, { oui: "Oui, avec frais par transaction" }],
+      ["Place de marché", { non: "Non" }, { oui: "Oui, Fresha" }],
+      ["Compte client pour réserver", { oui: "Non, le client réserve sans compte" }, "Via l’appli ou le site Fresha"],
+    ],
+    noteReleve: `Informations Fresha relevées sur fresha.com le ${RELEVE}.`,
+    nous: ALT_NOUS,
+    eux: ["vous encaissez beaucoup en ligne ou au terminal", "vous voulez apparaître sur la place de marché Fresha", "vous avez besoin d’une caisse"],
+    migration: ["Créez votre page Go RDV.", "Remplacez votre lien Fresha sur Google et Instagram.", "Arrêtez Fresha une fois vos derniers rendez-vous passés."],
+    faq: [
+      { q: "Fresha est-il gratuit ?", r: "Non. Fresha affiche des abonnements payants par membre (en dollars sur sa page), plus des commissions et des frais de paiement." },
+      { q: "Go RDV fait-il la caisse ?", r: "Non. Go RDV fait la réservation et l’agenda, pas l’encaissement." },
+    ],
+  },
+];
+
+/* ---------------------------------------------------------------- Pages (sitemap, plan du site, llms.txt) */
+
+export type PageSite = { chemin: string; titre: string; groupe: "Go RDV" | "Comparer" | "Métiers" | "Villes" | "Guides" | "Légal"; priorite: number };
+
+export const PAGES: PageSite[] = [
+  { chemin: "/", titre: "Accueil", groupe: "Go RDV", priorite: 1 },
+  { chemin: "/tarifs", titre: "Tarifs", groupe: "Go RDV", priorite: 0.9 },
+  { chemin: "/a-propos", titre: "À propos", groupe: "Go RDV", priorite: 0.5 },
+  { chemin: "/contact", titre: "Contact", groupe: "Go RDV", priorite: 0.5 },
+  { chemin: "/comparer", titre: "Comparer", groupe: "Comparer", priorite: 0.8 },
+  ...COMPARAISONS.map((c) => ({ chemin: `/${c.slug}`, titre: `Alternative à ${c.nom}`, groupe: "Comparer" as const, priorite: c.slug === "alternative-planity" ? 0.9 : 0.8 })),
+  { chemin: "/comparatif/logiciels-reservation-barbier", titre: "Logiciels barbier 2027", groupe: "Comparer", priorite: 0.8 },
+  { chemin: "/migrer-depuis-kiute-wavy", titre: "Kiute et Wavy", groupe: "Comparer", priorite: 0.6 },
+  ...METIERS_SITE.map((m) => ({ chemin: `/${m.slug}`, titre: m.nom, groupe: "Métiers" as const, priorite: 0.8 })),
+  { chemin: "/villes", titre: "Toutes les villes", groupe: "Villes", priorite: 0.7 },
+  ...VILLES.map((v) => ({ chemin: `/logiciel-rendez-vous/${v.slug}`, titre: `Logiciel de rendez-vous ${v.dans}`, groupe: "Villes" as const, priorite: 0.7 })),
+  { chemin: "/guides", titre: "Guides", groupe: "Guides", priorite: 0.6 },
+  { chemin: "/guides/prix-logiciel-reservation-salon", titre: "Prix d’un logiciel de réservation", groupe: "Guides", priorite: 0.7 },
+  { chemin: "/guides/bouton-reserver-google", titre: "Bouton Réserver sur Google", groupe: "Guides", priorite: 0.7 },
+  { chemin: "/mentions-legales", titre: "Mentions légales", groupe: "Légal", priorite: 0.2 },
+  { chemin: "/cgv", titre: "CGV", groupe: "Légal", priorite: 0.2 },
+  { chemin: "/confidentialite", titre: "Confidentialité", groupe: "Légal", priorite: 0.2 },
+  { chemin: "/plan-du-site", titre: "Plan du site", groupe: "Légal", priorite: 0.3 },
+];
