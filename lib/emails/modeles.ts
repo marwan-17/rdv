@@ -187,7 +187,7 @@ export function codeConnexion(p: { code: string; lien: string; base?: string }):
     paragraphe("Tapez ce code sur l'écran de connexion. Il est valable 1 heure.", { gris: true }),
     blocCode(p.code),
     paragraphe("Ou, depuis cet appareil :", { gris: true, taille: 14, marge: 10 }),
-    bouton("Me connecter", p.lien),
+    bouton("Me connecter directement", p.lien),
     paragraphe("Vous n'avez rien demandé ? Ignorez cet e-mail : personne ne peut se connecter sans ce code.", { gris: true, taille: 12, marge: 0 }),
   ].join("");
   return {
