@@ -56,6 +56,7 @@ export function usePushAppli(appli: boolean) {
 export function NotifsTelephone() {
   const [etat, setEtat] = useState<Etat | "absent" | null>(null);
   const [prefs, setPrefs] = useState<Prefs | null>(null);
+  const [souci, setSouci] = useState("");
 
   const charger = async () => {
     const p = plugin();
@@ -67,7 +68,9 @@ export function NotifsTelephone() {
     const r = await fetch(`/api/push/jeton${token ? `?token=${encodeURIComponent(token)}` : ""}`).then((x) => x.json()).catch(() => null);
     setPrefs(r?.prefs ?? { nouveau: true, annulation: true });
   };
-  useEffect(() => { void charger(); }, []);
+  useEffect(() => {
+    charger().catch((e) => { setEtat("absent"); setSouci(String((e as Error)?.message ?? e)); });
+  }, []);
 
   const activer = async () => {
     const p = plugin();
@@ -82,7 +85,13 @@ export function NotifsTelephone() {
     await fetch("/api/push/jeton", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: localStorage.getItem(CLE), prefs: suivant }) }).catch(() => undefined);
   };
 
-  if (etat === null || etat === "absent") return null;
+  if (etat === null) return null;
+  if (etat === "absent") {
+    // Diagnostic : ce que le pont de l'appli expose (à retirer quand les notifications marchent partout).
+    const cap = (window as unknown as { Capacitor?: { Plugins?: Record<string, unknown>; PluginHeaders?: { name: string }[] } }).Capacitor;
+    const infos = cap ? `pont ok · modules : ${Object.keys(cap.Plugins ?? {}).join(", ") || "aucun"} · en-têtes : ${(cap.PluginHeaders ?? []).map((h) => h.name).join(", ") || "aucun"}` : "pont absent";
+    return <p className="es-note">{t("Notifications indisponibles sur ce téléphone.")} <small style={{ opacity: .6 }}>({infos}{souci ? ` · ${souci}` : ""})</small></p>;
+  }
   const ligne = (k: keyof Prefs, titre: string, detail: string) => (
     <label className="gp-ligne">
       <span className="texte"><strong>{t(titre)}</strong><span>{t(detail)}</span></span>
