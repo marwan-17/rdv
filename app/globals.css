@@ -322,7 +322,7 @@ img { max-width: 100%; display: block; }
   text-decoration: none;
 }
 .menu-lateral a:hover { background: var(--blanc-casse); color: var(--noir); }
-.menu-lateral a[aria-current="page"] { background: var(--noir); color: var(--blanc); }
+.menu-lateral a[aria-current="page"], .menu-lateral a[aria-current="page"]:hover { background: var(--noir); color: var(--blanc); }
 
 /* ---------- Fenêtre et tiroir ---------- */
 .voile {
@@ -1144,6 +1144,7 @@ img { max-width: 100%; display: block; }
   .menu-lateral .marque { padding: 0 14px 22px; }
   .menu-lateral a { min-height: 0; padding: 12px 16px; border-radius: 999px; color: var(--graphite); }
   .menu-lateral a:hover { background: var(--blanc-casse); }
+  .menu-lateral a[aria-current="page"], .menu-lateral a[aria-current="page"]:hover { background: var(--noir); color: var(--blanc); }
   .espace-contenu, .espace-contenu.sous-page { padding: 32px 36px; border-radius: 0; min-height: 100dvh; background: none; }
 }
 .es-haut, .es-bas, .es-bloc { display: flex; flex-direction: column; gap: 12px; }
