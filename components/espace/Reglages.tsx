@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { SelecteurLangue } from "@/components/i18n/Langue";
 import { MAX_PHOTOS, reduirePhoto } from "@/lib/photos";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { Bouton, Retour } from "@/components/ui/Bouton";
@@ -781,6 +782,7 @@ function Profil({ retour }: { retour: string }) {
         <div><dt>{t("Prénom")}</dt><dd>{ctx.moi.first_name}</dd></div>
         <div><dt>{t("E-mail")}</dt><dd>{ctx.moi.email}</dd></div>
         <div><dt>{t("Salon")}</dt><dd>{ctx.salon.name}</dd></div>
+        <div><dt>{t("Langue")}</dt><dd><SelecteurLangue /></dd></div>
       </dl>
       <p className="legende" style={{ margin: 0 }}>{t("Pour changer votre prénom affiché aux clients, demandez à {nom}.", { nom: ctx.membres.find((m) => m.role === "owner")?.first_name ?? t("votre gérant") })}</p>
     </div>
@@ -796,6 +798,7 @@ function MonCompte({ retour }: { retour: string }) {
       <dl className="recap" style={{ margin: 0 }}>
         <div><dt>{t("E-mail")}</dt><dd>{ctx.moi.email}</dd></div>
         <div><dt>{t("Salon")}</dt><dd>{ctx.salon.name}</dd></div>
+        <div><dt>{t("Langue")}</dt><dd><SelecteurLangue /></dd></div>
       </dl>
       {appli && !demo ? <NotifsTelephone /> : null}
       {demo ? <p className="es-note">{t("Démo : la suppression du compte est désactivée.")}</p> : <SupprimerCompte gerant={ctx.gerant} nomSalon={ctx.salon.name} />}

@@ -105,6 +105,7 @@ export function Connexion({ erreurLien, suite = "/espace", emailInitial = "", in
         <>
           {appli ? (
             <>
+              <div className="rang" style={{ justifyContent: "flex-end" }}><SelecteurLangue /></div>
               <TitreDegressif texte={t("Connectez-vous.")} />
               <p className="secondaire" style={{ margin: 0 }}>{t("Entrez l'e-mail de votre compte Go RDV. Vous recevrez un code à 6 chiffres.")}</p>
             </>
