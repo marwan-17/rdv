@@ -11,6 +11,6 @@ language sql immutable set search_path = '' as $$
     'comparer','comparatif','alternative','alternative-planity','alternative-booksy','alternative-treatwell','alternative-fresha',
     'migrer-depuis-kiute-wavy','barbier','coiffeur','institut-de-beaute','sante-bien-etre','coach-sportif',
     'onglerie','estheticienne','garage','controle-technique','metiers','villes','ville','guides','guide',
-    'a-propos','plan-du-site'
+    'a-propos','plan-du-site','logiciel-rendez-vous'
   ])
 $$;
