@@ -40,7 +40,8 @@ export function lignes(data: unknown, dimension: string): Ligne[] {
 }
 
 export async function statistiques(jours: number): Promise<Statistiques> {
-  const until = new Date();
+  // Vercel arrondit au jour : jusqu'à demain 0 h UTC pour inclure aujourd'hui.
+  const until = new Date(); until.setUTCHours(24, 0, 0, 0);
   const since = new Date(until.getTime() - jours * 86400_000);
   const periode = { since: since.toISOString(), until: until.toISOString() };
   const agr = (by: string, limit = 10) => appel("aggregate", { ...periode, by, limit: String(limit) })
