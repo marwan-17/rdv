@@ -739,5 +739,7 @@ const d: Record<string, string> = {
   "Quand un client annule ou change d'heure": "Wenn ein Kunde absagt oder die Uhrzeit ändert",
   "Les notifications sont coupées. Pour les activer : Réglages de l'iPhone > Go RDV > Notifications.": "Mitteilungen sind aus. Zum Einschalten: iPhone-Einstellungen > Go RDV > Mitteilungen.",
   "Activer les notifications": "Mitteilungen aktivieren",
+  "nom de la page ou lien": "Seitenname oder Link",
+  "numéro, si différent du téléphone": "Nummer, falls anders als Telefon",
 };
 export default d;

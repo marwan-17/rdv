@@ -601,14 +601,20 @@ function Infos({ retour }: { retour: string }) {
   const { ctx, api, setCtx } = useEspace();
   const { enregistrer, pied } = useAuto();
   const [v, setV] = useState({ name: ctx.salon.name, adresse: [ctx.salon.address, [ctx.salon.postal_code, ctx.salon.city].filter(Boolean).join(" ")].filter(Boolean).join(", "),
-    phone: (ctx.salon.phone ?? "").replace(/^0(\d{9})$/, (_, r: string) => "0" + r.replace(/(\d)(\d\d)(\d\d)(\d\d)(\d\d)/, "$1 $2 $3 $4 $5")), instagram: ctx.salon.socials.instagram ?? "", google_review_url: ctx.salon.google_review_url ?? "" });
+    phone: (ctx.salon.phone ?? "").replace(/^0(\d{9})$/, (_, r: string) => "0" + r.replace(/(\d)(\d\d)(\d\d)(\d\d)(\d\d)/, "$1 $2 $3 $4 $5")), instagram: ctx.salon.socials.instagram ?? "", tiktok: ctx.salon.socials.tiktok ?? "", facebook: ctx.salon.socials.facebook ?? "", whatsapp: ctx.salon.socials.whatsapp ?? "", google_review_url: ctx.salon.google_review_url ?? "" });
   const [envoi, setEnvoi] = useState(false);
   const photos = ctx.salon.photos;
   const majSalon = (p: Partial<Salon>) => enregistrer(async () => { await api.majSalon(p); setCtx((c) => ({ ...c, salon: { ...c.salon, ...p } })); });
   const champ = (cle: keyof typeof v, label: string, extra: Record<string, unknown> = {}) => (
     <Champ label={t(label)} value={v[cle]} onChange={(e) => setV({ ...v, [cle]: e.target.value })} {...extra}
       onBlur={() => {
-        if (cle === "instagram") return majSalon({ socials: { ...ctx.salon.socials, instagram: v.instagram.trim().replace(/^@/, "") } });
+        if (cle === "instagram" || cle === "tiktok" || cle === "facebook" || cle === "whatsapp") {
+          const val = cle === "whatsapp" ? v.whatsapp.replace(/[^0-9+]/g, "") : v[cle].trim().replace(/^@/, "");
+          if (val === (ctx.salon.socials[cle] ?? "")) return;
+          const socials = { ...ctx.salon.socials, [cle]: val };
+          if (!val) delete socials[cle];
+          return majSalon({ socials });
+        }
         if (cle === "google_review_url") return majSalon({ google_review_url: v.google_review_url.trim() || null });
         if (cle === "name" && v.name.trim().length < 2) return;
         if (cle === "adresse" && v.adresse.trim().length < 5) return; // obligatoires : on garde l'ancienne valeur
@@ -659,6 +665,9 @@ function Infos({ retour }: { retour: string }) {
       {champ("adresse", "Adresse", { placeholder: t("8 rue Mercière, 69002 Lyon") })}
       {champ("phone", "Téléphone", { type: "tel", inputMode: "tel" })}
       {champ("instagram", "Instagram", { placeholder: t("nom du compte") })}
+      {champ("tiktok", "TikTok", { placeholder: t("nom du compte") })}
+      {champ("facebook", "Facebook", { placeholder: t("nom de la page ou lien") })}
+      {champ("whatsapp", "WhatsApp", { placeholder: t("numéro, si différent du téléphone"), type: "tel", inputMode: "tel" })}
       {champ("google_review_url", "Lien vers vos avis Google", { placeholder: "https://g.page/r/…", type: "url" })}
       {pied}
     </div>

@@ -13,7 +13,7 @@ export type SalonPublic = {
   telephone: string;
   photos: string[];
   ouverture: { ouvert: boolean; texte: string };
-  reseaux?: { instagram?: string; tiktok?: string; facebook?: string };
+  reseaux?: { instagram?: string; tiktok?: string; facebook?: string; whatsapp?: string };
 };
 export type PrestationPublique = { id: string; title: string; duration_min: number; price_cents: number | null };
 
@@ -35,7 +35,10 @@ export function PageSalon({ salon, prestations, choisie, onChoisir, pied, apercu
   const itineraire = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${salon.nom} ${lieu}`)}`;
   const tel = salon.telephone.replace(/[^0-9+]/g, "");
 
-  const wa = /^(?:\+33|0)[67]/.test(tel) ? `https://wa.me/33${tel.replace(/^(?:\+33|0)/, "")}` : null;
+  // WhatsApp : numéro saisi dans les réglages, sinon le téléphone du salon s'il est mobile.
+  const numWa = (salon.reseaux?.whatsapp ?? "").replace(/[^0-9+]/g, "") || tel;
+  const wa = /^(?:\+33|0033|0)[67]\d{8}$/.test(numWa) ? `https://wa.me/33${numWa.replace(/^(?:\+33|0033|0)/, "")}`
+    : /^\+\d{8,15}$/.test(numWa) && salon.reseaux?.whatsapp ? `https://wa.me/${numWa.slice(1)}` : null;
   const reseaux = [
     salon.reseaux?.instagram ? { nom: "Instagram", url: lienReseau(salon.reseaux.instagram, "https://instagram.com/"), svg: RESEAUX.instagram } : null,
     salon.reseaux?.tiktok ? { nom: "TikTok", url: lienReseau(salon.reseaux.tiktok, "https://www.tiktok.com/@"), svg: RESEAUX.tiktok } : null,
