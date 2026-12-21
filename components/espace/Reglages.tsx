@@ -17,6 +17,7 @@ import { t, locale } from "@/lib/i18n";
 import { fmtPrice } from "@/lib/time";
 import { EditeurSemaine, lignesDepuisSemaine } from "./EditeurSemaine";
 import { SupprimerCompte } from "@/components/compte/SupprimerCompte";
+import { NotifsTelephone } from "./PushAppli";
 
 export const SECTIONS = ["horaires", "fermetures", "prestations", "equipe", "infos", "alertes", "regles", "abonnement", "profil", "mes-horaires", "absences", "compte"] as const;
 export type Section = (typeof SECTIONS)[number];
@@ -666,7 +667,7 @@ function Infos({ retour }: { retour: string }) {
 
 /* ---------- Alertes ---------- */
 function Alertes({ retour }: { retour: string }) {
-  const { ctx, api, setCtx } = useEspace();
+  const { ctx, api, setCtx, appli } = useEspace();
   const { enregistrer, pied } = useAuto();
   const alertes = { email: true, ...(ctx.salon.options.alerts ?? {}) };
   const maj = (p: Partial<typeof alertes>) => enregistrer(async () => {
@@ -681,6 +682,7 @@ function Alertes({ retour }: { retour: string }) {
         <span className="texte"><strong>{t("Par e-mail")}</strong><span>{t("Un récapitulatif à chaque réservation")}</span></span>
         <span className="bascule"><input type="checkbox" role="switch" checked={alertes.email !== false} onChange={(e) => maj({ email: e.target.checked })} /><span className="piste" aria-hidden="true" /></span>
       </label>
+      {appli ? <NotifsTelephone /> : null}
       {pied}
     </div>
   );
@@ -776,7 +778,7 @@ function Profil({ retour }: { retour: string }) {
 
 /* ---------- Mon compte (e-mail, déconnexion, suppression) ---------- */
 function MonCompte({ retour }: { retour: string }) {
-  const { ctx, demo } = useEspace();
+  const { ctx, demo, appli } = useEspace();
   return (
     <div className="pile colonne-reglage">
       <Entete titre="Mon compte." retour={retour} />
@@ -784,6 +786,7 @@ function MonCompte({ retour }: { retour: string }) {
         <div><dt>{t("E-mail")}</dt><dd>{ctx.moi.email}</dd></div>
         <div><dt>{t("Salon")}</dt><dd>{ctx.salon.name}</dd></div>
       </dl>
+      {appli && !demo ? <NotifsTelephone /> : null}
       {demo ? <p className="es-note">{t("Démo : la suppression du compte est désactivée.")}</p> : <SupprimerCompte gerant={ctx.gerant} nomSalon={ctx.salon.name} />}
     </div>
   );

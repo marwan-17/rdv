@@ -5,6 +5,7 @@ import {
   type EvenementAbonnement, type Rdv as RdvEmail, type Salon as SalonEmail,
 } from "@/lib/emails/modeles";
 import type { Email } from "@/lib/emails/layout";
+import { pousser, pushActif, type Notif, type Pref } from "@/lib/push";
 
 /*
  * E-mails automatiques. Chaque envoi est noté dans email_log (kind + clé unique) :
@@ -61,12 +62,31 @@ async function destinatairesEquipe(r: Ligne): Promise<string[]> {
   return [...l];
 }
 
+/** Comptes de l'équipe à prévenir sur leur téléphone : le gérant et le membre concerné. */
+async function comptesEquipe(r: Ligne): Promise<string[]> {
+  const { data } = await supabaseAdmin().from("members").select("user_id, role, id").eq("business_id", r.business_id).eq("active", true);
+  return (data ?? []).filter((m) => m.user_id && (m.role === "owner" || m.id === r.member_id)).map((m) => m.user_id as string);
+}
+
+const quand = (iso: string) => new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+
+/** Push vers l'appli, une seule fois par événement (même journal que les e-mails). */
+async function pushEquipe(r: Ligne, kind: string, cle: string, pref: Pref, n: Notif) {
+  if (!pushActif()) return;
+  const admin = supabaseAdmin();
+  const { error } = await admin.from("email_log").insert({ kind, cle, business_id: r.business_id, destinataire: "push" });
+  if (error) { if (error.code !== "23505") console.error("email_log", kind, error.message); return; }
+  await pousser(await comptesEquipe(r), pref, n);
+}
+
 export type Evenement = "reservation" | "annulation_client" | "deplacement_client" | "annulation_salon" | "deplacement_salon";
 
 export async function notifierRdv(evt: Evenement, par: { id?: string; token?: string }, origine: string, ancienDebut?: string) {
-  if (!notificationsActives()) { console.warn("notifications inactives (SMTP_* ou SUPABASE_SECRET_KEY manquante)"); return; }
+  if (!notificationsActives() && !pushActif()) { console.warn("notifications inactives (SMTP_* ou SUPABASE_SECRET_KEY manquante)"); return; }
   const r = await lire(par);
   if (!r || !r.businesses) { console.warn("notifierRdv : rendez-vous introuvable", evt); return; }
+  await notifierTelephones(evt, r).catch((e) => console.error("push", e));
+  if (!notificationsActives()) return;
   const salon = salonEmail(r);
   const lienGestion = `${origine}/rdv/${r.manage_token}`;
   const lienAgendaPro = `${origine}/espace/agenda`;
@@ -93,6 +113,18 @@ export async function notifierRdv(evt: Evenement, par: { id?: string; token?: st
       await une("deplacement", `${r.id}:${r.starts_at}`, r.business_id, client, () => rdvModifie({ salon, rdv: rdvEmail(r), ancienDebut: ancienDebut ?? r.starts_at, lienGestion }));
       break;
   }
+}
+
+/** Notifications push de l'équipe : seulement pour ce que fait le client (le salon sait déjà ce qu'il a fait lui-même). */
+async function notifierTelephones(evt: Evenement, r: Ligne) {
+  const qui = nomClient(r);
+  const lien = `/espace/agenda`;
+  if (evt === "reservation" && r.status === "confirmed" && r.source === "web")
+    await pushEquipe(r, "push_nouveau", r.id, "nouveau", { titre: "Nouveau rendez-vous", texte: `${qui}, ${quand(r.starts_at)} · ${r.service_title}`, lien });
+  else if (evt === "annulation_client" && r.status === "cancelled")
+    await pushEquipe(r, "push_annulation", r.id, "annulation", { titre: "Rendez-vous annulé", texte: `${qui}, ${quand(r.starts_at)} · ${r.service_title}`, lien });
+  else if (evt === "deplacement_client" && r.status === "confirmed")
+    await pushEquipe(r, "push_deplacement", `${r.id}:${r.starts_at}`, "annulation", { titre: "Rendez-vous déplacé", texte: `${qui} : ${quand(r.starts_at)} · ${r.service_title}`, lien });
 }
 
 /** Rappels de la veille : rendez-vous de demain (heure de Paris) avec un e-mail client. */

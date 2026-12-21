@@ -733,5 +733,11 @@ const d: Record<string, string> = {
   "Votre salon n'est pas encore en ligne.": "Su salón aún no está en línea.",
   "Mon compte": "Mi cuenta",
   "Mon compte.": "Mi cuenta.",
+  "Nouveaux rendez-vous": "Nuevas citas",
+  "Une notification à chaque réservation en ligne": "Una notificación en cada reserva online",
+  "Annulations et déplacements": "Cancelaciones y cambios",
+  "Quand un client annule ou change d'heure": "Cuando un cliente cancela o cambia la hora",
+  "Les notifications sont coupées. Pour les activer : Réglages de l'iPhone > Go RDV > Notifications.": "Las notificaciones están desactivadas. Para activarlas: Ajustes del iPhone > Go RDV > Notificaciones.",
+  "Activer les notifications": "Activar notificaciones",
 };
 export default d;

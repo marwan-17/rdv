@@ -24,6 +24,10 @@ const config: CapacitorConfig = {
     // Sans ça, toute page hors de /espace (ex. /connexion) partait dans Safari.
     allowNavigation: [new URL(url).host],
   },
+  plugins: {
+    // Notification affichée même quand l'appli est ouverte.
+    PushNotifications: { presentationOptions: ["badge", "sound", "alert"] },
+  },
   ios: {
     contentInset: "never", // le site gère les marges (env(safe-area-inset-*)) ; "automatic" décalait le menu du bas
   },

@@ -8,6 +8,7 @@ import { Agenda } from "./Agenda";
 import { Clients } from "./Clients";
 import { MaPage } from "./MaPage";
 import { Reglages, SECTIONS, type Section } from "./Reglages";
+import { usePushAppli } from "./PushAppli";
 
 /** Espace du gérant ou du barbier : une seule appli, la vue vient de l'adresse. */
 export function EspaceApp({ initial, demo = false, base, suffixe = "", chemin, bandeau, appli = false }: {
@@ -36,6 +37,7 @@ export function EspaceApp({ initial, demo = false, base, suffixe = "", chemin, b
     document.addEventListener("click", surClic);
     return () => { window.removeEventListener("popstate", surRetour); document.removeEventListener("click", surClic); };
   }, [base]);
+  usePushAppli(appli && !demo);
   const [premier, section, sous] = ch;
   const vue: Vue = premier === "agenda" ? "agenda" : premier === "clients" && initial.gerant ? "clients"
     : premier === "page" ? "page" : premier === "reglages" ? "reglages" : "accueil";
