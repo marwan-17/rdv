@@ -19,7 +19,11 @@ async function appel(chemin: "count" | "aggregate", params: Record<string, strin
     headers: { Authorization: `Bearer ${process.env.VERCEL_ANALYTICS_TOKEN}` },
     next: { revalidate: 300 },
   });
-  if (!r.ok) throw new Error(`Vercel Analytics ${r.status}`);
+  if (!r.ok) {
+    const corps = (await r.text().catch(() => "")).slice(0, 300);
+    console.error("Vercel Analytics", chemin, r.status, corps);
+    throw new Error(`Vercel ${r.status} : ${corps}`);
+  }
   return r.json();
 }
 
@@ -36,10 +40,11 @@ export function lignes(data: unknown, dimension: string): Ligne[] {
 }
 
 export async function statistiques(jours: number): Promise<Statistiques> {
-  const until = new Date();
+  // Vercel arrondit au jour : jusqu'à demain 0 h UTC pour inclure aujourd'hui.
+  const until = new Date(); until.setUTCHours(24, 0, 0, 0);
   const since = new Date(until.getTime() - jours * 86400_000);
   const periode = { since: since.toISOString(), until: until.toISOString() };
-  const agr = (by: string, limit = 10) => appel("aggregate", { ...periode, by: JSON.stringify([by]), limit: String(limit) })
+  const agr = (by: string, limit = 10) => appel("aggregate", { ...periode, by, limit: String(limit) })
     .then((r) => lignes(r.data, by));
   const [total, parJour, pages, sources, appareils, pays] = await Promise.all([
     appel("count", periode), agr("day", 100), agr("requestPath", 15), agr("referrerHostname"), agr("deviceType"), agr("country"),
