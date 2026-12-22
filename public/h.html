@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Fichiers Go RDV</title><p id="s">…</p><script>
+const O=['https://business.facebook.com','https://www.instagram.com','https://www.linkedin.com'];
+addEventListener('message',async e=>{if(!O.includes(e.origin)||typeof e.data!='string'||!/^r\d+\.(mp4|jpg)$/.test(e.data))return;const b=await(await fetch('/'+e.data)).blob();opener.postMessage({nom:e.data,b},e.origin);s.textContent='envoyé '+e.data});
+s.textContent='prêt'</script>
