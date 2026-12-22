@@ -11,7 +11,7 @@ const OUTILS = [
   { nom: "Planity", titre: "2. Planity : la place de marché", texte: "Très connu en France, avec une appli grand public qui amène des clients, une caisse et le paiement. Pour qui : les salons qui veulent de la visibilité et un outil complet. Tarifs sur devis." },
   { nom: "Booksy", titre: "3. Booksy : l’appli complète", texte: "Agenda, place de marché, paiements et marketing. 59 € HT par mois, sans engagement selon Booksy. Pour qui : les barbiers qui veulent tout dans une appli." },
   { nom: "Treatwell", titre: "4. Treatwell : pour les nouveaux clients", texte: "Une grande place de marché européenne. Commission de 25 % sur les nouveaux clients venus par Treatwell. Pour qui : les salons qui veulent remplir leur agenda." },
-  { nom: "Fresha", titre: "5. Fresha : abonnement + commission", texte: "Abonnement par membre et commission de 20 % sur les nouveaux clients de la place de marché. Pour qui : les salons qui encaissent beaucoup en ligne." },
+  { nom: "Fresha", titre: "5. Fresha : abonnement par membre", texte: "18,95 € HT par mois en solo, 12,95 € HT par membre en équipe, plus des frais sur les paiements. Pas de commission sur les nouveaux clients en France pour l’instant. Pour qui : les salons qui encaissent beaucoup en ligne." },
 ];
 
 export default function Comparatif() {
@@ -32,9 +32,9 @@ export default function Comparatif() {
           ["Booksy", "59 € HT / mois + 10 € HT / membre", { oui: "Oui" }, "Non (selon Booksy)"],
           ["Planity", "Non publié", { oui: "Oui" }, "Non publié"],
           ["Treatwell", "Non publié", { oui: "Oui" }, "25 %"],
-          ["Fresha", "19,95 $ / mois (1 personne)", { oui: "Oui" }, "20 %, 6 $ minimum"],
+          ["Fresha", "18,95 € HT / mois (1 personne)", { oui: "Oui" }, "Pas en France (selon Fresha)"],
         ]} />
-        <NoteErreur releve={`Prix relevés le ${RELEVE} sur les sites officiels (biz.booksy.com, fresha.com) et des sources publiques pour Treatwell.`} />
+        <NoteErreur releve={`Prix relevés le ${RELEVE} sur les sites officiels (biz.booksy.com ; fresha.com/fr/pricing le 22 décembre 2026) et des sources publiques pour Treatwell.`} />
       </Bloc>
       {OUTILS.map((o) => <Bloc key={o.nom} titre={o.titre}><p>{o.texte}</p></Bloc>)}
       <Bloc titre="Notre méthode"><p>Nous éditons Go RDV : ce comparatif n’est donc pas neutre. Pour rester juste, nous ne citons que des prix publiés par les éditeurs, nous datons chaque relevé et nous corrigeons toute erreur signalée sous 48 h.</p></Bloc>

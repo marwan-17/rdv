@@ -33,7 +33,7 @@ export default function LogicielGratuit() {
 
       <Bloc titre="Les 3 façons dont un outil gratuit gagne de l’argent">
         <h3 className="s-h3">1. La commission sur les nouveaux clients</h3>
-        <p>Les plateformes avec une appli où les clients cherchent un salon (une « place de marché ») prennent souvent un pourcentage quand un nouveau client vous trouve chez elles. Exemples relevés : 20 % chez Fresha (avec un minimum par rendez-vous), 25 % chez Treatwell. Pour un client fidèle qui revient, c’est en général gratuit ; c’est la première visite qui est taxée.</p>
+        <p>Les plateformes avec une appli où les clients cherchent un salon (une « place de marché ») prennent souvent un pourcentage quand un nouveau client vous trouve chez elles. Le pourcentage et les pays concernés changent d’un outil à l’autre (Fresha, par exemple, n’en prend pas en France pour l’instant) : vérifiez sur la page tarifs de l’outil. Pour un client fidèle qui revient, c’est en général gratuit ; c’est la première visite qui est taxée.</p>
         <h3 className="s-h3">2. Les SMS et les options</h3>
         <p>L’agenda est gratuit, mais les rappels par SMS, le paiement en ligne, les statistiques ou les comptes de l’équipe sont payants. Le prix monte au fur et à mesure que vous en avez besoin.</p>
         <h3 className="s-h3">3. L’outil pas fait pour vous</h3>

@@ -50,7 +50,7 @@ export default function Tarifs() {
           ["Booksy", "59 € HT / mois + 10 € HT par membre"],
           ["Planity", "Non publié (sur devis)"],
           ["Treatwell", "Non publié, + 25 % sur les nouveaux clients de la place de marché"],
-          ["Fresha", "19,95 $ / mois (1 personne) + 20 % sur les nouveaux clients de la place de marché"],
+          ["Fresha", "18,95 € HT / mois (1 personne), 12,95 € HT par membre en équipe"],
         ]} />
         <NoteErreur releve={`Prix relevés le ${RELEVE} sur les pages tarifs officielles de chaque outil, quand elles existent.`} />
         <a className="s-lien-simple" href="/comparatif/logiciels-reservation-barbier">Voir le comparatif des logiciels</a>

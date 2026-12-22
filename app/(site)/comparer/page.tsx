@@ -17,7 +17,7 @@ export default function Comparer() {
           { titre: "Alternative à Planity", texte: "Prix affiché, engagement, compte client.", href: "/alternative-planity" },
           { titre: "Alternative à Booksy", texte: "59 € HT/mois contre 19,99 €.", href: "/alternative-booksy" },
           { titre: "Alternative à Treatwell", texte: "Commission sur les nouveaux clients.", href: "/alternative-treatwell" },
-          { titre: "Alternative à Fresha", texte: "Abonnement par membre et commission.", href: "/alternative-fresha" },
+          { titre: "Alternative à Fresha", texte: "Abonnement par membre, hors TVA.", href: "/alternative-fresha" },
           { titre: "Logiciels pour barbiers 2027", texte: "Le comparatif complet.", href: "/comparatif/logiciels-reservation-barbier" },
           { titre: "Vous utilisiez Kiute ou Wavy ?", texte: "Ce qu’ils sont devenus.", href: "/migrer-depuis-kiute-wavy" },
         ]} />
