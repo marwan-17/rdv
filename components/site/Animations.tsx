@@ -17,6 +17,11 @@ export function Animations() {
     const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduit || !("IntersectionObserver" in window)) return;
     const nettoyages: (() => void)[] = [];
+    // Après le premier affichage, dans une tâche à part : la page reste réactive pendant le chargement.
+    let minuterie = 0;
+    const image = requestAnimationFrame(() => { minuterie = window.setTimeout(demarrer); });
+    nettoyages.push(() => { cancelAnimationFrame(image); window.clearTimeout(minuterie); });
+    const demarrer = () => {
 
     // Lectures de position d'abord, écritures ensuite : le navigateur ne recalcule pas la page plusieurs fois.
     const hauteur = window.innerHeight;
@@ -122,6 +127,7 @@ export function Animations() {
       }, 2800);
       nettoyages.push(() => { window.clearInterval(minuteur); io.disconnect(); });
     });
+    };
 
     return () => nettoyages.forEach((n) => n());
   }, []);

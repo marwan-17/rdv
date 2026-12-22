@@ -17,9 +17,9 @@ export function EnTete() {
 
   useEffect(() => {
     const surDefilement = () => setColle(window.scrollY > 12);
-    surDefilement();
+    const image = requestAnimationFrame(() => setTimeout(surDefilement)); // après le premier affichage : pas de mise en page forcée
     window.addEventListener("scroll", surDefilement, { passive: true });
-    return () => window.removeEventListener("scroll", surDefilement);
+    return () => { cancelAnimationFrame(image); window.removeEventListener("scroll", surDefilement); };
   }, []);
 
   useEffect(() => {
