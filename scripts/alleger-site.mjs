@@ -71,4 +71,8 @@ for (const [route, info] of Object.entries(manifeste.routes)) {
   faites++;
 }
 console.log(`Site allégé : ${faites} pages, script ${(script.length / 1024).toFixed(1)} Ko.${ignorees.length ? ` Laissées telles quelles : ${ignorees.join(", ")}` : ""}`);
+if (!faites) {
+  const { execSync } = await import("node:child_process");
+  console.log(execSync("find / -name '*tarifs*' -not -path '/proc/*' -not -path '/sys/*' 2>/dev/null | head -40; ls -la . .next .vercel .vercel/output 2>/dev/null | head -90; ls -la .vercel/output/functions | head -30", { encoding: "utf8" }));
+}
 if (!faites) throw new Error("Aucune page du site allégée : vérifier scripts/alleger-site.mjs");
