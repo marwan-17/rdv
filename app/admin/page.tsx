@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
+import { AppareilInterne } from "@/components/MesureVisites";
 import { fmtPrice } from "@/lib/time";
 import { BoutonOffrir } from "./BoutonOffrir";
 import { brouillonsARelancer } from "@/lib/notifications";
@@ -60,6 +61,7 @@ export default async function Admin() {
   ];
   return (
     <main className="espace" style={{ display: "block" }}>
+      <AppareilInterne />
       <div className="espace-contenu" style={{ maxWidth: 1200, margin: "0 auto" }}>
         <div className="pile" style={{ gap: 20 }}>
           <div className="rang" style={{ justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 12 }}>
