@@ -39,10 +39,24 @@ const HTML = `<!doctype html>
       try { if (document.execCommand("copy")) { fait(); return; } } catch (e) {}
       btn.textContent = "Touchez le code puis « Copier »";
     }
-    btn.addEventListener("click", function () {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(fait, secours);
-      else secours();
-    });
+    function fini() {
+      fait();
+      document.getElementById("intro").textContent = "C'est copié !";
+      document.getElementById("suite").textContent = "Vous pouvez fermer cet onglet et coller le code (Ctrl+V ou ⌘V).";
+      try { window.close(); } catch (e) {}
+    }
+    // Copie automatique dès l'ouverture (Chrome, Edge, Android) : un seul clic dans l'e-mail suffit.
+    // Safari et Firefox exigent un geste : la copie se fait alors au premier toucher n'importe où sur la page.
+    var copie = false;
+    function essayer(geste) {
+      if (copie) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function () { copie = true; fini(); }, function () { if (geste) secours(); });
+      else if (geste) secours();
+    }
+    essayer(false);
+    window.addEventListener("focus", function () { essayer(false); });
+    document.addEventListener("pointerdown", function () { essayer(true); }, { once: true });
+    btn.addEventListener("click", function () { copie = false; essayer(true); });
   })();
 </script>
 </body></html>`;
