@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { EnTete } from "@/components/site/EnTete";
-import { Animations } from "@/components/site/Animations";
+import { Interactions } from "@/components/site/Interactions";
 import { SITE } from "@/lib/site/contenu";
 import "./site.css";
+
+// Pages en français, identiques pour tout le monde : générées au build (la langue du navigateur n'est pas lue ici),
+// puis allégées par scripts/alleger-site.mjs.
+export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -17,7 +21,7 @@ export default function LayoutSite({ children }: { children: React.ReactNode }) 
     <div className="s-page">
       <EnTete />
       {children}
-      <Animations />
+      <Interactions />
     </div>
   );
 }

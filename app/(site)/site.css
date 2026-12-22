@@ -393,20 +393,23 @@
 .s-page { interpolate-size: allow-keywords; }
 @keyframes s-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes s-descend { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
-@keyframes s-mot { from { opacity: 0; transform: translateY(70%); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+/* Flou qui se dissipe : une copie déjà floue du mot s'efface pendant que le mot net apparaît (animer « filter » bloquerait la carte graphique). */
+@keyframes s-mot { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
+@keyframes s-mot-flou { 0% { opacity: 0; transform: translateY(70%); } 25% { opacity: .75; } 100% { opacity: 0; transform: none; } }
 @keyframes s-reflet { 0%, 70% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
 
 .s-entete { animation: s-descend .7s cubic-bezier(.2, .7, .2, 1) both; }
 
 /* Titre du hero : mot par mot au chargement */
 .s-hero .s-h1 { animation: none; }
-.mot-hero { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; white-space: nowrap; }
+.mot-hero { position: relative; display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; white-space: nowrap; }
 .mot-hero > span { display: inline-block; animation: s-mot 1s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * .09s + .15s); }
+.mot-hero > .flou { position: absolute; left: 0; top: 0; filter: blur(5px); pointer-events: none; opacity: 0; animation-name: s-mot-flou; }
 
 /* Titres de section : mot par mot à l'apparition */
 .s-anim .revele.ap { opacity: 1; transform: none; }
-.s-anim .revele .mot { display: inline-block; opacity: 0; transform: translateY(.5em); filter: blur(6px); transition: opacity .9s cubic-bezier(.2, .8, .2, 1), transform .9s cubic-bezier(.2, .8, .2, 1), filter .9s; transition-delay: calc(var(--i, 0) * .07s); }
-.s-anim .revele.vu .mot { opacity: 1; transform: none; filter: none; }
+.s-anim .revele .mot { display: inline-block; opacity: 0; transform: translateY(.5em); filter: blur(6px); }
+.s-anim .revele.vu .mot { opacity: 1; transform: none; filter: none; transition: opacity .9s cubic-bezier(.2, .8, .2, 1), transform .9s cubic-bezier(.2, .8, .2, 1), filter .9s; transition-delay: calc(var(--i, 0) * .07s); }
 
 /* Bouton rose : reflet qui passe (au survol, et régulièrement dans le hero) */
 .s-cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .6) 50%, transparent 70%); transform: translateX(-130%); pointer-events: none; z-index: 0; }
@@ -489,7 +492,12 @@
 .s-page.s-noir main > section:not(.s-demo) { opacity: 0; }
 .s-page.s-js-noir .s-demo .dd-head, .s-page.s-js-noir .s-demo .dd-stage { transition: opacity .9s ease; }
 .s-page.s-js-noir:not(.s-noir) .s-demo .dd-head, .s-page.s-js-noir:not(.s-noir) .s-demo .dd-stage { opacity: .25; }
-.s-page.s-attente .s-demo .dd-head, .s-page.s-attente .s-demo .dd-stage { visibility: hidden; }
+.attente-demo .s-demo .dd-head { visibility: hidden; }
+.attente-demo .s-demo .dd-stage { content-visibility: hidden; visibility: hidden; contain-intrinsic-block-size: 704px; }
+@media (max-width: 1180px) { .attente-demo .s-demo .dd-stage { contain-intrinsic-block-size: 540px; } }
+@media (max-width: 759px) { .attente-demo .s-demo .dd-stage { contain-intrinsic-block-size: 767px; } }
+/* Écrans du hero : calculés un par un juste après le premier affichage du texte, avant leur fondu d'arrivée (taille fixe). */
+.attente-illu .s-hero-illu .s-echelle > div > div > div > div { content-visibility: hidden; }
 .s-entete .s-nav a, .s-entete .s-logo { transition: color .6s ease; }
 .s-page.s-noir .s-entete.colle { background: rgba(15, 15, 16, .72); box-shadow: 0 1px 0 rgba(255, 255, 255, .06); }
 .s-page.s-noir .s-entete .s-nav a, .s-page.s-noir .s-entete .s-logo { color: #fafaf9; }
