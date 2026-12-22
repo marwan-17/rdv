@@ -1,83 +1,6 @@
-/* =====================================================================
-   Design system · DA v7
-   Fond minéral gris et blanc cassé, noir pour agir, rose vif uniquement
-   dans l'onde des boutons. Tout le caractère vient de la typo.
-   ===================================================================== */
-
-:root {
-  /* Couleurs */
-  --noir: #0f0f10;
-  --graphite: #2a2a2d;
-  --gris: #5f6064;        /* texte secondaire */
-  --gris-clair: #b9bac0;  /* texte secondaire sur fond noir */
-  --perle: #d6d6da;       /* bordures, séparateurs */
-  --brume: #ebebed;       /* fond des écrans */
-  --blanc-casse: #fafaf9; /* fond général */
-  --blanc: #ffffff;
-  --rose: #ff4f8b;        /* onde des boutons, rien d'autre */
-  --ouvert: #1f9d55;
-  --ferme: #d93636;
-
-  /* Rayons */
-  --r-champ: 16px;
-  --r-carte: 24px;
-  --r-bloc: 28px;
-  --r-pilule: 999px;
-
-  /* Espacements (base 4) */
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px;
-
-  /* Ombres */
-  --ombre-douce: 0 10px 24px rgba(15, 15, 16, 0.06);
-  --ombre-haute: 0 40px 80px rgba(15, 15, 16, 0.1);
-
-  --police-titre: var(--font-funnel-display), "Funnel Display", system-ui, sans-serif;
-  --police-texte: var(--font-funnel-sans), "Funnel Sans", system-ui, sans-serif;
-
-  --toucher: 44px; /* zone tactile minimale */
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--blanc-casse);
-  color: var(--noir);
-  font-family: var(--police-texte);
-  font-size: 16px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-a { color: var(--noir); }
-a:hover { color: var(--gris); }
-button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--noir); outline-offset: 2px; }
-img { max-width: 100%; display: block; }
-
-/* ---------- Typographie ---------- */
-.titre-xl, .titre-l, .titre-m, .titre-s, .chiffre {
-  font-family: var(--police-titre);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  margin: 0;
-}
-.titre-xl { font-size: clamp(44px, 7vw, 64px); line-height: 1; }
-.titre-l  { font-size: clamp(30px, 5vw, 40px); line-height: 1.05; }
-.titre-m  { font-size: 26px; line-height: 1.2; }
-.titre-s  { font-size: 20px; line-height: 1.25; letter-spacing: -0.01em; }
-.chiffre  { font-variant-numeric: tabular-nums; }
-.texte-l  { font-size: 18px; line-height: 1.5; }
-.texte    { font-size: 16px; line-height: 1.5; }
-.secondaire { color: var(--gris); }
-.legende  { font-size: 13px; color: var(--gris); }
-.surtitre { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gris); }
-
-/* Titre à graisse dégressive (800 -> 300), lettre par lettre */
-.degressif { white-space: normal; }
-.degressif .mot { white-space: nowrap; }
-@keyframes graisse { 0%, 100% { font-weight: 800; } 50% { font-weight: 300; } }
-.degressif.anime .l { animation: graisse 2.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .degressif.anime .l { animation: none; } }
+/* Styles de l'application (réservation, espace gérant, inscription, connexion, pages légales).
+   Les bases communes (couleurs, polices, remise à zéro) sont dans base.css, chargé partout.
+   Le site vitrine a son propre fichier : (site)/site.css. */
 
 /* ---------- Boutons ---------- */
 .btn {
@@ -368,7 +291,6 @@ img { max-width: 100%; display: block; }
 .pile.serree { gap: var(--s2); }
 .rang { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
 .grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Écran partagé ordinateur : panneau gris à gauche (40 %), étape en carte à droite (60 %) */
 .partage { min-height: 100dvh; display: grid; grid-template-columns: 1fr; background: var(--brume); }
