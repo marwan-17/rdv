@@ -15,8 +15,10 @@ const faq = [
 ];
 
 export default function Tarifs() {
-  const produit = {
-    "@context": "https://schema.org", "@type": "Product", name: "Go RDV", description: "Logiciel de prise de rendez-vous en ligne pour salons et indépendants.", brand: { "@type": "Brand", name: "Go RDV" },
+  // Service et non Product : avec Product, Google attend une fiche marchande (photo, livraison, retours), sans objet pour un abonnement en ligne.
+  const service = {
+    "@context": "https://schema.org", "@type": "Service", name: "Go RDV", serviceType: "Logiciel de prise de rendez-vous en ligne", description: "Logiciel de prise de rendez-vous en ligne pour salons et indépendants.",
+    provider: { "@type": "Organization", name: "Go RDV", url: SITE }, areaServed: "FR",
     offers: [
       { "@type": "Offer", name: "Salon (1 à 3 personnes)", price: "19.99", priceCurrency: "EUR", url: `${SITE}/tarifs`, availability: "https://schema.org/InStock" },
       { "@type": "Offer", name: "Équipe (dès 4 personnes)", price: "29.99", priceCurrency: "EUR", url: `${SITE}/tarifs`, availability: "https://schema.org/InStock" },
@@ -25,7 +27,7 @@ export default function Tarifs() {
   return (
     <Article chemin="/tarifs" fil={[{ label: "Tarifs" }]} titre="Les tarifs de Go RDV."
       chapoFort="Go RDV coûte 19,99 € par mois de 1 à 3 personnes, et 29,99 € par mois dès la 4e, sans engagement."
-      chapo="Rendez-vous illimités, sans commission, sans frais de mise en place." faq={faq} schema={[produit]}>
+      chapo="Rendez-vous illimités, sans commission, sans frais de mise en place." faq={faq} schema={[service]}>
       <Bloc titre="Ce qui est inclus">
         <Tableau entetes={["", "Salon", "Équipe"]} lignes={[
           ["Prix", "19,99 € / mois", "29,99 € / mois"],
