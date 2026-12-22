@@ -23,11 +23,14 @@ function messageErreur(e: { status?: number; message?: string } | null, etape: "
  * Connexion et inscription sur le même écran, sans mot de passe :
  * Google, ou code à 6 chiffres reçu par e-mail (vérifié tout seul au 6e chiffre).
  */
-export function Connexion({ erreurLien, suite = "/espace", emailInitial = "", invitation = false, appli = false }: {
+export function Connexion({ erreurLien, suite = "/espace", emailInitial = "", invitation = false, appli: depuisAppli = false, admin = false }: {
   erreurLien: boolean; suite?: string; emailInitial?: string; invitation?: boolean;
+  /** Connexion à l'espace admin (/admin/connexion) : code e-mail seulement, aucun compte créé. */
+  admin?: boolean;
   /** Ouvert depuis l'appli mobile : code e-mail seulement, aucun compte créé ici (inscription sur le site). */
   appli?: boolean;
 }) {
+  const appli = depuisAppli || admin;
   const router = useRouter();
   const [etape, setEtape] = useState<"email" | "code">("email");
   const [email, setEmail] = useState(emailInitial);
@@ -106,8 +109,8 @@ export function Connexion({ erreurLien, suite = "/espace", emailInitial = "", in
           {appli ? (
             <>
               <div className="rang" style={{ justifyContent: "flex-end" }}><SelecteurLangue /></div>
-              <TitreDegressif texte={t("Connectez-vous.")} />
-              <p className="secondaire" style={{ margin: 0 }}>{t("Entrez l'e-mail de votre compte Go RDV. Vous recevrez un code à 6 chiffres.")}</p>
+              <TitreDegressif texte={admin ? "Espace admin." : t("Connectez-vous.")} />
+              <p className="secondaire" style={{ margin: 0 }}>{admin ? "Entrez votre e-mail d'administrateur. Vous recevrez un code à 6 chiffres." : t("Entrez l'e-mail de votre compte Go RDV. Vous recevrez un code à 6 chiffres.")}</p>
             </>
           ) : !invitation ? (
             <>
@@ -131,7 +134,7 @@ export function Connexion({ erreurLien, suite = "/espace", emailInitial = "", in
               {occupe ? t("Envoi…") : t("Recevoir un code par e-mail")}
             </Bouton>
           </form>
-          {appli ? <p className="legende" style={{ margin: 0 }}>{t("Pas encore de compte ? Créez-le sur go-rdv.app depuis votre navigateur.")}</p> : null}
+          {appli && !admin ? <p className="legende" style={{ margin: 0 }}>{t("Pas encore de compte ? Créez-le sur go-rdv.app depuis votre navigateur.")}</p> : null}
           {!invitation && !appli ? <p className="legende" style={{ margin: 0 }}>{t("Recommandé : avec Google, on retrouve votre fiche et vos horaires tout seuls.")}</p> : null}
         </>
       ) : (

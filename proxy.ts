@@ -21,7 +21,13 @@ export async function proxy(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
 
-  if (!user && (path.startsWith("/espace") || path.startsWith("/mise-en-place") || path.startsWith("/admin"))) {
+  if (!user && path.startsWith("/admin") && path !== "/admin/connexion") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/admin/connexion"; // connexion admin directe, sans passer par l'espace salon
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+  if (!user && (path.startsWith("/espace") || path.startsWith("/mise-en-place"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/connexion";
     url.search = "";

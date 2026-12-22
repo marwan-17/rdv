@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
@@ -13,8 +13,9 @@ type Historique = { created_at: string; details: { titre?: string; texte?: strin
 /** Envoi de notifications personnalisées aux salons (appli iPhone), réservé aux admins. */
 export default async function Notifications() {
   const sb = await supabaseServer();
+  if (!(await sb.auth.getUser()).data.user) redirect("/admin/connexion"); // pas connecté : écran de connexion admin
   const { data: estAdmin } = await sb.rpc("is_admin");
-  if (!estAdmin) notFound();
+  if (!estAdmin) redirect("/admin/connexion?autre=1"); // connecté avec un compte non admin
   const admin = supabaseAdmin();
   const [{ data: salons }, { data: membres }, { data: jetons }, { data: hist }] = await Promise.all([
     admin.from("businesses").select("id, name, city, status").order("name"),

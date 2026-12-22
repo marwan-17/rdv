@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { fmtPrice } from "@/lib/time";
@@ -22,8 +22,9 @@ const ETAT: Record<string, string> = { ok: "Payé", relance: "Relance", ferme: "
 /** Tableau de bord admin : tous les salons, leur abonnement, leur activité. */
 export default async function Admin() {
   const sb = await supabaseServer();
+  if (!(await sb.auth.getUser()).data.user) redirect("/admin/connexion"); // pas connecté : écran de connexion admin
   const { data: estAdmin } = await sb.rpc("is_admin");
-  if (!estAdmin) notFound();
+  if (!estAdmin) redirect("/admin/connexion?autre=1"); // connecté avec un compte non admin
   const { data } = await sb.rpc("admin_salons");
   const salons = (data ?? []) as Ligne[];
   const aRelancer = await brouillonsARelancer();

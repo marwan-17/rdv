@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import { jetonPresent, statistiques, type Ligne, type Statistiques } from "@/lib/statistiques";
@@ -37,8 +37,9 @@ function Tableau({ colonne, lignes, nom = (c) => c }: { colonne: string; lignes:
 /** Statistiques de visite du site (Vercel Web Analytics), réservées aux admins. */
 export default async function Statistiques({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const sb = await supabaseServer();
+  if (!(await sb.auth.getUser()).data.user) redirect("/admin/connexion"); // pas connecté : écran de connexion admin
   const { data: estAdmin } = await sb.rpc("is_admin");
-  if (!estAdmin) notFound();
+  if (!estAdmin) redirect("/admin/connexion?autre=1"); // connecté avec un compte non admin
   const p = Number((await searchParams).p);
   const jours = PERIODES.includes(p) ? p : 30;
 
