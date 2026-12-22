@@ -85,9 +85,9 @@ function rendre(c: Cellule) {
 /** Tableau : la 1re colonne est l'intitulé de ligne ; `nous` = index de la colonne Go RDV à mettre en avant. */
 export function Tableau({ entetes, lignes, nous }: { entetes: string[]; lignes: Cellule[][]; nous?: number }) {
   return (
-    <div className="s-tableau-cadre">
+    <div className="s-tableau-cadre" role="group" aria-label="Tableau, défile sur le côté si besoin" tabIndex={0}>
       <table className={`s-tableau${entetes.length >= 4 ? " large" : ""}`}>
-        <thead><tr>{entetes.map((e, i) => <th key={e + i} scope="col" className={i === nous ? "nous" : undefined}>{e}</th>)}</tr></thead>
+        <thead><tr>{entetes.map((e, i) => <th key={e + i} scope="col" className={i === nous ? "nous" : undefined}>{e || <span className="sr">Critère</span>}</th>)}</tr></thead>
         <tbody>
           {lignes.map((l, i) => (
             <tr key={i}>

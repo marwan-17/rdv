@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans } from "next/font/google";
 import { BRAND } from "@/lib/config";
-import "./globals.css";
+import "./base.css";
 import { MesureVisites } from "@/components/MesureVisites";
 import { FournisseurLangue } from "@/components/i18n/Langue";
 import { langueRequete } from "@/lib/i18n/serveur";
