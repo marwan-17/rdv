@@ -54,7 +54,7 @@ function TitreHero() {
  * - la démo (sous l'écran, à 989 px au plus haut) n'est calculée qu'au premier geste (réveil : lib/site/navigateur.ts) ;
  * - les écrans du hero sont calculés un par un après le premier affichage du texte.
  */
-const AVANT_HERO = "(function(c){c.add('attente-illu');if(innerHeight<980&&!location.hash)c.add('attente-demo')})(document.documentElement.classList)";
+const AVANT_HERO = "(function(c){c.add('attente-illu');if(matchMedia('(max-height:979px)').matches&&!location.hash)c.add('attente-demo')})(document.documentElement.classList)";
 const APRES_HERO = "(function(d){var e=[].slice.call(d.querySelectorAll('.s-hero-illu .s-echelle>div>div>div>div'));function f(){var x=e.shift();if(!x){d.documentElement.classList.remove('attente-illu');return}x.style.contentVisibility='visible';g()}function g(){requestAnimationFrame(function(){setTimeout(f)})}g()})(document)";
 
 export default function Accueil() {
