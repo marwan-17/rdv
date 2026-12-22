@@ -11,6 +11,18 @@ export type Statistiques = {
   parJour: Ligne[]; pages: Ligne[]; sources: Ligne[]; appareils: Ligne[]; pays: Ligne[];
 };
 
+export type Vue = "prospects" | "tout";
+
+// Prospects = visites depuis la France (outre-mer compris), sur le site public et l'inscription.
+const PAYS = ["FR", "GP", "MQ", "GF", "RE", "YT"];
+const PAGES_INTERNES = ["/espace", "/admin", "/connexion", "/design", "/demo", "/auth", "/code", "/rejoindre", "/rdv"];
+
+/** Filtre OData de Vercel pour la vue « prospects » : sans écrans internes, ni pages des salons, ni étranger. */
+export function filtreProspects(): string {
+  const internes = PAGES_INTERNES.map((p) => `startswith(requestPath,'${p}')`);
+  return `country in (${PAYS.map((p) => `'${p}'`).join(",")}) and not (${[...internes, "startswith(route,'/[slug]')"].join(" or ")})`;
+}
+
 export function jetonPresent(): boolean { return !!process.env.VERCEL_ANALYTICS_TOKEN; }
 
 async function appel(chemin: "count" | "aggregate", params: Record<string, string>): Promise<{ data: unknown }> {
@@ -39,11 +51,12 @@ export function lignes(data: unknown, dimension: string): Ligne[] {
   }));
 }
 
-export async function statistiques(jours: number): Promise<Statistiques> {
+export async function statistiques(jours: number, vue: Vue = "prospects"): Promise<Statistiques> {
   // Vercel arrondit au jour : jusqu'à demain 0 h UTC pour inclure aujourd'hui.
   const until = new Date(); until.setUTCHours(24, 0, 0, 0);
   const since = new Date(until.getTime() - jours * 86400_000);
-  const periode = { since: since.toISOString(), until: until.toISOString() };
+  const periode: Record<string, string> = { since: since.toISOString(), until: until.toISOString() };
+  if (vue === "prospects") periode.filter = filtreProspects();
   const agr = (by: string, limit = 10) => appel("aggregate", { ...periode, by, limit: String(limit) })
     .then((r) => lignes(r.data, by));
   const [total, parJour, pages, sources, appareils, pays] = await Promise.all([

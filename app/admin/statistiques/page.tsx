@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
-import { jetonPresent, statistiques, type Ligne, type Statistiques } from "@/lib/statistiques";
+import { AppareilInterne } from "@/components/MesureVisites";
+import { jetonPresent, statistiques, type Ligne, type Statistiques, type Vue } from "@/lib/statistiques";
 
 export const metadata: Metadata = { title: "Statistiques", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -35,19 +36,23 @@ function Tableau({ colonne, lignes, nom = (c) => c }: { colonne: string; lignes:
 }
 
 /** Statistiques de visite du site (Vercel Web Analytics), réservées aux admins. */
-export default async function Statistiques({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+export default async function Statistiques({ searchParams }: { searchParams: Promise<{ p?: string; vue?: string }> }) {
   const sb = await supabaseServer();
   if (!(await sb.auth.getUser()).data.user) redirect("/admin/connexion"); // pas connecté : écran de connexion admin
   const { data: estAdmin } = await sb.rpc("is_admin");
   if (!estAdmin) redirect("/admin/connexion?autre=1"); // connecté avec un compte non admin
-  const p = Number((await searchParams).p);
+  const params = await searchParams;
+  const p = Number(params.p);
+  const vue: Vue = params.vue === "tout" ? "tout" : "prospects";
+  const lien = (n: number, v: Vue) => `/admin/statistiques?p=${n}${v === "tout" ? "&vue=tout" : ""}`;
+  const actif = { background: "var(--noir, #111)", color: "#fff" };
   const jours = PERIODES.includes(p) ? p : 30;
 
   let stats: Statistiques | null = null;
   let erreur: string | null = null;
   if (!jetonPresent()) erreur = "Il manque la variable VERCEL_ANALYTICS_TOKEN dans Vercel : les chiffres s'afficheront dès qu'elle sera ajoutée.";
   else {
-    try { stats = await statistiques(jours); }
+    try { stats = await statistiques(jours, vue); }
     catch (e) { erreur = `Vercel n'a pas répondu (${e instanceof Error ? e.message : "erreur inconnue"}).`; }
   }
   const jour = (d: string) => new Date(d).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit" });
@@ -55,14 +60,25 @@ export default async function Statistiques({ searchParams }: { searchParams: Pro
 
   return (
     <main className="espace" style={{ display: "block" }}>
+      <AppareilInterne />
       <div className="espace-contenu" style={{ maxWidth: 1200, margin: "0 auto" }}>
         <div className="pile" style={{ gap: 20 }}>
           <a className="legende" href="/admin">← Tableau de bord</a>
           <div className="pile serree"><span className="surtitre">Administration</span><TitreDegressif texte="Statistiques" /></div>
+          <div className="pile serree">
+            <div className="rang" style={{ gap: 8 }}>
+              {([["prospects", "Prospects"], ["tout", "Toutes les visites"]] as [Vue, string][]).map(([v, nom]) => (
+                <a key={v} className="mini" href={lien(jours, v)} aria-current={v === vue ? "page" : undefined} style={v === vue ? actif : undefined}>{nom}</a>
+              ))}
+            </div>
+            <span className="legende">{vue === "prospects"
+              ? "Visites depuis la France, sans l'espace gérant, l'admin, la connexion, les pages de test ni les pages des salons."
+              : "Tout ce qui a été ouvert sur le site, robots et pays étrangers compris."} Les appareils qui ont ouvert cet admin ne sont plus comptés.</span>
+          </div>
           <div className="rang" style={{ gap: 8 }}>
             {PERIODES.map((n) => (
-              <a key={n} className="mini" href={`/admin/statistiques?p=${n}`} aria-current={n === jours ? "page" : undefined}
-                style={n === jours ? { background: "var(--noir, #111)", color: "#fff" } : undefined}>{n} jours</a>
+              <a key={n} className="mini" href={lien(n, vue)} aria-current={n === jours ? "page" : undefined}
+                style={n === jours ? actif : undefined}>{n} jours</a>
             ))}
           </div>
           {erreur ? <div className="carte legende">{erreur}</div> : null}
