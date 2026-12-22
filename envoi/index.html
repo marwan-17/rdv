@@ -1,3 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>Envoi</title><p id="s">Envoi…</p><script>
-(async()=>{for(const k of [1,2,3]){const b=await (await fetch('post'+k+'.pdf')).blob();opener.postMessage({k,b},'https://www.linkedin.com')}
-s.textContent='Envoyé'})().catch(e=>s.textContent='Erreur '+e)</script>
