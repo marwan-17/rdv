@@ -1504,3 +1504,21 @@ html.appli body { padding-top: env(safe-area-inset-top); }
 /* Nombre de RDV du jour, discret, à côté du jour (ordinateur seulement). */
 .es-semaine .jour .nb { display: none; font-style: normal; }
 @media (min-width: 900px) { .es-agenda .es-semaine .jour .nb { display: inline; opacity: .75; } }
+
+/* Fichier clients sur téléphone (Réglages > Fichier clients) : colonnes essentielles, fiche plein écran. */
+@media (max-width: 899px) {
+  .es-clients .es-entete { flex-direction: column; align-items: stretch; gap: 12px; }
+  .es-clients .es-actions { display: flex; gap: 8px; }
+  .es-clients .es-recherche { flex: 1; min-width: 0; }
+  .es-clients .es-recherche input { font-size: 16px; }
+  .es-clients .es-puces { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .es-clients .es-puces button { white-space: nowrap; }
+  .es-table .table-clients th:nth-child(4), .es-table .table-clients td:nth-child(4),
+  .es-table .table-clients th:nth-child(5), .es-table .table-clients td:nth-child(5),
+  .es-table .table-clients th:nth-child(6), .es-table .table-clients td:nth-child(6),
+  .es-table .table-clients th:nth-child(7), .es-table .table-clients td:nth-child(7) { display: none; }
+  .es-table .table-clients td { white-space: normal; padding: 11px 10px; }
+  .es-table .table-clients td.chiffre { white-space: nowrap; }
+  .es-tiroir { width: 100%; padding-top: calc(22px + env(safe-area-inset-top)); }
+  .es-pagination { flex-direction: column; gap: 8px; align-items: center; }
+}

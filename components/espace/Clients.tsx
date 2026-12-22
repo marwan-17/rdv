@@ -6,6 +6,7 @@ import { TitreDegressif } from "@/components/ui/TitreDegressif";
 import type { Client, Rdv } from "@/lib/espace/types";
 import { jourCourtIso, telAffiche } from "@/lib/espace/format";
 import { useEspace } from "./Contexte";
+import { Retour } from "@/components/ui/Bouton";
 
 type Filtre = "tous" | "fideles" | "nouveaux" | "relancer" | "absents";
 const PAR_PAGE = 25;
@@ -24,7 +25,7 @@ const euros = (cents: number | undefined) => cents === undefined ? "—" : fmtPr
 
 /** Fichier clients (ordinateur) : filtres, recherche, export, fiche en tiroir. */
 export function Clients() {
-  const { api, ctx } = useEspace();
+  const { api, ctx, appli, lien } = useEspace();
   const [liste, setListe] = useState<Client[] | null>(null);
   const [q, setQ] = useState("");
   const [filtre, setFiltre] = useState<Filtre>("tous");
@@ -64,9 +65,16 @@ export function Clients() {
       ...filtres.map((c) => [c.first_name, c.last_name, telAffiche(c.phone), c.email ?? "", String(c.visites), String(c.absences),
         c.dernier ? c.dernier.slice(0, 10) : "", c.barbier ?? "", c.depense_cents === undefined ? "" : (c.depense_cents / 100).toFixed(2).replace(".", ","), c.note])];
     const csv = "\ufeff" + lignes.map((l) => l.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+    const nomFichier = `clients-${ctx.salon.slug}.csv`;
+    // Dans l'appli iPhone, un téléchargement ne s'ouvre pas : on passe par le menu de partage (Fichiers, Mail, AirDrop…).
+    const fichier = typeof File !== "undefined" ? new File([csv], nomFichier, { type: "text/csv" }) : null;
+    if (appli && fichier && navigator.canShare?.({ files: [fichier] })) {
+      navigator.share({ files: [fichier], title: nomFichier }).catch(() => {});
+      return;
+    }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = `clients-${ctx.salon.slug}.csv`;
+    a.download = nomFichier;
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -74,6 +82,7 @@ export function Clients() {
   const FILTRES: [Filtre, string, number][] = [["tous", t("Tous"), compte.tous], ["fideles", t("Fidèles"), compte.fideles], ["nouveaux", t("Nouveaux ce mois"), compte.nouveaux], ["relancer", t("À relancer"), compte.relancer], ["absents", t("Absents"), compte.absents]];
   return (
     <div className="es-clients">
+      <div className="mobile-seul"><Retour href={lien("reglages")} label={t("Réglages")} /></div>
       <div className="es-entete">
         <div className="textes">
           <span className="date">{ctx.salon.name} · {t("fichier clients")}</span>

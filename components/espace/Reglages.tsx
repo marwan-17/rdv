@@ -94,6 +94,7 @@ export function Reglages({ section, sousSection }: { section: Section | null; so
             <Item actif={actif} href={lien("reglages/equipe")} titre="Équipe" detail={`${n} ${n > 1 ? membresLabel : membreLabel}`} />
             <Item actif={actif} href={lien("reglages/infos")} titre="Infos et photos" />
             <Item actif={actif} href={lien("reglages/regles")} titre="Règles de réservation" />
+            <Item actif={actif} href={lien("clients")} titre="Fichier clients" />
           </Groupe>
           <Groupe titre="Compte">
             <Item actif={actif} href={lien("reglages/alertes")} titre="Alertes" detail={alertes} />

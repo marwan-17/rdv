@@ -474,6 +474,7 @@ const d: Record<string, string> = {
   "Règles de réservation": "Booking rules",
   "Règles de réservation.": "Booking rules.",
   "Réduire": "Show less",
+  "Fichier clients": "Client list",
   "Réglages": "Settings",
   "Réservation en ligne fermée : abonnement à régler. Vos rendez-vous restent visibles ici.": "Online booking closed: subscription due. Your bookings stay visible here.",
   "Réservation en ligne fermée faute de paiement. Votre agenda reste accessible. Mettez à jour votre carte pour rouvrir.": "Online booking closed due to non-payment. Your calendar is still available. Update your card to reopen.",
