@@ -48,10 +48,10 @@ export function PageSalon({ salon, prestations, choisie, onChoisir, pied, apercu
 
   return (
     <div className="page-salon" data-apercu={apercu ? "true" : undefined}>
-      <div className="photos" aria-label={t("Photos du salon")}>
+      <div className="photos" role="group" aria-label={t("Photos du salon")}>
         {salon.photos.length ? (
           <>
-            <div className="piste-photos" onScroll={(e) => {
+            <div className="piste-photos" tabIndex={apercu || salon.photos.length < 2 ? undefined : 0} onScroll={(e) => {
               const el = e.currentTarget;
               setPhoto(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
             }}>

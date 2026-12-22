@@ -580,7 +580,7 @@ img { max-width: 100%; display: block; }
 /* =====================================================================
    Parcours client, repris des maquettes v7 (téléphone 366 px utiles)
    ===================================================================== */
-.badge.vert { background: #e3f5e9; color: #17803d; font-size: 12px; font-weight: 600; padding: 4px 10px; }
+.badge.vert { background: #e3f5e9; color: #14702f; font-size: 12px; font-weight: 600; padding: 4px 10px; }
 .badge.vert .point { width: 6px; height: 6px; background: #1fa750; }
 .badge.rouge { background: #fdeaea; color: #b42323; font-size: 12px; font-weight: 600; padding: 4px 10px; }
 .badge.rouge .point { width: 6px; height: 6px; background: var(--ferme); }

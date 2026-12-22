@@ -188,9 +188,11 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug, dan
 
   const fermee = !salon.reservable;
   const telephone = salon.phone.replace(/[^0-9+]/g, "");
+  // Zone principale de la page (repère pour les lecteurs d'écran) ; simple bloc dans l'aperçu « téléphone » de l'inscription.
+  const Racine = dansTelephone ? "div" : "main";
 
   return (
-    <div ref={racine} className={dansTelephone ? "page-client dans-tel" : salon.photos.length ? "page-client ordi" : "page-client ordi sans-photos"}>
+    <Racine ref={racine} className={dansTelephone ? "page-client dans-tel" : salon.photos.length ? "page-client ordi" : "page-client ordi sans-photos"}>
       {dansTelephone ? null : <Galerie salon={salon} resume={etape === "salon" || etape === "confirme" || !prestation ? null : [
         { label: t("Prestation"), valeur: `${prestation.title} · ${libelleDuree(prestation.duration_min)}${prestation.price_cents != null ? ` · ${fmtPrice(prestation.price_cents)}` : ""}` },
         ...(sel && etape !== "creneau" ? [{ label: t("Créneau"), valeur: `${capitaliser(fmtDayLong(sel.starts_at))} · ${heureAffichee(sel.heure)}` }, { label: t("Avec"), valeur: membreAffiche }] : []),
@@ -320,7 +322,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug, dan
           </div>
         )}
       </div>
-    </div>
+    </Racine>
   );
 }
 
