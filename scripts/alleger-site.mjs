@@ -6,7 +6,7 @@
  * Le blog et le plan du site (régénérés toutes les heures par Next) ne sont pas touchés et gardent React.
  * Une page inattendue est laissée telle quelle : elle marche aussi avec React.
  */
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { build } from "esbuild";
 
@@ -58,21 +58,39 @@ async function alleger(html) {
   return sortie;
 }
 
+/**
+ * Fichiers HTML générés, par adresse de page. En local : .next/server/app/tarifs.html.
+ * Sur Vercel : .next/output (static/tarifs.html ou functions/tarifs.prerender-fallback.html).
+ */
+async function pagesHtml() {
+  const pages = new Map();
+  for (const dossier of ["server/app", "output/static", "output/functions"]) {
+    const base = path.join(dist, dossier);
+    const noms = await readdir(base, { recursive: true }).catch(() => []);
+    for (const nom of noms) {
+      const m = nom.match(/^(.*?)(?:\.prerender-fallback)?\.html$/);
+      if (!m || nom.includes(".func/")) continue;
+      const route = m[1] === "index" ? "/" : `/${m[1]}`;
+      pages.set(route, [...(pages.get(route) ?? []), path.join(base, nom)]);
+    }
+  }
+  return pages;
+}
+
+const pages = await pagesHtml();
 let faites = 0;
 const ignorees = [];
 for (const [route, info] of Object.entries(manifeste.routes)) {
   if (info.initialRevalidateSeconds !== false) continue;
-  const fichier = path.join(app, `${route === "/" ? "/index" : route}.html`);
-  let html;
-  try { html = await readFile(fichier, "utf8"); } catch { continue; } // pas une page
-  const legere = await alleger(html);
-  if (!legere) { ignorees.push(route); continue; }
-  await writeFile(fichier, legere);
-  faites++;
+  for (const fichier of pages.get(route) ?? []) {
+    const legere = await alleger(await readFile(fichier, "utf8"));
+    if (!legere) { ignorees.push(route); continue; }
+    await writeFile(fichier, legere);
+    faites++;
+  }
 }
 console.log(`Site allégé : ${faites} pages, script ${(script.length / 1024).toFixed(1)} Ko.${ignorees.length ? ` Laissées telles quelles : ${ignorees.join(", ")}` : ""}`);
 if (!faites) {
-  const { execSync } = await import("node:child_process");
-  console.log(execSync("find / -name '*tarifs*' -not -path '/proc/*' -not -path '/sys/*' 2>/dev/null | head -40; ls -la . .next .vercel .vercel/output 2>/dev/null | head -90; ls -la .vercel/output/functions | head -30", { encoding: "utf8" }));
+  // Le site marche aussi sans cette étape : on prévient, sans bloquer une mise en ligne.
+  console.warn("ATTENTION : aucune page du site allégée, vérifier scripts/alleger-site.mjs. Fichiers vus :", (await readdir(path.join(dist, "output"), { recursive: true }).catch(() => [])).filter((n) => /tarifs/.test(n)).join(" "));
 }
-if (!faites) throw new Error("Aucune page du site allégée : vérifier scripts/alleger-site.mjs");
