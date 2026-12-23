@@ -30,7 +30,7 @@ export default function Comparatif() {
         <Tableau entetes={["Logiciel", "Prix publié", "Place de marché", "Commission nouveaux clients"]} lignes={[
           ["Go RDV", "19,99 € / mois", { non: "Non" }, "Non"],
           ["Booksy", "59 € HT / mois + 10 € HT / membre", { oui: "Oui" }, "Non (selon Booksy)"],
-          ["Planity", "Non publié", { oui: "Oui" }, "Non publié"],
+          ["Planity", "Non publié", { oui: "Oui" }, "Non (selon Planity)"],
           ["Treatwell", "Non publié", { oui: "Oui" }, "25 %"],
           ["Fresha", "18,95 € HT / mois (1 personne)", { oui: "Oui" }, "Pas en France (selon Fresha)"],
         ]} />
