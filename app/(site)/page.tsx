@@ -234,7 +234,7 @@ export default function Accueil() {
             <Capsule />
           </div>
           <div className="h-question" id="une-question">
-            <form data-question="" action={`mailto:${CONTACT}`} method="post">
+            <form data-question="" method="post">
               <h2><b>Une</b> question ?</h2>
               <p>Entrez vos coordonnées, notre équipe vous recontacte dans les 24 h.</p>
               <div className="duo">
@@ -244,7 +244,9 @@ export default function Accueil() {
               <label>E-mail<input type="email" name="email" autoComplete="email" placeholder="karim@exemple.fr" maxLength={160} required /></label>
               <label>Votre question<textarea name="question" rows={2} placeholder="Dites-nous tout." maxLength={2000} /></label>
               <div className="piege" aria-hidden="true"><label>Ne pas remplir<input type="text" name="site" tabIndex={-1} autoComplete="off" /></label></div>
-              <button type="submit">Être recontacté</button>
+              {/* Activé par lib/site/accueil.ts : sans script, pas d’envoi possible. */}
+              <button type="submit" disabled>Être recontacté</button>
+              <noscript><small>Écrivez-nous à {CONTACT}.</small></noscript>
               <span className="erreur" role="alert" hidden />
               <small>Vos coordonnées servent seulement à vous répondre. <a href="/confidentialite">Confidentialité</a></small>
             </form>
