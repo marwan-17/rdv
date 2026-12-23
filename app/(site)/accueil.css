@@ -124,6 +124,7 @@
 .h-question .erreur { font-size: 15px; line-height: 1.45; color: #b3261e; }
 .h-question .piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .h-merci { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; animation: h-vue .38s cubic-bezier(.2, .8, .2, 1); }
+.h-merci:focus-visible { outline: none; }
 .h-merci .s-coche { width: 64px; height: 64px; }
 .h-merci b { font-family: var(--police-titre); font-size: 38px; line-height: 1; letter-spacing: -.03em; font-weight: 600; }
 .h-question [hidden], .h-visuel [hidden] { display: none !important; }
