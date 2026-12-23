@@ -1,5 +1,5 @@
 import { Logo } from "@/components/ui/Logo";
-import { COMPARAISONS, MAJ, METIERS_SITE } from "@/lib/site/contenu";
+import { COMPARAISONS, MAJ_SITE, METIERS_SITE } from "@/lib/site/contenu";
 
 export function PiedDePage({ seul = false }: { seul?: boolean }) {
   return (
@@ -36,7 +36,7 @@ export function PiedDePage({ seul = false }: { seul?: boolean }) {
           <a href="/plan-du-site">Plan du site</a>
         </div>
       </div>
-      <div className="s-pied-bas"><span>Mis à jour le {MAJ}</span><span>TVA non applicable, art. 293 B du CGI</span></div>
+      <div className="s-pied-bas"><span>Mis à jour le {MAJ_SITE}</span><span>TVA non applicable, art. 293 B du CGI</span></div>
     </footer>
   );
 }

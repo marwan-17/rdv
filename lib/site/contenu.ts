@@ -4,22 +4,26 @@ import { METIERS } from "@/lib/metiers";
 export const SITE = "https://go-rdv.app";
 export const MAJ = "21 décembre 2026";
 export const MAJ_ISO = "2026-12-21";
+/** Date affichée en pied de page (dernière mise à jour du site). */
+export const MAJ_SITE = "23 décembre 2026";
 export const RELEVE = "20 décembre 2026";
 export const CONTACT = "contact@go-rdv.app";
 export const INSCRIPTION = "/connexion";
+/** Appli iPhone. Passer enLigne à true quand la fiche s’ouvre en France (Apple attend la validation du statut de commerçant). */
+export const APPLI: { enLigne: boolean; lien: string } = { enLigne: false, lien: "https://apps.apple.com/app/go-rdv/id6850359168" };
 
 export type QR = { q: string; r: string };
 
 /** FAQ de l'accueil (reprise en FAQPage). */
 export const FAQ_ACCUEIL: QR[] = [
-  { q: "Combien coûte Go RDV ?", r: "Go RDV coûte 19,99 € par mois de 1 à 3 personnes, et 29,99 € par mois dès la 4e. Sans engagement et sans commission sur vos rendez-vous. TVA non applicable." },
-  { q: "Y a-t-il un engagement ?", r: "Non. Vous résiliez en ligne depuis votre espace, en 2 clics. L’abonnement s’arrête à la fin du mois déjà payé, sans lettre ni frais." },
-  { q: "Mes clients doivent-ils créer un compte ou installer une appli ?", r: "Non. Ils réservent sur votre page, depuis leur téléphone ou leur ordinateur, avec leur prénom, leur téléphone et leur e-mail. Ni compte, ni mot de passe, ni appli." },
-  { q: "Combien de temps pour mettre ma page en ligne ?", r: "Quelques minutes. Vous choisissez votre métier (les prestations sont déjà prêtes), vous posez vos horaires et votre équipe, vous payez le premier mois et votre page est publiée." },
-  { q: "Comment mes clients trouvent-ils ma page ?", r: "Par votre lien, par exemple go-rdv.app/votre-salon : sur votre fiche Google (lien de réservation), en bio Instagram ou en QR code au comptoir. Go RDV n’est pas une place de marché : vos clients viennent de vos liens." },
-  { q: "Mes clients reçoivent-ils un rappel ?", r: "Oui. Ils reçoivent une confirmation par e-mail tout de suite, puis un rappel la veille, avec un lien pour déplacer ou annuler leur rendez-vous." },
-  { q: "Je peux gérer toute mon équipe ?", r: "Oui. Chaque membre a son agenda, ses horaires et son propre lien de réservation. Vous l’invitez par e-mail, il se connecte sans mot de passe. De 1 à 3 personnes : 19,99 € ; dès 4 : 29,99 €, le passage se fait tout seul." },
-  { q: "Quelle différence avec Planity ?", r: "Planity est une place de marché avec caisse et paiement, sur devis. Go RDV fait une seule chose : votre page de réservation, à prix affiché (19,99 € par mois), sans engagement, et vos clients réservent sans compte." },
+  { q: "Combien coûte Go RDV ?", r: "Go RDV coûte 19,99 € par mois de 1 à 3 personnes, et 29,99 € par mois dès la 4e. Sans engagement et sans commission sur vos rendez-vous. TVA non applicable." },
+  { q: "Y a-t-il un engagement ?", r: "Non. Vous résiliez en ligne depuis votre espace, en 2 clics. L’abonnement s’arrête à la fin du mois déjà payé, sans lettre ni frais." },
+  { q: "Mes clients doivent-ils créer un compte ou installer une appli ?", r: "Non. Ils réservent sur votre page, depuis leur téléphone ou leur ordinateur, avec leur prénom, leur téléphone et leur e-mail. Ni compte, ni mot de passe, ni appli." },
+  { q: "Combien de temps pour mettre ma page en ligne ?", r: "Quelques minutes. Vous choisissez votre métier (les prestations sont déjà prêtes), vous posez vos horaires et votre équipe, vous payez le premier mois et votre page est publiée." },
+  { q: "Comment mes clients trouvent-ils ma page ?", r: "Par votre lien, par exemple go-rdv.app/votre-salon : sur votre fiche Google (lien de réservation), en bio Instagram ou en QR code au comptoir. Go RDV n’est pas une place de marché : vos clients viennent de vos liens." },
+  { q: "Mes clients reçoivent-ils un rappel ?", r: "Oui. Ils reçoivent une confirmation par e-mail tout de suite, puis un rappel la veille, avec un lien pour déplacer ou annuler leur rendez-vous." },
+  { q: "Je peux gérer toute mon équipe ?", r: "Oui. Chaque membre a son agenda, ses horaires et son propre lien de réservation. Vous l’invitez par e-mail, il se connecte sans mot de passe. De 1 à 3 personnes : 19,99 € ; dès 4 : 29,99 €, le passage se fait tout seul." },
+  { q: "Quelle différence avec Planity ?", r: "Planity est une place de marché avec caisse et paiement, sur devis. Go RDV fait une seule chose : votre page de réservation, à prix affiché (19,99 € par mois), sans engagement, et vos clients réservent sans compte." },
 ];
 
 /* ---------------------------------------------------------------- Métiers */
@@ -116,10 +120,10 @@ export const COMPARAISONS: Comparaison[] = [
     eux: ["vous voulez être visible sur une place de marché", "vous avez besoin d’une caisse et du paiement en ligne", "vous voulez des rappels par SMS", "un accompagnement par un conseiller vous rassure"],
     migration: ["Créez votre page Go RDV : métier, horaires, prestations.", "Remplacez le lien de réservation sur votre fiche Google et votre bio Instagram.", "Résiliez Planity une fois vos derniers rendez-vous passés, et gardez une preuve écrite."],
     faq: [
-      { q: "Planity est-il payant ?", r: "Oui. Planity ne publie pas ses tarifs : le prix se fixe sur devis avec un conseiller." },
-      { q: "Peut-on passer de Planity à Go RDV ?", r: "Oui. Vous créez votre page Go RDV, vous remplacez le lien de réservation sur votre fiche Google et votre Instagram, puis vous résiliez Planity. Planity annonce des abonnements sans engagement : demandez la marche à suivre à votre conseiller." },
-      { q: "Go RDV prend-il une commission ?", r: "Non. Vous payez 19,99 € ou 29,99 € par mois, quel que soit le nombre de rendez-vous." },
-      { q: "Mes clients doivent-ils télécharger une appli ?", r: "Non. Ils réservent sur votre page, depuis leur téléphone ou leur ordinateur, sans compte." },
+      { q: "Planity est-il payant ?", r: "Oui. Planity ne publie pas ses tarifs : le prix se fixe sur devis avec un conseiller." },
+      { q: "Peut-on passer de Planity à Go RDV ?", r: "Oui. Vous créez votre page Go RDV, vous remplacez le lien de réservation sur votre fiche Google et votre Instagram, puis vous résiliez Planity. Planity annonce des abonnements sans engagement : demandez la marche à suivre à votre conseiller." },
+      { q: "Go RDV prend-il une commission ?", r: "Non. Vous payez 19,99 € ou 29,99 € par mois, quel que soit le nombre de rendez-vous." },
+      { q: "Mes clients doivent-ils télécharger une appli ?", r: "Non. Ils réservent sur votre page, depuis leur téléphone ou leur ordinateur, sans compte." },
     ],
   },
   {
@@ -140,8 +144,8 @@ export const COMPARAISONS: Comparaison[] = [
     eux: ["vous voulez être visible dans l’appli Booksy", "vous voulez encaisser en ligne", "vous voulez des outils marketing intégrés"],
     migration: ["Créez votre page Go RDV : métier, horaires, prestations.", "Remplacez le lien Booksy sur votre fiche Google et votre Instagram.", "Annulez Booksy une fois vos derniers rendez-vous passés."],
     faq: [
-      { q: "Booksy est-il sans engagement ?", r: "D’après sa page tarifs, oui : l’abonnement Booksy est mensuel et annulable à tout moment." },
-      { q: "Pourquoi Go RDV est-il moins cher ?", r: "Parce qu’il fait moins : pas de place de marché ni de paiement, seulement votre page de réservation et votre agenda." },
+      { q: "Booksy est-il sans engagement ?", r: "D’après sa page tarifs, oui : l’abonnement Booksy est mensuel et annulable à tout moment." },
+      { q: "Pourquoi Go RDV est-il moins cher ?", r: "Parce qu’il fait moins : pas de place de marché ni de paiement, seulement votre page de réservation et votre agenda." },
     ],
   },
   {
@@ -161,8 +165,8 @@ export const COMPARAISONS: Comparaison[] = [
     eux: ["vous voulez trouver de nouveaux clients", "une commission sur ces clients ne vous gêne pas", "vous voulez le prépaiement en ligne"],
     migration: ["Créez votre page Go RDV.", "Partagez votre lien Go RDV avec vos clients fidèles.", "Gardez ou arrêtez Treatwell selon votre besoin de nouveaux clients."],
     faq: [
-      { q: "Treatwell prend-il une commission ?", r: "Oui, sur les nouveaux clients venus par sa place de marché (25 % selon les sources consultées). Pas sur vos clients fidèles." },
-      { q: "Go RDV prend-il une commission ?", r: "Non, jamais. Vous payez 19,99 € ou 29,99 € par mois." },
+      { q: "Treatwell prend-il une commission ?", r: "Oui, sur les nouveaux clients venus par sa place de marché (25 % selon les sources consultées). Pas sur vos clients fidèles." },
+      { q: "Go RDV prend-il une commission ?", r: "Non, jamais. Vous payez 19,99 € ou 29,99 € par mois." },
     ],
   },
   {
@@ -182,8 +186,8 @@ export const COMPARAISONS: Comparaison[] = [
     eux: ["vous encaissez beaucoup en ligne ou au terminal", "vous voulez apparaître sur la place de marché Fresha", "vous avez besoin d’une caisse"],
     migration: ["Créez votre page Go RDV.", "Remplacez votre lien Fresha sur Google et Instagram.", "Arrêtez Fresha une fois vos derniers rendez-vous passés."],
     faq: [
-      { q: "Fresha est-il gratuit ?", r: "Non. En France, Fresha affiche 18,95 € HT par mois en solo et 12,95 € HT par membre en équipe, plus des frais sur les paiements." },
-      { q: "Go RDV fait-il la caisse ?", r: "Non. Go RDV fait la réservation et l’agenda, pas l’encaissement." },
+      { q: "Fresha est-il gratuit ?", r: "Non. En France, Fresha affiche 18,95 € HT par mois en solo et 12,95 € HT par membre en équipe, plus des frais sur les paiements." },
+      { q: "Go RDV fait-il la caisse ?", r: "Non. Go RDV fait la réservation et l’agenda, pas l’encaissement." },
     ],
   },
 ];

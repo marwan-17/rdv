@@ -326,3 +326,21 @@ export function alerteAdminBrouillon(p: { salon: string; gerant: string; telepho
   return { sujet, html: enveloppe({ apercu: `${p.gerant} · ${p.telephone}`, corps, pied: piedPro }),
     texte: `${sujet}. ${p.gerant} · ${p.telephone} · ${p.email}. ${p.lienAdmin}` };
 }
+
+/** Demande reçue par le formulaire « Une question ? » de l'accueil (à rappeler sous 24 h). */
+export function questionSite(p: { prenom: string; telephone: string; email: string; question: string }): Email {
+  const sujet = `Question de ${p.prenom} sur go-rdv.app`;
+  const corps = [
+    surtitre(`${BRAND} · formulaire de l’accueil`),
+    titreDegressif("Une question."),
+    paragraphe(p.question ? esc(p.question).replace(/\n/g, "<br>") : "Pas de question écrite : la personne demande juste à être rappelée."),
+    encadre([
+      `Prénom : ${esc(p.prenom)}`,
+      `Téléphone : <a href="tel:${esc(p.telephone.replace(/[^+\d]/g, ""))}">${esc(p.telephone)}</a>`,
+      `E-mail : ${esc(p.email)}`,
+    ].join("<br>")),
+    paragraphe("Le site promet une réponse dans les 24 h. Répondre à cet e-mail écrit directement à la personne.", { gris: true, taille: 13, marge: 0 }),
+  ].join("");
+  return { sujet, html: enveloppe({ apercu: `${p.prenom} · ${p.telephone}`, corps, pied: piedPro }),
+    texte: `${sujet}\n\n${p.question || "(pas de question écrite)"}\n\n${p.prenom} · ${p.telephone} · ${p.email}` };
+}
