@@ -9,6 +9,12 @@ export const MAJ_SITE = "23 décembre 2026";
 export const RELEVE = "20 décembre 2026";
 export const CONTACT = "contact@go-rdv.app";
 export const INSCRIPTION = "/connexion";
+/** Comptes officiels de Go RDV (pied de page, données structurées). */
+export const RESEAUX = [
+  { nom: "Instagram", lien: "https://www.instagram.com/go.rdv/" },
+  { nom: "Facebook", lien: "https://www.facebook.com/profile.php?id=61597488227900" },
+  { nom: "LinkedIn", lien: "https://www.linkedin.com/company/go-rdv" },
+] as const;
 /** Appli iPhone. Passer enLigne à true quand la fiche s’ouvre en France (Apple attend la validation du statut de commerçant). */
 export const APPLI: { enLigne: boolean; lien: string } = { enLigne: false, lien: "https://apps.apple.com/app/go-rdv/id6850359168" };
 

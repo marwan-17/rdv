@@ -130,6 +130,9 @@
 .s-pied-grille > div { display: flex; flex-direction: column; gap: 12px; }
 .s-pied-grille .marque { gap: 14px; max-width: 340px; color: #fafaf9; }
 .s-pied-grille .marque span { color: #8e8f94; line-height: 1.55; }
+.s-reseaux { display: flex; gap: 10px; margin-top: 10px; }
+.s-pied-grille .s-reseaux a { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3a3a3f; display: flex; align-items: center; justify-content: center; color: #fafaf9; transition: background .15s, color .15s; }
+.s-pied-grille .s-reseaux a:hover { background: #fafaf9; color: #0f0f10; }
 .s-pied-grille b { color: #fafaf9; font-size: 14px; font-weight: 500; }
 .s-pied-grille a { color: #8e8f94; text-decoration: none; transition: color .15s; }
 .s-pied-grille a:hover { color: #fafaf9; }
