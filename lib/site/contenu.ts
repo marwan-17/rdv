@@ -18,12 +18,12 @@ export const RESEAUX = [
 /** Appli iPhone. Passer enLigne à true quand la fiche s’ouvre en France (Apple attend la validation du statut de commerçant). */
 export const APPLI: { enLigne: boolean; lien: string } = { enLigne: false, lien: "https://apps.apple.com/app/go-rdv/id6850359168" };
 
-/** L’entreprise en données structurées : réseaux officiels, et distinction avec GOrendezvous (nom proche, autre société). */
+/** L’entreprise en données structurées : réseaux officiels et fiches d’annuaires en ligne, et distinction avec GOrendezvous (nom proche, autre société). */
 export const ORGANISATION = {
   "@type": "Organization", "@id": `${SITE}/#organisation`, name: "Go RDV", alternateName: "go-rdv.app", url: SITE, logo: `${SITE}/icone/go-rdv-512.png`, email: CONTACT,
   description: "Logiciel français de prise de rendez-vous en ligne pour barbiers, coiffeurs, instituts et indépendants, créé en 2026.",
   disambiguatingDescription: "Go RDV (go-rdv.app) est un logiciel français pour barbiers et salons. Sans lien avec GOrendezvous (gorendezvous.com), logiciel canadien pour les professionnels de la santé.",
-  sameAs: RESEAUX.map((r) => r.lien),
+  sameAs: [...RESEAUX.map((r) => r.lien), "https://www.getapp.com/all-software/a/go-rdv/"],
 };
 
 export type QR = { q: string; r: string };
