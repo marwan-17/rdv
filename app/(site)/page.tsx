@@ -46,7 +46,7 @@ function TitreHero() {
       <span aria-hidden="true">
         {mots.map((m, k) => (
           <span key={m}>
-            {k === 2 ? <br className="h-tel" /> : k === 4 ? <br /> : null}
+            {k === 4 ? <br /> : null}
             <span className="mot-hero" style={{ ["--i" as string]: k }}><span>
               {[...m].map((c) => { const n = i++; return <span key={n} style={{ fontWeight: Math.round(800 - n * (500 / 20)) }}>{c}</span>; })}
             </span></span>{" "}
@@ -124,7 +124,7 @@ export default function Accueil() {
       </section>
 
       {/* Tableau de bord, page, appli */}
-      <section className="h-bloc h-espace h-loin" style={haut(1712, 2264)}>
+      <section className="h-bloc h-espace h-loin" style={haut(1912, 2363)}>
         <div className="h-journee">
           <div className="tete">
             <TitreDegressif texte={"Votre journée,\nd’un coup d’œil."} as="h2" className="h-t ap" />
@@ -152,7 +152,7 @@ export default function Accueil() {
       </section>
 
       {/* Prêt avant votre prochain client */}
-      <section id="pret" className="h-bloc h-pret h-loin" style={haut(620, 1323)}>
+      <section id="pret" className="h-bloc h-pret h-loin" style={haut(737, 1340)}>
         <TitreDegressif texte="Prêt avant votre prochain client." as="h2" className="h-t ap" />
         <div className="s-etapes">
           {PRET.map((e, i) => (
@@ -166,7 +166,7 @@ export default function Accueil() {
       </section>
 
       {/* Vos clients, vous les avez déjà */}
-      <section className="h-bloc h-clients h-loin" style={haut(451, 585)}>
+      <section className="h-bloc h-clients h-loin" style={haut(525, 593)}>
         <div>
           <TitreDegressif texte={"Vos clients,\nvous les\navez déjà."} as="h2" className="h-t ap" />
           <p className="h-p ap">Go RDV ne vous en amène pas. Il remplace les appels et les messages par un lien.</p>
@@ -179,7 +179,7 @@ export default function Accueil() {
       </section>
 
       {/* Prix */}
-      <section id="prix" className="h-bloc h-tarif h-loin" style={haut(466, 553)}>
+      <section id="prix" className="h-bloc h-tarif h-loin" style={haut(594, 647)}>
         <div className="h-prix">
           <div className="g">
             <h2>La page, le tableau de bord et l’appli</h2>
@@ -194,7 +194,7 @@ export default function Accueil() {
       </section>
 
       {/* Comparer */}
-      <section id="comparer" className="h-bloc h-comparer h-loin" style={haut(516, 768)}>
+      <section id="comparer" className="h-bloc h-comparer h-loin" style={haut(614, 794)}>
         <div className="s-entete-section ap">
           <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
             <Surtitre point>Vous changez d’outil ?</Surtitre>
@@ -213,7 +213,7 @@ export default function Accueil() {
       </section>
 
       {/* Questions */}
-      <section id="questions" className="h-bloc h-questions h-loin" style={haut(901, 1084)}>
+      <section id="questions" className="h-bloc h-questions h-loin" style={haut(965, 1162)}>
         <div className="s-faq-grille">
           <div className="ap">
             <Surtitre point>Questions fréquentes</Surtitre>
@@ -225,7 +225,7 @@ export default function Accueil() {
       </section>
 
       {/* Dernier appel, formulaire et pied de page */}
-      <section className="s-fin h-fin h-loin" data-defil style={haut(1161, 2011)}>
+      <section className="s-fin h-fin h-loin" data-defil style={haut(1316, 2069)}>
         <div aria-hidden="true" dangerouslySetInnerHTML={{ __html: CERCLES }} style={{ display: "contents" }} />
         <div className="h-fin-in">
           <div className="cta">
