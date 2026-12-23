@@ -5,7 +5,7 @@ import { BoutonRose, Capsule, Coche, Faq, Fleche, JsonLd, Surtitre, faqSchema } 
 import { PiedDePage } from "@/components/site/PiedDePage";
 import { CERCLES, PICTOS } from "@/components/site/illustrations";
 import { APPLI_TEL, BANDE, ETAPES_TEL, HERO_ORDI, HERO_TEL, JOURNEE_ORDI, JOURNEE_TEL, PAGE_TEL } from "@/components/site/visuelsAccueil";
-import { APPLI, CONTACT, FAQ_ACCUEIL, SITE } from "@/lib/site/contenu";
+import { APPLI, CONTACT, FAQ_ACCUEIL, ORGANISATION, SITE } from "@/lib/site/contenu";
 import "./accueil.css";
 
 export const metadata: Metadata = {
@@ -76,7 +76,7 @@ export default function Accueil() {
       ],
       inLanguage: ["fr", "en", "es", "de", "it"],
     },
-    { "@context": "https://schema.org", "@type": "Organization", name: "Go RDV", url: SITE, logo: `${SITE}/icone/go-rdv-512.png`, email: CONTACT },
+    { "@context": "https://schema.org", ...ORGANISATION },
     faqSchema(FAQ_ACCUEIL),
   ];
 

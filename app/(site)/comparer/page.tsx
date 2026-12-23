@@ -19,6 +19,8 @@ export default function Comparer() {
           { titre: "Alternative à Treatwell", texte: "Commission sur les nouveaux clients.", href: "/alternative-treatwell" },
           { titre: "Alternative à Fresha", texte: "Abonnement par membre, hors TVA.", href: "/alternative-fresha" },
           { titre: "Logiciels pour barbiers 2027", texte: "Le comparatif complet.", href: "/comparatif/logiciels-reservation-barbier" },
+          { titre: "Moins de 20 € par mois", texte: "Six logiciels à petit prix, comparés.", href: "/comparatif/logiciel-reservation-moins-de-20-euros" },
+          { titre: "Go RDV ou GOrendezvous ?", texte: "Deux noms proches, deux entreprises.", href: "/comparatif/go-rdv-ou-gorendezvous" },
           { titre: "Vous utilisiez Kiute ou Wavy ?", texte: "Ce qu’ils sont devenus.", href: "/migrer-depuis-kiute-wavy" },
         ]} />
       </Bloc>
