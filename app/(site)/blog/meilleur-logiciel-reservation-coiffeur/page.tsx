@@ -21,7 +21,7 @@ export default function MeilleurLogiciel() {
       chapoFort="Il n’y a pas un meilleur logiciel de réservation pour coiffeur, mais un meilleur logiciel pour votre salon."
       chapo="Si vous cherchez de nouveaux clients, une place de marché comme Planity ou Treatwell. Si vous voulez tout gérer (caisse, paiement, marketing), Booksy ou Fresha. Si vos clients vous trouvent déjà et que vous voulez seulement qu’ils réservent seuls, une page simple à prix fixe comme Go RDV."
       faq={[
-        { q: "Quel est le logiciel de réservation le moins cher pour un coiffeur ?", r: "Parmi les logiciels qui affichent leur prix, Go RDV est à 19,99 € par mois pour 1 à 3 personnes, sans commission. Booksy est à 59 € HT par mois. Planity et Treatwell ne publient pas le prix de leur abonnement." },
+        { q: "Quel est le logiciel de réservation le moins cher pour un coiffeur ?", r: "Parmi les logiciels de ce comparatif qui affichent leur prix, Go RDV est à 19,99 € par mois pour 1 à 3 personnes, sans commission. Booksy est à 59 € HT par mois. Planity et Treatwell ne publient pas le prix de leur abonnement." },
         { q: "Quel logiciel apporte de nouveaux clients ?", r: "Ceux qui ont une place de marché, c’est-à-dire une appli où les clients cherchent un salon : Planity, Treatwell, Booksy et Fresha. Certains prennent une commission sur ces nouveaux clients." },
         { q: "Quel logiciel choisir pour un coiffeur seul ?", r: "Un coiffeur seul qui a déjà sa clientèle a surtout besoin d’une page de réservation simple, de rappels et d’un prix fixe. Un coiffeur qui démarre peut préférer une place de marché pour se faire connaître." },
       ]}

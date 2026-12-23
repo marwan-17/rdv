@@ -18,10 +18,10 @@ export default function Comparatif() {
   const liste = { "@context": "https://schema.org", "@type": "ItemList", name: "Logiciels de réservation pour barbiers", itemListElement: OUTILS.map((o, i) => ({ "@type": "ListItem", position: i + 1, name: o.nom })) };
   return (
     <Article chemin="/comparatif/logiciels-reservation-barbier" fil={[{ label: "Comparer", href: "/comparer" }, { label: "Logiciels pour barbiers" }]} titre={TITRE} auteur
-      chapoFort="Pour un barbier qui veut seulement une page de réservation, Go RDV est le moins cher à prix affiché : 19,99 € par mois, sans engagement."
+      chapoFort="Pour un barbier qui veut seulement une page de réservation, Go RDV est, de ces cinq outils, le moins cher à prix affiché pour 2 ou 3 personnes : 19,99 € par mois, sans engagement."
       chapo="Si vous cherchez aussi une caisse, du paiement ou une place de marché, Planity, Booksy, Treatwell ou Fresha en font plus. Voici le comparatif."
       faq={[
-        { q: "Quel est le logiciel le moins cher pour un barbier ?", r: "Parmi les outils qui publient leurs prix, Go RDV est à 19,99 € par mois pour 1 à 3 personnes, sans commission." },
+        { q: "Quel est le logiciel le moins cher pour un barbier ?", r: "Dans ce comparatif, parmi les outils qui publient leur prix et pour 2 ou 3 personnes, c’est Go RDV : 19,99 € par mois, sans commission. Il existe aussi de petits outils moins chers pour un barbier seul, à partir de 9,99 € par mois : voir notre comparatif des logiciels à moins de 20 €." },
         { q: "Faut-il une place de marché ?", r: "Pas forcément. Si vos clients vous trouvent déjà sur Google ou Instagram, une page de réservation suffit." },
       ]}
       schema={[articleSchema(TITRE, "/comparatif/logiciels-reservation-barbier", DESC), liste, { "@context": "https://schema.org", "@type": "WebPage", url: `${SITE}/comparatif/logiciels-reservation-barbier` }]}
@@ -37,6 +37,7 @@ export default function Comparatif() {
         <NoteErreur releve={`Prix relevés le ${RELEVE} sur les sites officiels (biz.booksy.com ; fresha.com/fr/pricing le 22 décembre 2026) et des sources publiques pour Treatwell.`} />
       </Bloc>
       {OUTILS.map((o) => <Bloc key={o.nom} titre={o.titre}><p>{o.texte}</p></Bloc>)}
+      <Bloc titre="Un budget de moins de 20 € ?"><p>Nous avons aussi comparé six petits logiciels à prix affiché : <a href="/comparatif/logiciel-reservation-moins-de-20-euros">les logiciels de réservation à moins de 20 € par mois</a>.</p></Bloc>
       <Bloc titre="Notre méthode"><p>Nous éditons Go RDV : ce comparatif n’est donc pas neutre. Pour rester juste, nous ne citons que des prix publiés par les éditeurs, nous datons chaque relevé et nous corrigeons toute erreur signalée sous 48 h.</p></Bloc>
     </Article>
   );
