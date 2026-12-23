@@ -6,31 +6,32 @@ const SLUG = "prix-planity";
 const CHEMIN = `/blog/${SLUG}`;
 const A = article(SLUG);
 const TITRE = A.titre;
-const DESC = "Planity ne publie pas ses tarifs : le prix se fixe sur devis avec un conseiller. Ce qui est public, les 8 questions à poser avant de signer et comment comparer.";
-const RELEVE = "21 décembre 2026";
-export const metadata: Metadata = metaArticle(SLUG, "Prix de Planity en 2027 : tarifs, devis et questions à poser", DESC);
+const DESC = "Planity n’affiche pas le prix de son abonnement : il se fixe sur devis. Les 3 formules, ce qui est inclus par mois, les 8 questions à poser et comment comparer.";
+const RELEVE = "23 décembre 2026";
+export const metadata: Metadata = metaArticle(SLUG, "Planity prix 2027 : abonnement par mois, formules et devis", DESC);
 export const revalidate = 3600;
 
 export default function PrixPlanity() {
   verifierSortie("prix-planity");
   return (
-    <Article chemin={CHEMIN} fil={[{ label: "Blog", href: "/blog" }, { label: "Prix de Planity" }]} titre={TITRE} auteur couverture={{ src: A.image, alt: A.alt }}
-      chapoFort="Planity n’affiche pas ses prix : chaque salon reçoit un devis après un échange avec un conseiller."
-      chapo="Voici ce qui est public, les questions à poser avant de signer, et comment comparer avec un logiciel à prix affiché."
+    <Article chemin={CHEMIN} fil={[{ label: "Blog", href: "/blog" }, { label: "Prix de Planity" }]} titre={TITRE} auteur maj={A.maj} couverture={{ src: A.image, alt: A.alt }}
+      chapoFort="Le prix de l’abonnement Planity n’est pas public : chaque salon reçoit un devis après un échange avec un conseiller."
+      chapo="Voici les 3 formules et ce qu’elles comprennent, les questions à poser avant de signer, et comment comparer avec un logiciel à prix affiché."
       faq={[
-        { q: "Combien coûte Planity par mois ?", r: "Planity ne publie pas ses tarifs. Le prix dépend de la formule choisie (agenda seul, avec caisse, avec terminal de paiement) et se fixe sur devis avec un conseiller." },
+        { q: "Quel est le prix de Planity par mois ?", r: "Planity ne publie pas ses tarifs. Le prix dépend de la formule choisie (agenda seul, avec caisse, avec terminal de paiement) et se fixe sur devis avec un conseiller." },
         { q: "Planity prend-il une commission sur les rendez-vous ?", r: "Planity indique ne pas prendre de commission sur les rendez-vous. Des frais peuvent s’appliquer sur les paiements par carte si vous utilisez son terminal ou le paiement en ligne." },
-        { q: "Planity est-il sans engagement ?", r: "Les conditions dépendent de votre contrat. Demandez par écrit la durée minimale, le préavis et la façon de résilier avant de signer." },
+        { q: "Planity est-il sans engagement ?", r: "Oui, selon Planity : ses trois formules sont annoncées sans engagement. Demandez quand même par écrit le préavis et la façon de résilier avant de signer." },
+        { q: "Y a-t-il des frais d’installation chez Planity ?", r: "Non, selon Planity : ni frais d’installation, ni frais de maintenance. Le matériel, comme le terminal de paiement, est à vérifier sur votre devis." },
         { q: "Existe-t-il une alternative à Planity à prix affiché ?", r: "Oui. Go RDV, par exemple, coûte 19,99 € par mois (29,99 € dès 4 personnes), sans engagement, avec un prix public sur go-rdv.app/tarifs. Il ne fait pas place de marché ni caisse." },
       ]}
-      schema={[articleSchema(TITRE, CHEMIN, DESC, { image: A.image, publie: A.dateIso })]}
-      mention={<>Article indépendant, non affilié à Planity. Planity est une marque de son propriétaire.</>}>
+      schema={[articleSchema(TITRE, CHEMIN, DESC, { image: A.image, publie: A.dateIso, maj: A.maj?.iso })]}
+      mention={<>Article écrit par l’équipe de Go RDV, un concurrent de Planity, sans lien avec Planity. Planity est une marque de son propriétaire.</>}>
       <Bloc titre="En bref">
         <ul className="s-liste">
           <li>Planity ne publie pas de grille tarifaire : le prix se fixe <b>sur devis</b>.</li>
           <li>Le prix dépend surtout de la formule : agenda seul, agenda avec caisse, ou avec terminal de paiement.</li>
-          <li>Planity indique ne pas prendre de commission sur les rendez-vous.</li>
-          <li>Avant de signer, faites-vous confirmer <b>par écrit</b> le prix total, l’engagement et la résiliation.</li>
+          <li>Planity annonce des abonnements <b>sans engagement</b>, sans commission sur les rendez-vous ni frais d’installation.</li>
+          <li>Avant de signer, faites-vous confirmer <b>par écrit</b> le prix total, les options et la façon de résilier.</li>
         </ul>
       </Bloc>
 
@@ -39,13 +40,24 @@ export default function PrixPlanity() {
         <p>Ce qu’on ne trouve pas sur son site, c’est un prix. Pour l’obtenir, il faut laisser ses coordonnées et échanger avec un conseiller, qui fait un devis selon votre salon : nombre de personnes, matériel, options.</p>
         <Tableau entetes={["", "Ce qui est public"]} lignes={[
           ["Prix de l’abonnement", "Non publié, sur devis"],
-          ["Formules", "Agenda, agenda + caisse, agenda + caisse + terminal"],
           ["Commission sur les rendez-vous", "Aucune, selon Planity"],
-          ["Engagement et résiliation", "Selon votre contrat (non publié)"],
+          ["Engagement", "Sans engagement, selon Planity"],
+          ["Frais d’installation et de maintenance", "Aucuns, selon Planity"],
+          ["Rappels SMS", "300 par mois inclus"],
           ["Compte client pour réserver", "Oui, compte Planity"],
           ["Place de marché (appli client)", "Oui"],
         ]} />
-        <NoteErreur releve={`Informations relevées le ${RELEVE} à partir du site de Planity et de sources publiques.`} />
+        <NoteErreur releve={`Informations relevées le ${RELEVE} sur la page tarifs de Planity (info.planity.com/tarifs).`} />
+      </Bloc>
+
+      <Bloc titre="Les 3 formules d’abonnement Planity">
+        <p>Les trois formules s’empilent : chacune reprend la précédente et ajoute des outils. Partez de ce que vous utiliserez vraiment, et demandez un devis pour cette formule-là.</p>
+        <Tableau entetes={["Formule", "Ce qu’elle comprend", "Prix par mois"]} lignes={[
+          ["Agenda", "Page sur planity.com, agenda en ligne, 300 SMS de rappel, fichier client, prépaiement, bouton de réservation pour les réseaux", "Sur devis"],
+          ["Agenda + Caisse", "Tout l’agenda, plus caisse certifiée NF525, stocks, cartes cadeaux en ligne, export comptable", "Sur devis"],
+          ["Agenda + Caisse + TPE", "Tout ce qui précède, plus terminal de paiement relié, pourboires, tickets par e-mail, virements journaliers", "Sur devis"],
+        ]} />
+        <p>Des sites de comparaison publient des estimations de prix. Planity ne les confirme pas : seul le devis à votre nom compte.</p>
       </Bloc>
 
       <Bloc titre="Pourquoi le prix n’est pas affiché ?">
@@ -58,10 +70,10 @@ export default function PrixPlanity() {
         <ol className="s-liste">
           <li><b>Quel est le prix total par mois, toutes options comprises ?</b> Hors taxe ou toutes taxes comprises ?</li>
           <li><b>Combien coûte chaque personne en plus</b> dans l’équipe ?</li>
-          <li><b>Y a-t-il des frais de mise en service</b> ou de matériel à payer au départ ?</li>
-          <li><b>Quelle est la durée d’engagement</b>, et quel est le préavis pour arrêter ?</li>
+          <li><b>Y a-t-il du matériel à payer au départ</b> (terminal, tablette, tiroir-caisse) ?</li>
+          <li><b>L’offre est-elle bien sans engagement</b>, et quel est le préavis pour arrêter ?</li>
           <li><b>Comment résilier</b> : en ligne, par courrier, par téléphone ?</li>
-          <li><b>Les rappels SMS sont-ils compris</b>, et combien coûtent-ils au-delà d’un certain nombre ?</li>
+          <li><b>Combien coûtent les SMS</b> au-delà des 300 rappels compris par mois ?</li>
           <li><b>Quels frais sur les paiements par carte</b>, si vous encaissez avec leur outil ?</li>
           <li><b>Le prix peut-il augmenter</b> pendant le contrat, et avec quel préavis ?</li>
         </ol>

@@ -103,21 +103,21 @@ export const COMPARAISONS: Comparaison[] = [
     chapo: "Planity ne publie pas ses tarifs. Il est fait pour les salons qui veulent une place de marché, une caisse et le paiement ; Go RDV, pour ceux qui veulent seulement leur page de réservation, simplement.",
     lignes: [
       ["Prix", "19,99 € / mois (1 à 3 personnes), 29,99 € dès 4", "Non publié, sur devis"],
-      ["Engagement", "Sans engagement", "Selon votre contrat (non publié)"],
-      ["Résiliation", "En ligne, en 2 clics", "Selon votre contrat"],
+      ["Engagement", "Sans engagement", "Sans engagement (selon Planity)"],
+      ["Résiliation", "En ligne, en 2 clics", "Modalités à demander au conseiller"],
       ["Compte client pour réserver", { oui: "Non, le client réserve sans compte" }, { non: "Oui, compte Planity" }],
-      ["Rappels", "E-mail la veille", "SMS et e-mail"],
+      ["Rappels", "E-mail la veille", "SMS (300 par mois inclus)"],
       ["Place de marché (nouveaux clients)", { non: "Non, vos clients viennent de vos liens" }, { oui: "Oui, appli et site Planity" }],
       ["Caisse et paiement", { non: "Non" }, { oui: "Oui" }],
       ["Mise en place", "Seul, en quelques minutes", "Avec un conseiller"],
     ],
-    noteReleve: `Informations Planity relevées sur planity.com le ${RELEVE}.`,
+    noteReleve: "Informations Planity relevées sur info.planity.com/tarifs le 23 décembre 2026.",
     nous: ALT_NOUS,
     eux: ["vous voulez être visible sur une place de marché", "vous avez besoin d’une caisse et du paiement en ligne", "vous voulez des rappels par SMS", "un accompagnement par un conseiller vous rassure"],
-    migration: ["Créez votre page Go RDV : métier, horaires, prestations.", "Remplacez le lien de réservation sur votre fiche Google et votre bio Instagram.", "Résiliez Planity selon votre contrat, une fois vos derniers rendez-vous passés."],
+    migration: ["Créez votre page Go RDV : métier, horaires, prestations.", "Remplacez le lien de réservation sur votre fiche Google et votre bio Instagram.", "Résiliez Planity une fois vos derniers rendez-vous passés, et gardez une preuve écrite."],
     faq: [
       { q: "Planity est-il payant ?", r: "Oui. Planity ne publie pas ses tarifs : le prix se fixe sur devis avec un conseiller." },
-      { q: "Peut-on passer de Planity à Go RDV ?", r: "Oui. Vous créez votre page Go RDV, vous remplacez le lien de réservation sur votre fiche Google et votre Instagram, puis vous résiliez Planity selon votre contrat." },
+      { q: "Peut-on passer de Planity à Go RDV ?", r: "Oui. Vous créez votre page Go RDV, vous remplacez le lien de réservation sur votre fiche Google et votre Instagram, puis vous résiliez Planity. Planity annonce des abonnements sans engagement : demandez la marche à suivre à votre conseiller." },
       { q: "Go RDV prend-il une commission ?", r: "Non. Vous payez 19,99 € ou 29,99 € par mois, quel que soit le nombre de rendez-vous." },
       { q: "Mes clients doivent-ils télécharger une appli ?", r: "Non. Ils réservent sur votre page, depuis leur téléphone ou leur ordinateur, sans compte." },
     ],
@@ -190,7 +190,7 @@ export const COMPARAISONS: Comparaison[] = [
 
 /* ---------------------------------------------------------------- Blog */
 
-export type ArticleBlog = { slug: string; titre: string; extrait: string; categorie: string; date: string; dateIso: string; lecture: string; image: string; alt: string };
+export type ArticleBlog = { slug: string; titre: string; extrait: string; categorie: string; date: string; dateIso: string; lecture: string; image: string; alt: string; maj?: { texte: string; iso: string } };
 
 /** Image de couverture d'un article (1600 × 900, dans public/images/blog). */
 export const couvertureBlog = (slug: string) => `/images/blog/${slug}.jpg`;
@@ -201,10 +201,11 @@ export const ARTICLES: ArticleBlog[] = [
   { slug: "bouton-reserver-instagram", titre: "Ajouter un lien de réservation sur Instagram : le guide 2027", extrait: "Bio, stories, bouton « Réserver » : ce qui marche, ce qui demande un partenaire de Meta, et comment faire en 5 minutes.", categorie: "Réseaux", date: "27 décembre 2026", dateIso: "2026-12-27", lecture: "4 min", image: couvertureBlog("bouton-reserver-instagram"), alt: "Un profil Instagram de barbier avec un lien de réservation dans la bio" },
   { slug: "rappel-rendez-vous-sms-ou-email", titre: "Rappels de rendez-vous : SMS ou e-mail, que choisir ?", extrait: "Ce que coûte chaque rappel, ce qui est vraiment lu, et ce qui suffit pour un salon de quartier.", categorie: "Gestion", date: "26 décembre 2026", dateIso: "2026-12-26", lecture: "4 min", image: couvertureBlog("rappel-rendez-vous-sms-ou-email"), alt: "Une bulle de SMS et un e-mail de rappel côte à côte" },
   { slug: "prix-booksy", titre: "Prix de Booksy en 2027 : abonnement, membres et frais", extrait: "59 € HT par mois, 10 € HT par membre, frais de paiement : le calcul complet pour un salon de 1 à 6 personnes.", categorie: "Prix", date: "25 décembre 2026", dateIso: "2026-12-25", lecture: "4 min", image: couvertureBlog("prix-booksy"), alt: "Une facture mensuelle avec l’abonnement et les membres en plus" },
+  { slug: "planity-avis", titre: "Planity : avis des salons et des clients en 2027", extrait: "4,5/5 sur Trustpilot, 4,7/5 sur l’App Store : ce que les salons apprécient, ce qui revient dans les critiques, et pour qui Planity est fait.", categorie: "Comparer", date: "24 décembre 2026", dateIso: "2026-12-24", lecture: "4 min", image: couvertureBlog("planity-avis"), alt: "Deux cartes de notes : 4,5 sur 5 sur Trustpilot et 4,7 sur 5 sur l’App Store" },
   { slug: "fresha-gratuit", titre: "Fresha est-il vraiment gratuit en 2027 ?", extrait: "Non : un abonnement par mois (par membre en équipe) et des frais de paiement. Les prix en France, et le calcul pour un salon.", categorie: "Prix", date: "24 décembre 2026", dateIso: "2026-12-24", lecture: "4 min", image: couvertureBlog("fresha-gratuit"), alt: "Une étiquette « Gratuit » barrée, remplacée par un abonnement mensuel" },
-  { slug: "planity-ou-booksy", titre: "Planity ou Booksy : lequel choisir pour un petit salon ?", extrait: "Prix, engagement, place de marché, caisse : le comparatif point par point, et une troisième option si vous voulez juste réserver.", categorie: "Comparer", date: "23 décembre 2026", dateIso: "2026-12-23", lecture: "5 min", image: couvertureBlog("planity-ou-booksy"), alt: "Deux cartes face à face, une balance au milieu" },
+  { slug: "planity-ou-booksy", titre: "Planity ou Booksy : lequel choisir pour un petit salon ?", extrait: "Prix, engagement, place de marché, caisse : le comparatif point par point, et une troisième option si vous voulez juste réserver.", maj: { texte: "23 décembre 2026", iso: "2026-12-23" }, categorie: "Comparer", date: "23 décembre 2026", dateIso: "2026-12-23", lecture: "5 min", image: couvertureBlog("planity-ou-booksy"), alt: "Deux cartes face à face, une balance au milieu" },
   { slug: "meilleur-logiciel-reservation-coiffeur", titre: "Les meilleurs logiciels de réservation pour coiffeur en 2027", extrait: "Planity, Booksy, Treatwell, Fresha, Go RDV : prix, commissions et pour quel salon chacun est fait.", categorie: "Comparer", date: "22 décembre 2026", dateIso: "2026-12-22", lecture: "6 min", image: couvertureBlog("meilleur-logiciel-reservation-coiffeur"), alt: "Cinq cartes de logiciels alignées comme un podium" },
-  { slug: "prix-planity", titre: "Prix de Planity en 2027 : combien ça coûte et comment le savoir ?", extrait: "Planity n’affiche pas ses tarifs. Ce qui est public, les questions à poser au conseiller et comment comparer.", categorie: "Prix", date: "21 décembre 2026", dateIso: "2026-12-21", lecture: "5 min", image: couvertureBlog("prix-planity"), alt: "Une étiquette de prix « Sur devis » à côté d’une étiquette « 19,99 € par mois »" },
+  { slug: "prix-planity", titre: "Planity prix 2027\u00a0: combien coûte l’abonnement par mois\u00a0?", extrait: "Planity n’affiche pas ses tarifs. Les 3 formules, ce qui est inclus, les questions à poser et comment comparer.", maj: { texte: "23 décembre 2026", iso: "2026-12-23" }, categorie: "Prix", date: "21 décembre 2026", dateIso: "2026-12-21", lecture: "5 min", image: couvertureBlog("prix-planity"), alt: "Une étiquette de prix « Sur devis » à côté d’une étiquette « 19,99 € par mois »" },
   { slug: "logiciel-reservation-gratuit-salon", titre: "Logiciel de réservation gratuit pour salon : où est le piège ?", extrait: "Commissions, options payantes, outils pas faits pour un salon : comment calculer ce que « gratuit » coûte vraiment sur un an.", categorie: "Prix", date: "21 décembre 2026", dateIso: "2026-12-21", lecture: "5 min", image: couvertureBlog("logiciel-reservation-gratuit-salon"), alt: "Une étiquette « 0 € » avec des petites lignes vues à la loupe" },
   { slug: "rendez-vous-non-honores-salon", titre: "Rendez-vous non honorés : 7 façons d’en finir avec les lapins", extrait: "Rappel la veille, annulation en un clic, liste d’attente : les gestes simples qui remplissent le fauteuil.", categorie: "Gestion", date: "21 décembre 2026", dateIso: "2026-12-21", lecture: "6 min", image: couvertureBlog("rendez-vous-non-honores-salon"), alt: "Un créneau de l’agenda barré « Absent » à côté d’un e-mail de rappel" },
   { slug: "changer-logiciel-reservation", titre: "Changer de logiciel de réservation sans perdre ses clients", extrait: "Le bon moment, les liens à remplacer partout et quoi dire à vos clients : le plan en 6 étapes.", categorie: "Gestion", date: "21 décembre 2026", dateIso: "2026-12-21", lecture: "5 min", image: couvertureBlog("changer-logiciel-reservation"), alt: "Un ancien lien de réservation barré, remplacé par un nouveau lien" },

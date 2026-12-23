@@ -29,7 +29,7 @@ const METIERS_PUCES = [
 ];
 
 const COMPARER = [
-  { titre: "Go RDV ou Planity ?", texte: "Prix, engagement, compte client : les différences, honnêtement.", href: "/alternative-planity" },
+  { titre: "Go RDV ou Planity ?", texte: "Prix affiché, caisse, compte client : les différences, honnêtement.", href: "/alternative-planity" },
   { titre: "Go RDV ou Booksy ?", texte: "Ce que chacun fait, pour qui, et à quel prix.", href: "/alternative-booksy" },
   { titre: "Les logiciels pour barbiers en 2027", texte: "Le comparatif des principaux outils, mis à jour chaque mois.", href: "/comparatif/logiciels-reservation-barbier" },
 ];
