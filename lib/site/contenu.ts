@@ -85,8 +85,8 @@ export function prestationsMetier(cle: string) {
 
 /** Pages d'un besoin ou d'une spécialité, rangées sous leur métier (sitemap, plan du site, llms.txt). */
 export const PAGES_METIER = [
-  { chemin: "/barbier/rendez-vous-en-dm", titre: "Barbier : arrêter les rendez-vous en DM", note: "méthode en 5 étapes et réponses à copier" },
-  { chemin: "/institut-de-beaute/prothesiste-ongulaire", titre: "Prothésiste ongulaire", note: "logiciel de rendez-vous, durées par prestation, limites" },
+  { chemin: "/barbier/rendez-vous-en-dm", titre: "Barbier : arrêter les rendez-vous en DM", note: "méthode en 5 étapes et réponses à copier", enLigneLe: "2026-12-24" },
+  { chemin: "/institut-de-beaute/prothesiste-ongulaire", titre: "Prothésiste ongulaire", note: "logiciel de rendez-vous, durées par prestation, limites", enLigneLe: "2026-12-24" },
 ];
 
 /* ---------------------------------------------------------------- Villes */
@@ -262,7 +262,7 @@ export const articlesPublies = (maintenant = new Date()) => ARTICLES.filter((a) 
 
 /* ---------------------------------------------------------------- Pages (sitemap, plan du site, llms.txt) */
 
-export type PageSite = { chemin: string; titre: string; groupe: "Go RDV" | "Comparer" | "Métiers" | "Villes" | "Blog" | "Légal"; priorite: number };
+export type PageSite = { chemin: string; titre: string; groupe: "Go RDV" | "Comparer" | "Métiers" | "Villes" | "Blog" | "Légal"; priorite: number; /** Jour de mise en ligne (AAAA-MM-JJ), obligatoire pour toute nouvelle page : elle est alors envoyée à Bing (lib/site/indexnow.ts). */ enLigneLe?: string };
 
 /** Toutes les pages publiées à cet instant (pages fixes + articles déjà sortis). */
 export function pagesSite(maintenant = new Date()): PageSite[] {
@@ -280,11 +280,11 @@ export const PAGES: PageSite[] = [
   { chemin: "/comparer", titre: "Comparer", groupe: "Comparer", priorite: 0.8 },
   ...COMPARAISONS.map((c) => ({ chemin: `/${c.slug}`, titre: `Alternative à ${c.nom}`, groupe: "Comparer" as const, priorite: c.slug === "alternative-planity" ? 0.9 : 0.8 })),
   { chemin: "/comparatif/logiciels-reservation-barbier", titre: "Logiciels barbier 2027", groupe: "Comparer", priorite: 0.8 },
-  { chemin: "/comparatif/logiciel-reservation-moins-de-20-euros", titre: "Logiciels de réservation à moins de 20 € par mois", groupe: "Comparer", priorite: 0.8 },
-  { chemin: "/comparatif/go-rdv-ou-gorendezvous", titre: "Go RDV ou GOrendezvous", groupe: "Comparer", priorite: 0.6 },
+  { chemin: "/comparatif/logiciel-reservation-moins-de-20-euros", titre: "Logiciels de réservation à moins de 20 € par mois", groupe: "Comparer", priorite: 0.8, enLigneLe: "2026-12-23" },
+  { chemin: "/comparatif/go-rdv-ou-gorendezvous", titre: "Go RDV ou GOrendezvous", groupe: "Comparer", priorite: 0.6, enLigneLe: "2026-12-23" },
   { chemin: "/migrer-depuis-kiute-wavy", titre: "Kiute et Wavy", groupe: "Comparer", priorite: 0.6 },
   ...METIERS_SITE.map((m) => ({ chemin: `/${m.slug}`, titre: m.nom, groupe: "Métiers" as const, priorite: 0.8 })),
-  ...PAGES_METIER.map((p) => ({ chemin: p.chemin, titre: p.titre, groupe: "Métiers" as const, priorite: 0.8 })),
+  ...PAGES_METIER.map((p) => ({ chemin: p.chemin, titre: p.titre, groupe: "Métiers" as const, priorite: 0.8, enLigneLe: p.enLigneLe })),
   { chemin: "/villes", titre: "Toutes les villes", groupe: "Villes", priorite: 0.7 },
   ...VILLES.map((v) => ({ chemin: `/logiciel-rendez-vous/${v.slug}`, titre: `Logiciel de rendez-vous ${v.dans}`, groupe: "Villes" as const, priorite: 0.7 })),
   { chemin: "/blog", titre: "Blog", groupe: "Blog", priorite: 0.7 },
