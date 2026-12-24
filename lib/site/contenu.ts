@@ -5,7 +5,7 @@ export const SITE = "https://go-rdv.app";
 export const MAJ = "21 décembre 2026";
 export const MAJ_ISO = "2026-12-21";
 /** Date affichée en pied de page (dernière mise à jour du site). */
-export const MAJ_SITE = "23 décembre 2026";
+export const MAJ_SITE = "24 décembre 2026";
 export const RELEVE = "20 décembre 2026";
 export const CONTACT = "contact@go-rdv.app";
 export const INSCRIPTION = "/connexion";
@@ -57,15 +57,18 @@ export type MetierSite = {
   qui: string;        // « barbiers » (phrase d'intro)
   unSeul: string;     // « un barbier seul »
   pense: { titre: string; texte: string };
+  aLire?: { titre: string; texte: string; lien: string; href: string }; // page liée au métier
 };
 
 export const METIERS_SITE: MetierSite[] = [
   { slug: "barbier", cle: "barbier", nom: "Barbier", pour: "Pour les barbiers", h1: "Logiciel de réservation pour barbier.", title: "Logiciel de réservation pour barbier · 19,99 €/mois", qui: "barbiers", unSeul: "un barbier seul",
-    pense: { titre: "Pensé pour votre barbier", texte: "Chaque barbier a son agenda et son lien : vos clients choisissent « avec Yanis » ou « peu importe »." } },
+    pense: { titre: "Pensé pour votre barbier", texte: "Chaque barbier a son agenda et son lien : vos clients choisissent « avec Yanis » ou « peu importe »." },
+    aLire: { titre: "Vous prenez vos rendez-vous en DM ?", texte: "Un lien dans la bio et une réponse toute prête suffisent pour arrêter. Nous avons écrit la méthode, avec les messages à copier.", lien: "Arrêter les rendez-vous en DM", href: "/barbier/rendez-vous-en-dm" } },
   { slug: "coiffeur", cle: "coiffure", nom: "Coiffeur", pour: "Pour les salons de coiffure", h1: "Logiciel de réservation pour salon de coiffure.", title: "Logiciel de réservation pour salon de coiffure · 19,99 €/mois", qui: "salons de coiffure", unSeul: "un coiffeur seul",
     pense: { titre: "Pensé pour votre salon de coiffure", texte: "Les durées sont différentes pour une coupe et une couleur : les créneaux se calculent tout seuls." } },
   { slug: "institut-de-beaute", cle: "beaute", nom: "Institut et onglerie", pour: "Pour les instituts et ongleries", h1: "Logiciel de réservation pour institut et onglerie.", title: "Logiciel de réservation pour institut de beauté et onglerie", qui: "instituts et ongleries", unSeul: "une esthéticienne seule",
-    pense: { titre: "Pensé pour votre institut", texte: "Soins, épilations, poses : chaque prestation a sa durée, vos clientes réservent la bonne." } },
+    pense: { titre: "Pensé pour votre institut", texte: "Soins, épilations, poses : chaque prestation a sa durée, vos clientes réservent la bonne." },
+    aLire: { titre: "Vous êtes prothésiste ongulaire ?", texte: "Dépose, remplissage, pose complète : comment régler vos durées, et pour qui Go RDV est fait (ou pas).", lien: "Go RDV pour les prothésistes ongulaires", href: "/institut-de-beaute/prothesiste-ongulaire" } },
   { slug: "sante-bien-etre", cle: "sante", nom: "Santé et bien-être", pour: "Pour les praticiens", h1: "Prise de rendez-vous en ligne pour praticien.", title: "Prise de rendez-vous en ligne pour praticien bien-être", qui: "praticiens", unSeul: "un praticien seul",
     pense: { titre: "Pensé pour votre cabinet", texte: "Ostéopathe, masseur, sophrologue : une page simple pour vos patients, sans compte à créer." } },
   { slug: "coach-sportif", cle: "coach", nom: "Coach sportif", pour: "Pour les coachs sportifs", h1: "Réservation de séances pour coach sportif.", title: "Logiciel de réservation pour coach sportif · 19,99 €/mois", qui: "coachs sportifs", unSeul: "un coach seul",
@@ -79,6 +82,12 @@ export function prestationsMetier(cle: string) {
     prix: p.price_cents === null ? "À fixer" : p.price_cents === 0 ? "Gratuit" : `${(p.price_cents / 100).toLocaleString("fr-FR")} €`,
   }));
 }
+
+/** Pages d'un besoin ou d'une spécialité, rangées sous leur métier (sitemap, plan du site, llms.txt). */
+export const PAGES_METIER = [
+  { chemin: "/barbier/rendez-vous-en-dm", titre: "Barbier : arrêter les rendez-vous en DM", note: "méthode en 5 étapes et réponses à copier" },
+  { chemin: "/institut-de-beaute/prothesiste-ongulaire", titre: "Prothésiste ongulaire", note: "logiciel de rendez-vous, durées par prestation, limites" },
+];
 
 /* ---------------------------------------------------------------- Villes */
 
@@ -275,6 +284,7 @@ export const PAGES: PageSite[] = [
   { chemin: "/comparatif/go-rdv-ou-gorendezvous", titre: "Go RDV ou GOrendezvous", groupe: "Comparer", priorite: 0.6 },
   { chemin: "/migrer-depuis-kiute-wavy", titre: "Kiute et Wavy", groupe: "Comparer", priorite: 0.6 },
   ...METIERS_SITE.map((m) => ({ chemin: `/${m.slug}`, titre: m.nom, groupe: "Métiers" as const, priorite: 0.8 })),
+  ...PAGES_METIER.map((p) => ({ chemin: p.chemin, titre: p.titre, groupe: "Métiers" as const, priorite: 0.8 })),
   { chemin: "/villes", titre: "Toutes les villes", groupe: "Villes", priorite: 0.7 },
   ...VILLES.map((v) => ({ chemin: `/logiciel-rendez-vous/${v.slug}`, titre: `Logiciel de rendez-vous ${v.dans}`, groupe: "Villes" as const, priorite: 0.7 })),
   { chemin: "/blog", titre: "Blog", groupe: "Blog", priorite: 0.7 },

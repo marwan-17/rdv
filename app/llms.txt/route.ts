@@ -1,4 +1,4 @@
-import { COMPARAISONS, CONTACT, FAQ_ACCUEIL, FAQ_NOM, METIERS_SITE, PAGES, RESEAUX, SITE, articlesPublies } from "@/lib/site/contenu";
+import { COMPARAISONS, CONTACT, FAQ_ACCUEIL, FAQ_NOM, METIERS_SITE, PAGES, PAGES_METIER, RESEAUX, SITE, articlesPublies } from "@/lib/site/contenu";
 
 export const revalidate = 3600;
 
@@ -27,6 +27,7 @@ export function GET() {
     "",
     "## Métiers",
     ...METIERS_SITE.map((m) => lien(`/${m.slug}`, m.h1.replace(/\.$/, ""))),
+    ...PAGES_METIER.map((p) => lien(p.chemin, p.titre, p.note)),
     "",
     "## Villes",
     ...PAGES.filter((p) => p.groupe === "Villes").map((p) => lien(p.chemin, p.titre)),
