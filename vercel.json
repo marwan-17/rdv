@@ -1,1 +1,0 @@
-{"framework": null, "installCommand": "", "buildCommand": "", "outputDirectory": ".", "headers": [{"source": "/(.*)", "headers": [{"key": "Access-Control-Allow-Origin", "value": "https://www.tiktok.com"}, {"key": "X-Robots-Tag", "value": "noindex"}]}]}
