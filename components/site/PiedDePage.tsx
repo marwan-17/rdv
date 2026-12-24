@@ -6,6 +6,7 @@ const TRACES = {
   Facebook: <path d="M17.500 3H15a4.500 4.500 0 0 0-4.500 4.500V10H7.500v4h3v7h4v-7h3l.8-4h-3.800V7.700a1 1 0 0 1 1-1h2.800z" />,
   LinkedIn: <><path d="M8 10.500V17M8 7.200h.01M12 17v-6.500M12 13.500c0-1.800 1.100-3 2.600-3s2.400 1 2.400 2.800V17" /><rect x="3" y="3" width="18" height="18" rx="5" /></>,
   YouTube: <><rect x="2.500" y="5" width="19" height="14" rx="4.500" /><path d="M10.200 9.200v5.600l4.800-2.800z" /></>,
+  TikTok: <path d="M14 3v11.500a3.500 3.500 0 1 1-3.500-3.500M14 3c.400 2.600 2.200 4.400 5 4.700" />,
 };
 
 export function PiedDePage({ seul = false }: { seul?: boolean }) {

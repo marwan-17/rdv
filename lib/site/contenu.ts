@@ -15,6 +15,7 @@ export const RESEAUX = [
   { nom: "Facebook", lien: "https://www.facebook.com/profile.php?id=61597488227900" },
   { nom: "LinkedIn", lien: "https://www.linkedin.com/company/go-rdv" },
   { nom: "YouTube", lien: "https://www.youtube.com/@go-rdv" },
+  { nom: "TikTok", lien: "https://www.tiktok.com/@go.rdv" },
 ] as const;
 /** Appli iPhone. Passer enLigne à true quand la fiche s’ouvre en France (Apple attend la validation du statut de commerçant). */
 export const APPLI: { enLigne: boolean; lien: string } = { enLigne: false, lien: "https://apps.apple.com/app/go-rdv/id6850359168" };
