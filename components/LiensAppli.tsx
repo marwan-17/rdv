@@ -18,12 +18,6 @@ export function LiensAppli() {
       try {
         const u = new URL(url);
         if (u.host !== window.location.host) return;
-        // Bouton « Copier le code » de l'e-mail : l'appli reçoit le code et le remplit elle-même (écran de connexion).
-        if (u.pathname.startsWith("/code")) {
-          const code = u.hash.replace(/\D/g, "").slice(0, 6);
-          if (code.length === 6) window.dispatchEvent(new CustomEvent("gordv:code", { detail: code }));
-          return;
-        }
         if (u.pathname + u.search !== window.location.pathname + window.location.search) window.location.assign(u.pathname + u.search + u.hash);
       } catch { /* adresse illisible : on ignore */ }
     });
