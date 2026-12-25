@@ -45,6 +45,19 @@ export function Connexion({ erreurLien, suite = "/espace", emailInitial = "", in
     return () => clearTimeout(t);
   }, [attente]);
 
+  // Dans l'appli : le bouton « Copier le code » de l'e-mail rouvre l'appli avec le code, qu'on remplit et vérifie ici.
+  useEffect(() => {
+    if (etape !== "code") return;
+    const recu = (e: Event) => {
+      const valeur = (e as CustomEvent<string>).detail;
+      if (occupe || !/^\d{6}$/.test(valeur)) return;
+      setCode(valeur);
+      verifier(valeur);
+    };
+    window.addEventListener("gordv:code", recu);
+    return () => window.removeEventListener("gordv:code", recu);
+  });
+
   async function google() {
     setOccupe(true);
     setErreur("");
