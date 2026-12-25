@@ -1,11 +1,11 @@
 /*
  * Gabarit commun des e-mails, d'après la DA v7.
  * Contraintes des messageries (Gmail, Outlook, Orange, iCloud) : tableaux,
- * styles en ligne, pas de CSS externe. Funnel Display/Sans sont demandées
- * mais la plupart des messageries retombent sur la police système : la mise
- * en page tient sans elles.
+ * styles en ligne, aucune ressource externe à part le logo (les filtres
+ * anti-spam s'en méfient). Sans Funnel sur l'appareil, la police système
+ * prend le relais : la mise en page tient sans elle.
  */
-import { siteUrl } from "@/lib/config";
+import { BRAND, siteUrl } from "@/lib/config";
 
 
 export const C = {
@@ -34,15 +34,12 @@ export function esc(s: string | number | null | undefined): string {
     .replace(/'/g, "&#39;");
 }
 
-/** Titre à graisse dégressive (800 -> 300), lettre par lettre, comme dans l'appli. */
-export function titreDegressif(texte: string, taille = 30): string {
-  const lettres = [...texte].filter((c) => c !== " ").length;
-  const pas = lettres > 1 ? 500 / (lettres - 1) : 0;
-  let i = 0;
-  const html = [...texte]
-    .map((c) => (c === " " ? " " : `<span style="font-weight:${Math.round(800 - pas * i++)}">${esc(c)}</span>`))
-    .join("");
-  return `<h1 style="margin:0 0 12px;font-family:${TITRE};font-size:${taille}px;line-height:1.08;letter-spacing:-0.02em;font-weight:600;color:${C.noir}">${html}</h1>`;
+/**
+ * Titre en gras, d'un seul bloc. Pas de graisse dégressive comme dans l'appli : une balise par
+ * lettre coupe les mots dans le code de l'e-mail, une astuce de spammeur que les filtres repèrent.
+ */
+export function titre(texte: string, taille = 30): string {
+  return `<h1 style="margin:0 0 12px;font-family:${TITRE};font-size:${taille}px;line-height:1.08;letter-spacing:-0.02em;font-weight:700;color:${C.noir}">${esc(texte)}</h1>`;
 }
 
 export function paragraphe(html: string, opts: { gris?: boolean; taille?: number; marge?: number } = {}): string {
@@ -117,8 +114,7 @@ export function enveloppe(opts: { apercu: string; corps: string; pied?: string; 
   return `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
-<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&family=Funnel+Sans:wght@400;500&display=swap" rel="stylesheet">
-<title></title></head>
+<title>${esc(BRAND)}</title></head>
 <body style="margin:0;padding:0;background:${C.brume}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(opts.apercu)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.brume}"><tr><td align="center" style="padding:32px 12px">

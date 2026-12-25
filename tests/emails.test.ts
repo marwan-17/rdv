@@ -11,7 +11,7 @@ import { esc } from "@/lib/emails/layout";
 // l'iPhone ouvre alors l'appli Go RDV au lieu du navigateur. /auth/callback vérifie le jeton.
 const LIEN = "{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email";
 // Le code passe après « # » : il n'est jamais envoyé au serveur ni noté dans un journal.
-const supabase = codeConnexion({ code: "{{ .Token }}", lien: LIEN, base: "{{ .SiteURL }}", lienCopier: "{{ .SiteURL }}/code#{{ .Token }}" });
+const supabase = codeConnexion({ code: "{{ .Token }}", lien: LIEN, base: "{{ .SiteURL }}" });
 const fichiers = {
   "supabase/templates/code-connexion.html": supabase.html,
   "supabase/templates/code-connexion.sujet.txt": supabase.sujet + "\n",
@@ -45,6 +45,12 @@ describe("e-mails", () => {
     const e = invitationEquipe({ salon: { nom: "<b>Salon</b>" }, gerant: "Karim", prenom: "Yanis", email: "y@exemple.fr", lien: "https://x" });
     expect(e.html).not.toContain("<b>Salon</b>");
     expect(esc("<script>")).toBe("&lt;script&gt;");
+  });
+  it("anti-spam : mots entiers dans le HTML, titre rempli, rien de chargé hors du site", () => {
+    const e = confirmationRdv({ salon, rdv, lienGestion: "https://exemple.fr/rdv/abc" });
+    expect(e.html).toContain(">C&#39;est réservé.</h1>");
+    expect(e.html).not.toContain("<title></title>");
+    expect(e.html).not.toContain("fonts.googleapis.com");
   });
   it("impayé : 3 étapes distinctes", () => {
     const sujets = (["echec", "j7", "j30"] as const).map((etape) => impaye({ salon, etape, montant: 1999, lienPaiement: "https://x" }).sujet);

@@ -1,7 +1,7 @@
 import { fmtDayLong, fmtHour, fmtPrice } from "@/lib/time";
 import { BRAND } from "@/lib/config";
 import {
-  blocCode, bouton, doublePilule, encadre, enveloppe, esc, paragraphe, recap, surtitre, titreDegressif, type Email,
+  blocCode, bouton, doublePilule, encadre, enveloppe, esc, paragraphe, recap, surtitre, titre, type Email,
 } from "./layout";
 
 /*
@@ -41,7 +41,7 @@ const piedPro = `${esc(BRAND)} · la prise de rendez-vous simple pour votre salo
 export function codeReservation(p: { salon: Salon; code: string }): Email {
   const corps = [
     surtitre(p.salon.nom),
-    titreDegressif("Votre code."),
+    titre("Votre code."),
     paragraphe("Tapez ce code sur la page de réservation pour confirmer votre rendez-vous. Il est valable 15 minutes.", { gris: true }),
     blocCode(p.code),
     paragraphe("Vous n'avez rien demandé ? Ignorez cet e-mail : aucun rendez-vous n'est pris sans ce code.", { gris: true, taille: 12, marge: 0 }),
@@ -59,7 +59,7 @@ export function confirmationRdv(p: { salon: Salon; rdv: Rdv; lienGestion: string
   const sujet = `C'est réservé : ${jourMaj(rdv.debut).toLowerCase()} à ${fmtHour(rdv.debut)} chez ${salon.nom}`;
   const corps = [
     surtitre(salon.nom),
-    titreDegressif("C'est réservé."),
+    titre("C'est réservé."),
     paragraphe("Votre rendez-vous est confirmé. À bientôt !", { gris: true }),
     recap(fmtHour(rdv.debut), jourMaj(rdv.debut), lignesRdv(salon, rdv)),
     p.lienAgenda ? bouton("Ajouter à mon agenda", p.lienAgenda, "blanc") : "",
@@ -80,7 +80,7 @@ export function rappelVeille(p: { salon: Salon; rdv: Rdv; lienGestion: string; l
   const sujet = `Rappel : demain à ${fmtHour(rdv.debut)} chez ${salon.nom}`;
   const corps = [
     surtitre(salon.nom),
-    titreDegressif("À demain !"),
+    titre("À demain !"),
     paragraphe(`Petit rappel de votre rendez-vous de demain avec ${esc(rdv.membre)}.`, { gris: true }),
     recap(fmtHour(rdv.debut), jourMaj(rdv.debut), lignesRdv(salon, rdv)),
     p.lienItineraire ? bouton("Itinéraire", p.lienItineraire, "blanc") : "",
@@ -97,7 +97,7 @@ export function rdvModifie(p: { salon: Salon; rdv: Rdv; ancienDebut: Date | stri
   const sujet = `Rendez-vous déplacé : ${jourMaj(rdv.debut).toLowerCase()} à ${fmtHour(rdv.debut)}`;
   const corps = [
     surtitre(salon.nom),
-    titreDegressif("C'est noté."),
+    titre("C'est noté."),
     paragraphe(`Votre rendez-vous du ${esc(fmtDayLong(p.ancienDebut))} à ${esc(fmtHour(p.ancienDebut))} est remplacé par :`, { gris: true }),
     recap(fmtHour(rdv.debut), jourMaj(rdv.debut), lignesRdv(salon, rdv)),
     bouton("Modifier ou annuler", p.lienGestion, "blanc"),
@@ -113,7 +113,7 @@ export function rdvAnnule(p: { salon: Salon; rdv: Rdv; parLeSalon?: boolean; lie
   const sujet = `Rendez-vous annulé chez ${salon.nom}`;
   const corps = [
     surtitre(salon.nom),
-    titreDegressif("Rendez-vous annulé."),
+    titre("Rendez-vous annulé."),
     paragraphe(
       p.parLeSalon
         ? `${esc(salon.nom)} a dû annuler votre rendez-vous du ${esc(fmtDayLong(rdv.debut))} à ${esc(fmtHour(rdv.debut))}. Toutes nos excuses.`
@@ -137,7 +137,7 @@ export function nouveauRdvMembre(p: { salon: Salon; rdv: Rdv; client: string; te
   const sujet = `Nouveau rendez-vous : ${p.client}, ${fmtDayLong(rdv.debut)} à ${fmtHour(rdv.debut)}`;
   const corps = [
     surtitre(`${p.salon.nom} · nouveau rendez-vous`),
-    titreDegressif(p.client),
+    titre(p.client),
     paragraphe(`${esc(rdv.prestation)} avec ${esc(rdv.membre)}, réservé en ligne.`, { gris: true }),
     recap(fmtHour(rdv.debut), jourMaj(rdv.debut), [["Téléphone", p.telephone], ...lignesRdv({ nom: p.salon.nom }, rdv).filter(([k]) => k !== "Avec")]),
     bouton("Voir dans l'agenda", p.lienAgenda),
@@ -153,7 +153,7 @@ export function annulationMembre(p: { salon: Salon; rdv: Rdv; client: string; li
   const sujet = `Annulation : ${p.client}, ${fmtDayLong(rdv.debut)} à ${fmtHour(rdv.debut)}`;
   const corps = [
     surtitre(`${p.salon.nom} · annulation`),
-    titreDegressif("Créneau libéré."),
+    titre("Créneau libéré."),
     paragraphe(`${esc(p.client)} a annulé son rendez-vous (${esc(rdv.prestation)} avec ${esc(rdv.membre)}). Le créneau est de nouveau réservable en ligne.`, { gris: true }),
     recap(fmtHour(rdv.debut), jourMaj(rdv.debut), []),
     bouton("Voir dans l'agenda", p.lienAgenda),
@@ -167,7 +167,7 @@ export function invitationEquipe(p: { salon: Salon; gerant: string; prenom: stri
   const sujet = `${p.gerant} vous invite sur l'agenda de ${p.salon.nom}`;
   const corps = [
     surtitre(p.salon.nom),
-    titreDegressif(`Bienvenue ${p.prenom}.`),
+    titre(`Bienvenue ${p.prenom}.`),
     paragraphe(`${esc(p.gerant)} vous a ajouté à l'équipe de <strong>${esc(p.salon.nom)}</strong>. Vous verrez vos rendez-vous sur votre téléphone, et vous recevrez une alerte à chaque nouvelle réservation.`, { gris: true }),
     bouton("Rejoindre l'équipe", p.lien),
     encadre(`Connectez-vous avec <strong>${esc(p.email)}</strong> (Google ou code par e-mail). Avec une autre adresse, l'invitation ne fonctionnera pas.`),
@@ -180,14 +180,13 @@ Connectez-vous avec ${p.email}.`;
 }
 
 /** Code de connexion (version envoyée par l'appli si un jour on ne passe plus par Supabase). */
-export function codeConnexion(p: { code: string; lien: string; base?: string; lienCopier?: string }): Email {
+export function codeConnexion(p: { code: string; lien: string; base?: string }): Email {
   const corps = [
     surtitre("Connexion"),
-    titreDegressif("Votre code."),
+    titre("Votre code."),
     paragraphe("Tapez ce code sur l'écran de connexion. Il est valable 1 heure.", { gris: true }),
     blocCode(p.code),
     // Un e-mail ne peut pas copier (pas de JavaScript) : le bouton ouvre une mini-page go-rdv.app/code qui copie.
-    p.lienCopier ? bouton("Copier le code", p.lienCopier, "blanc") : "",
     paragraphe("Ou, depuis cet appareil :", { gris: true, taille: 14, marge: 10 }),
     bouton("Me connecter directement", p.lien),
     paragraphe("Vous n'avez rien demandé ? Ignorez cet e-mail : personne ne peut se connecter sans ce code.", { gris: true, taille: 12, marge: 0 }),
@@ -210,7 +209,7 @@ export function paiementRecu(p: { salon: Salon; offre: "Salon" | "Équipe"; mont
   const sujet = p.premier ? `Votre page ${p.salon.nom} est en ligne` : `Paiement reçu : ${fmtPrice(p.montant)}`;
   const corps = [
     surtitre(`${p.salon.nom} · abonnement`),
-    titreDegressif(p.premier ? "Votre page est en ligne." : "Paiement reçu."),
+    titre(p.premier ? "Votre page est en ligne." : "Paiement reçu."),
     paragraphe(p.premier
       ? "Merci ! Vos clients peuvent réserver dès maintenant. Partagez votre lien sur Instagram, WhatsApp et votre fiche Google."
       : "Merci, votre abonnement continue sans interruption.", { gris: true }),
@@ -251,7 +250,7 @@ export function impaye(p: { salon: Salon; etape: "echec" | "j7" | "j30"; montant
   }[p.etape];
   const corps = [
     surtitre(`${p.salon.nom} · abonnement`),
-    titreDegressif(textes.titre),
+    titre(textes.titre),
     paragraphe(textes.corps, { gris: true }),
     encadre(textes.alerte),
     doublePilule("À régler", fmtPrice(p.montant), "Mettre à jour ma carte", p.lienPaiement),
@@ -265,7 +264,7 @@ export function changementOffre(p: { salon: Salon; vers: "Salon" | "Équipe"; nb
   const sujet = versEquipe ? "Vous passez à l'offre Équipe (29,99 €/mois)" : "Vous repassez à l'offre Salon (19,99 €/mois)";
   const corps = [
     surtitre(`${p.salon.nom} · abonnement`),
-    titreDegressif(versEquipe ? "Bienvenue dans l'offre Équipe." : "Retour à l'offre Salon."),
+    titre(versEquipe ? "Bienvenue dans l'offre Équipe." : "Retour à l'offre Salon."),
     paragraphe(`Votre équipe compte maintenant ${p.nbMembres} barbier${p.nbMembres > 1 ? "s" : ""}. ${versEquipe
       ? "Votre abonnement passe de 19,99 € à 29,99 € par mois."
       : "Votre abonnement passe de 29,99 € à 19,99 € par mois."} La différence est calculée au prorata sur votre prochaine facture.`, { gris: true }),
@@ -280,7 +279,7 @@ export function modificationsAdmin(p: { salon: Salon; lignes: string[]; lienEspa
   const sujet = `Nous avons mis à jour votre espace ${p.salon.nom}`;
   const corps = [
     surtitre(`${p.salon.nom} · votre espace`),
-    titreDegressif("Votre espace a été mis à jour."),
+    titre("Votre espace a été mis à jour."),
     paragraphe(`Comme convenu, l'équipe ${esc(BRAND)} a fait ces changements pour vous :`, { gris: true }),
     encadre(p.lignes.map((l) => `• ${esc(l)}`).join("<br>")),
     bouton("Voir mon espace", p.lienEspace, "blanc"),
@@ -306,7 +305,7 @@ export function alerteAdminAbonnement(p: { salon: string; offre: "Salon" | "Équ
   }[p.evt];
   const corps = [
     surtitre(`${BRAND} · admin`),
-    titreDegressif(textes.titre),
+    titre(textes.titre),
     paragraphe(textes.corps, { gris: true }),
     bouton("Voir le salon dans l'admin", p.lienAdmin, "blanc"),
   ].join("");
@@ -318,7 +317,7 @@ export function alerteAdminBrouillon(p: { salon: string; gerant: string; telepho
   const sujet = `Salon créé sans paiement : ${p.salon}`;
   const corps = [
     surtitre(`${BRAND} · admin`),
-    titreDegressif("À rappeler."),
+    titre("À rappeler."),
     paragraphe(`${esc(p.gerant || "Un gérant")} a créé la page de ${esc(p.salon)} le ${esc(fmtDayLong(p.creeLe))} à ${esc(fmtHour(p.creeLe))}, mais n'a pas encore payé.`, { gris: true }),
     encadre([p.telephone ? `Téléphone : <a href="tel:${esc(p.telephone.replace(/\s/g, ""))}">${esc(p.telephone)}</a>` : "", p.email ? `E-mail : ${esc(p.email)}` : ""].filter(Boolean).join("<br>") || "Aucune coordonnée."),
     bouton("Voir les salons à relancer", p.lienAdmin, "blanc"),
@@ -332,7 +331,7 @@ export function questionSite(p: { prenom: string; telephone: string; email: stri
   const sujet = `Question de ${p.prenom} sur go-rdv.app`;
   const corps = [
     surtitre(`${BRAND} · formulaire de l’accueil`),
-    titreDegressif("Une question."),
+    titre("Une question."),
     paragraphe(p.question ? esc(p.question).replace(/\n/g, "<br>") : "Pas de question écrite : la personne demande juste à être rappelée."),
     encadre([
       `Prénom : ${esc(p.prenom)}`,
