@@ -1,0 +1,1 @@
+{{ .Token }} est votre code de connexion

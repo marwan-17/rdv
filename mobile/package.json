@@ -1,0 +1,22 @@
+{
+  "name": "go-rdv-appli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Appli iPhone/Android Go RDV pour les gérants et leur équipe (Capacitor autour de l'espace /espace du site).",
+  "scripts": {
+    "sync": "cap sync",
+    "ios": "cap open ios",
+    "icones": "capacitor-assets generate --ios --iconBackgroundColor '#FDFDF8' --splashBackgroundColor '#FAFAF9'"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/push-notifications": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0",
+    "typescript": "^5.9.3"
+  }
+}
