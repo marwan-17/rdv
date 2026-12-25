@@ -33,7 +33,7 @@ export default async function PageBrouillon({ params }: { params: Promise<{ code
     <FournisseurLangue langue="fr">
       <div className="page-brouillon">
         <aside className="bandeau-brouillon">
-          <p><strong>Brouillon préparé pour {b.nom}.</strong> Essayez de réserver comme un client : rien n&apos;est publié ni enregistré. {exemples(b)}</p>
+          <p><strong>Page en brouillon pour {b.nom}.</strong> Testez-la comme un client, rien n&apos;est enregistré. {exemples(b)}</p>
           <p className="liens"><a href="https://ig.me/m/go.rdv">Écrire à Marwan</a><a href={retrait}>Retirer cette page</a></p>
         </aside>
         <Reservation salon={salonDepuisBrouillon(b)} demo brouillon />
