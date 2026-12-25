@@ -11,7 +11,7 @@ import { esc } from "@/lib/emails/layout";
 // l'iPhone ouvre alors l'appli Go RDV au lieu du navigateur. /auth/callback vérifie le jeton.
 const LIEN = "{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email";
 // Le code passe après « # » : il n'est jamais envoyé au serveur ni noté dans un journal.
-const supabase = codeConnexion({ code: "{{ .Token }}", lien: LIEN, base: "{{ .SiteURL }}", lienCopier: "{{ .SiteURL }}/code#{{ .Token }}" });
+const supabase = codeConnexion({ code: "{{ .Token }}", lien: LIEN, base: "{{ .SiteURL }}" });
 const fichiers = {
   "supabase/templates/code-connexion.html": supabase.html,
   "supabase/templates/code-connexion.sujet.txt": supabase.sujet + "\n",
