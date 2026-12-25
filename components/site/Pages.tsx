@@ -70,6 +70,7 @@ export function PageMetier({ slug }: { slug: string }) {
       <Bloc titre="Comment ça marche">
         <Etapes etapes={["Choisissez votre métier : les prestations ci-dessus sont pré-remplies.", "Posez vos horaires et ceux de votre équipe, pauses comprises.", "Partagez votre lien sur Google, Instagram ou en QR au comptoir."]} />
       </Bloc>
+      {m.aLire ? <Bloc titre={m.aLire.titre}><p>{m.aLire.texte}</p><a className="s-lien-simple" href={m.aLire.href}>{m.aLire.lien}</a></Bloc> : null}
       <Bloc titre="Partout en France">
         <div className="s-puces" style={{ justifyContent: "flex-start" }}>
           {VILLES.slice(0, 12).map((v) => <a key={v.slug} className="s-puce petit" href={`/logiciel-rendez-vous/${v.slug}`}>{v.nom}</a>)}

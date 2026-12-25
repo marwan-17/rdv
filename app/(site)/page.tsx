@@ -1,53 +1,69 @@
 import type { Metadata } from "next";
 import { TitreDegressif } from "@/components/ui/TitreDegressif";
+import { AccueilVivant } from "@/components/site/AccueilVivant";
 import { BoutonRose, Capsule, Coche, Faq, Fleche, JsonLd, Surtitre, faqSchema } from "@/components/site/Commun";
-import { Echelle } from "@/components/site/Echelle";
-import { DemoEspace } from "@/components/site/DemoEspace";
 import { PiedDePage } from "@/components/site/PiedDePage";
-import { CERCLES, CLIENT_TELS, DEMO, ECRANS, HERO_FICHES, PICTOS } from "@/components/site/illustrations";
-import { CONTACT, FAQ_ACCUEIL, INSCRIPTION, SITE } from "@/lib/site/contenu";
+import { CERCLES, PICTOS } from "@/components/site/illustrations";
+import { APPLI_TEL, BANDE, ETAPES_TEL, HERO_ORDI, HERO_TEL, JOURNEE_ORDI, JOURNEE_TEL, PAGE_TEL } from "@/components/site/visuelsAccueil";
+import { APPLI, CONTACT, FAQ_ACCUEIL, ORGANISATION, SITE } from "@/lib/site/contenu";
+import "./accueil.css";
 
 export const metadata: Metadata = {
   title: { absolute: "Go RDV · Logiciel de rendez-vous en ligne, 19,99 €/mois" },
   description: "Go RDV, votre page de réservation en ligne pour 19,99 € par mois, sans engagement ni commission. Barbiers, coiffeurs, instituts : vos clients réservent seuls, sans compte.",
   alternates: { canonical: "/" },
-  openGraph: { title: "Go RDV · Vos clients réservent seuls.", description: "Votre page de réservation en ligne pour 19,99 € par mois, sans engagement.", url: "/" },
+  openGraph: { title: "Go RDV · Un lien. 3 clics. Réservé.", description: "Votre page de réservation en ligne pour 19,99 € par mois, sans engagement.", url: "/" },
 };
 
+/** « Votre page, étape par étape » : la dernière étape n'apparaît que sur téléphone (choix de marwan). */
 const ETAPES = [
+  { titre: "Il choisit sa prestation", texte: "Vos prix et vos durées sont affichés. Plus besoin de les donner au téléphone." },
+  { titre: "Il choisit son créneau", texte: "Avec le barbier qu’il veut. Il ne voit que les horaires libres." },
+  { titre: "Il laisse son nom", texte: "Sans compte, sans mot de passe, sans appli à installer." },
+  { titre: "C’est réservé", texte: "Et votre page l’invite à vous laisser une note sur Google, ou à s’abonner à votre Instagram." },
+];
+
+const PRET = [
   { titre: "Choisissez votre métier", texte: "Barbier, coiffure, esthétique… Les prestations et durées sont déjà prêtes, vous ajustez les prix." },
   { titre: "Posez vos horaires", texte: "Vos jours, vos pauses, chaque membre de l’équipe. On calcule les créneaux tout seuls." },
   { titre: "Partagez votre lien", texte: "Sur votre fiche Google, en bio Instagram ou en QR au comptoir. Les rendez-vous arrivent." },
 ];
 
-const METIERS_PUCES = [
-  { label: "Barbier", href: "/barbier" },
-  { label: "Coiffure", href: "/coiffeur" },
-  { label: "Beauté et ongles", href: "/institut-de-beaute" },
-  { label: "Santé et bien-être", href: "/sante-bien-etre" },
-  { label: "Coach sportif", href: "/coach-sportif" },
-];
-
 const COMPARER = [
-  { titre: "Go RDV ou Planity ?", texte: "Prix, engagement, compte client : les différences, honnêtement.", href: "/alternative-planity" },
+  { titre: "Go RDV ou Planity ?", texte: "Prix affiché, caisse, compte client : les différences, honnêtement.", href: "/alternative-planity" },
   { titre: "Go RDV ou Booksy ?", texte: "Ce que chacun fait, pour qui, et à quel prix.", href: "/alternative-booksy" },
   { titre: "Les logiciels pour barbiers en 2027", texte: "Le comparatif des principaux outils, mis à jour chaque mois.", href: "/comparatif/logiciels-reservation-barbier" },
 ];
 
-/** Titre du hero : graisse dégressive sur « Vos clients », puis 600 (comme la maquette). */
+const INCLUS = ["Rendez-vous illimités", "Rappel par e-mail à vos clients", "Sans commission", "Sans engagement"];
+
+/** Titre du hero : « Un lien. 3 clics. Réservé. », graisse dégressive, mot par mot au chargement. */
 function TitreHero() {
-  const debut = "Vosclients";
+  const mots = ["Un", "lien.", "3", "clics.", "Réservé."];
   let i = 0;
-  const lettres = (mot: string) => [...mot].map((c) => { const n = i++; return <span key={n} style={{ fontWeight: Math.round(800 - n * 20.9) }}>{c}</span>; });
-  const mot = (contenu: React.ReactNode, k: number) => <span className="mot-hero" style={{ ["--i" as string]: k }}><span>{contenu}</span></span>;
   return (
-    <h1 className="s-h1" aria-label="Vos clients réservent seuls.">
+    <h1 className="h-h1" aria-label="Un lien. 3 clics. Réservé.">
       <span aria-hidden="true">
-        {mot(lettres(debut.slice(0, 3)), 0)}{" "}{mot(lettres(debut.slice(3)), 1)}{" "}{mot("réservent", 2)} {mot("seuls.", 3)}
+        {mots.map((m, k) => (
+          <span key={m}>
+            {k === 4 ? <br /> : null}
+            <span className="mot-hero" style={{ ["--i" as string]: k }}><span>
+              {[...m].map((c) => { const n = i++; return <span key={n} style={{ fontWeight: Math.round(800 - n * (500 / 20)) }}>{c}</span>; })}
+            </span></span>{" "}
+          </span>
+        ))}
       </span>
     </h1>
   );
 }
+
+/** Visuel tiré de la maquette. */
+function Visuel({ html, className = "", ...reste }: { html: string; className?: string } & Record<`data-${string}`, string>) {
+  return <div className={`h-visuel ${className}`} {...reste} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** Section calculée seulement à son approche : hauteurs estimées sur ordinateur (o) et sur téléphone (t). */
+const haut = (o: number, t: number) => ({ ["--ho" as string]: `${o}px`, ["--ht" as string]: `${t}px` });
 
 export default function Accueil() {
   const schema = [
@@ -60,7 +76,7 @@ export default function Accueil() {
       ],
       inLanguage: ["fr", "en", "es", "de", "it"],
     },
-    { "@context": "https://schema.org", "@type": "Organization", name: "Go RDV", url: SITE, logo: `${SITE}/icone/go-rdv-512.png`, email: CONTACT },
+    { "@context": "https://schema.org", ...ORGANISATION },
     faqSchema(FAQ_ACCUEIL),
   ];
 
@@ -68,45 +84,78 @@ export default function Accueil() {
     <main>
       <JsonLd data={schema} />
 
-      {/* 1. Hero */}
-      <section className="s-conteneur s-hero">
-        <div className="s-hero-texte">
-          <Surtitre>Logiciel de rendez-vous en ligne · barbiers, coiffeurs, instituts</Surtitre>
-          <TitreHero />
-          <p className="s-lede">Go RDV, c’est votre page de réservation en ligne pour 19,99 € par mois, sans engagement. Vous fixez vos horaires, vos clients réservent en 3 clics.</p>
-          <div className="s-hero-actions">
-            <BoutonRose />
-            <a href="/comparer" className="s-concurrent">
-              <span className="haut">Vous êtes sur<span className="s-fen"><span className="s-roul"><span>Planity ?</span><span>Booksy ?</span><span>Treatwell ?</span><span>Fresha ?</span><span>Planity ?</span></span></span></span>
-              <span className="bas">Comparez avec Go RDV →</span>
-            </a>
+      {/* Hero */}
+      <section className="h-hero">
+        <TitreHero />
+        <p className="h-chapo">Vos clients réservent sur votre page. Vous suivez tout sur votre tableau de bord et votre appli.</p>
+        <Visuel html={HERO_ORDI} className="h-ordi" data-hero="ordi" />
+        <Visuel html={HERO_TEL} className="h-tel" data-hero="tel" />
+        <div className="h-appel"><BoutonRose /><span>19,99 € par mois, sans engagement</span></div>
+      </section>
+
+      {/* Rassurance */}
+      <div className="h-bande" role="group" aria-label="Pourquoi nous faire confiance">
+        <div className="h-defile">
+          <div dangerouslySetInnerHTML={{ __html: BANDE }} />
+          <div aria-hidden="true" dangerouslySetInnerHTML={{ __html: BANDE }} />
+        </div>
+      </div>
+
+      {/* Votre page, étape par étape */}
+      <section id="etapes" className="h-bloc h-etapes" data-q="0">
+        <div className="tete">
+          <TitreDegressif texte={"Votre page,\nétape par étape."} as="h2" className="h-t ap" />
+          <p className="h-p ap">Voici ce que voit votre client quand il ouvre votre lien.</p>
+        </div>
+        <div className="corps">
+          <div className="h-onglets">
+            {ETAPES.map((e, i) => <button key={e.titre} type="button" data-etape={i} aria-pressed={i === 0} aria-label={i < 3 ? `Étape ${i + 1}` : undefined}>{i < 3 ? i + 1 : "Réservé"}</button>)}
+          </div>
+          <div className="h-liste">
+            {ETAPES.map((e, i) => (
+              <button key={e.titre} type="button" className={`h-etape${i === 3 ? " fin" : ""}`} data-etape={i} aria-pressed={i === 0}>
+                <span className="n" aria-hidden="true">{i + 1}</span>
+                <span className="x"><b>{e.titre}</b><span>{e.texte}</span></span>
+              </button>
+            ))}
+          </div>
+          <Visuel html={ETAPES_TEL} className="cadre" />
+        </div>
+      </section>
+
+      {/* Tableau de bord, page, appli */}
+      <section className="h-bloc h-espace h-loin" style={haut(1912, 2363)}>
+        <div className="h-journee">
+          <div className="tete">
+            <TitreDegressif texte={"Votre journée,\nd’un coup d’œil."} as="h2" className="h-t ap" />
+            <p className="h-p ap">Le tableau de bord : vos rendez‑vous, votre équipe, vos clients. Sur ordinateur ou sur téléphone (application).</p>
+          </div>
+          <Visuel html={JOURNEE_ORDI} className="h-ordi" data-journee="ordi" />
+          <Visuel html={JOURNEE_TEL} className="h-tel" data-journee="tel" />
+        </div>
+        <div className="h-cartes">
+          <div className="h-carte">
+            <TitreDegressif texte={"Une page,\nun lien."} as="h2" className="h-t ap" />
+            <p className="h-p">Vos prix, vos horaires, votre équipe. Vos clients réservent sans compte et sans rien installer.</p>
+            <ul className="h-puces"><li>Bio Instagram</li><li>Fiche Google</li><li>WhatsApp</li><li>QR code</li></ul>
+            <Visuel html={PAGE_TEL} />
+          </div>
+          <div className="h-carte gris">
+            <TitreDegressif texte={"Votre salon\ndans la poche."} as="h2" className="h-t ap" />
+            <p className="h-p">L’appli Go RDV pour iPhone. Un client réserve, votre téléphone vous prévient. Vos salariés sont prévenus aussi, depuis leur espace.</p>
+            {APPLI.enLigne
+              ? <a href={APPLI.lien} target="_blank" rel="noopener" className="h-appli"><BadgeAppli haut="Installer l’appli" bas="Sur l’App Store" /></a>
+              : <span className="h-appli"><BadgeAppli haut="Bientôt" bas="Sur l’App Store" /></span>}
+            <Visuel html={APPLI_TEL} />
           </div>
         </div>
-        <div className="s-hero-illu" aria-hidden="true" data-defil>
-          <Echelle html={HERO_FICHES} largeur={560} style={{ position: "relative", height: 780, margin: "0 auto" }} />
-        </div>
       </section>
 
-      {/* 1 ter. Démo de l'espace gérant */}
-      <section id="demo" className="s-demo" aria-label="Démo de l’espace gérant" data-defil data-noir>
-        <DemoEspace html={DEMO} />
-      </section>
-
-      {/* 1 bis. Trois faits */}
-      <section className="s-conteneur" style={{ paddingBottom: 112, display: "flex", flexDirection: "column", gap: 20 }}>
-        <div className="s-faits">
-          <div className="s-fait sombre ap"><span className="grand" data-compte="19.99" data-dec="2" data-suffixe=" €">19,99 €</span><p>par mois, affiché et le même pour tous. 29,99 € dès 4 personnes.</p></div>
-          <div className="s-fait ap" style={{ ["--d" as string]: ".08s" }}><span className="grand" data-compte="2" data-depart="9" data-suffixe=" clics">2 clics</span><p>pour résilier, en ligne. Pas d’engagement ni de lettre recommandée.</p></div>
-          <div className="s-fait ap" style={{ ["--d" as string]: ".16s" }}><span className="grand">0 compte</span><p>à créer pour vos clients : ils réservent sans mot de passe ni appli.</p></div>
-        </div>
-        <p className="s-texte" style={{ fontSize: 14 }}>Sans commission sur vos rendez-vous. Paiement par carte, facture chaque mois.</p>
-      </section>
-
-      {/* 2. Trois étapes */}
-      <section id="etapes" className="s-conteneur" style={{ paddingBottom: 24, display: "flex", flexDirection: "column", gap: 40, scrollMarginTop: 100 }}>
-        <TitreDegressif texte="Prêt avant votre prochain client." as="h2" className="s-h2 ap" />
+      {/* Prêt avant votre prochain client */}
+      <section id="pret" className="h-bloc h-pret h-loin" style={haut(737, 1340)}>
+        <TitreDegressif texte="Prêt avant votre prochain client." as="h2" className="h-t ap" />
         <div className="s-etapes">
-          {ETAPES.map((e, i) => (
+          {PRET.map((e, i) => (
             <div key={e.titre} className="s-etape ap" style={{ ["--d" as string]: `${i * 0.1}s` }}>
               <div className="tete"><span className="num">{i + 1}</span><div className="picto" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PICTOS[i] }} /></div>
               <h3 className="s-h3">{e.titre}</h3>
@@ -116,85 +165,40 @@ export default function Accueil() {
         </div>
       </section>
 
-      {/* 3. Côté client */}
-      <section className="s-conteneur s-client" id="client">
-        <div className="s-client-texte ap">
-          <TitreDegressif texte="Trois touches, et c’est réservé." as="h2" className="s-h2" />
-          <p className="s-texte" style={{ fontSize: 17, lineHeight: 1.6 }}>Votre client choisit la prestation, le barbier s’il veut, puis l’heure. Il reçoit sa confirmation tout de suite, avec un lien pour déplacer ou annuler. Sans compte, sans mot de passe.</p>
-          <ul className="s-coches ap-groupe">
-            <li><Coche />Vos photos, vos prix, vos horaires d’ouverture</li>
-            <li><Coche />Itinéraire et appel en un bouton</li>
-            <li><Coche />Après la visite : 5 étoiles vers vos avis Google</li>
-          </ul>
-          <a href="/design/salon" target="_blank" rel="noopener" className="s-lien-rose">Découvrir une page client type <Fleche taille={14} /></a>
+      {/* Vos clients, vous les avez déjà */}
+      <section className="h-bloc h-clients h-loin" style={haut(525, 593)}>
+        <div>
+          <TitreDegressif texte={"Vos clients,\nvous les\navez déjà."} as="h2" className="h-t ap" />
+          <p className="h-p ap">Go RDV ne vous en amène pas. Il remplace les appels et les messages par un lien.</p>
         </div>
-        <div className="ap" style={{ display: "flex", justifyContent: "center", minWidth: 0, width: "100%", ["--d" as string]: ".12s" }} aria-hidden="true">
-          <Echelle html={CLIENT_TELS} largeur={540} className="s-tels" />
+        <div className="h-fil ap">
+          <div className="recu">Salut, t’as une place samedi ?</div>
+          <div className="envoye"><Lien />go-rdv.app/maison-fade</div>
+          <div className="ok"><Coche taille={18} /><div><b>Réservé.</b><span>Samedi 15:30, avec Yanis</span></div></div>
         </div>
       </section>
 
-      {/* 2 bis. Créer ma propre page (noir, écrans qui défilent) */}
-      <section id="creer" className="s-creer">
-        <div className="halo" />
-        <div className="s-creer-in">
-          <div className="s-creer-texte ap">
-            <Surtitre clair>Créer ma propre page</Surtitre>
-            <TitreDegressif texte="Votre page, écran par écran." as="h2" className="s-h2" />
-            <p className="s-texte">Voici ce que vivent vos clients : une prestation, un créneau, leur nom, et c’est réservé. Sans compte, sans appli, depuis Google ou Instagram.</p>
-            <Capsule rose />
-            <div className="indice">Faites glisser les écrans →</div>
+      {/* Prix */}
+      <section id="prix" className="h-bloc h-tarif h-loin" style={haut(594, 647)}>
+        <div className="h-prix">
+          <div className="g">
+            <h2>La page, le tableau de bord et l’appli</h2>
+            <div className="montant">19,99 €</div>
+            <p>par mois, de 1 à 3 personnes.<br />29,99 € dès la quatrième.</p>
           </div>
-          <div className="ap" style={{ minWidth: 0, ["--d" as string]: ".1s" }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: ECRANS }} />
-        </div>
-      </section>
-
-      {/* 5. Métiers */}
-      <section className="s-conteneur s-metiers">
-        <TitreDegressif texte="Pensé pour les barbiers. Prêt pour votre métier." as="h2" className="s-h2 moyen ap" />
-        <div className="s-puces ap-groupe">
-          {METIERS_PUCES.map((m, i) => <a key={m.href} href={m.href} className={`s-puce${i === 0 ? " actif" : ""}`}>{m.label}</a>)}
-        </div>
-        <div className="s-texte ap" style={{ fontSize: 14 }}>Disponible en français, anglais, espagnol, allemand et italien.</div>
-        <div className="ap"><BoutonRose /></div>
-      </section>
-
-      {/* 6. Prix */}
-      <section id="prix" className="s-prix" style={{ scrollMarginTop: 80 }}>
-        <div className="s-conteneur s-prix-in">
-          <div className="s-entete-section ap" style={{ alignItems: "center" }}>
-            <TitreDegressif texte="Un prix, tout compris." as="h2" className="s-h2" />
-            <p className="s-texte">Sans engagement, sans commission, sans frais cachés. Vous passez d’une offre à l’autre tout seul quand votre équipe change.</p>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <div className="s-carte-prix ap">
-              <div className="gauche">
-                <div className="offre"><strong>Salon</strong><span className="s-pastille">1 à 3 personnes</span></div>
-                <div className="s-montant"><span className="chiffres" data-compte="19.99" data-dec="2">19,99</span><span className="euro">€</span><span className="mois">/ mois</span></div>
-                <BoutonRose className="" />
-              </div>
-              <div className="droite">
-                <ul>
-                  <li><Coche />Votre page de réservation</li>
-                  <li><Coche />Rendez-vous illimités</li>
-                  <li><Coche />Rappels et confirmations par e-mail</li>
-                  <li><Coche />Agenda gérant et équipe, fichier clients</li>
-                </ul>
-              </div>
-            </div>
-            <div className="s-bande-equipe ap">
-              <div className="g"><strong>Vous êtes 4 ou plus ?</strong><span>Offre Équipe : un agenda et un lien par membre, passage automatique au prorata.</span></div>
-              <div className="d"><b>29,99 €</b><span>/ mois</span></div>
-            </div>
+          <div className="d">
+            <ul>{INCLUS.map((x) => <li key={x}><Coche />{x}</li>)}</ul>
+            <BoutonRose />
           </div>
         </div>
       </section>
 
-      {/* 6 bis. Comparer */}
-      <section id="comparer" className="s-conteneur" style={{ paddingTop: 112, paddingBottom: 112, display: "flex", flexDirection: "column", gap: 40 }}>
+      {/* Comparer */}
+      <section id="comparer" className="h-bloc h-comparer h-loin" style={haut(614, 794)}>
         <div className="s-entete-section ap">
-          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
             <Surtitre point>Vous changez d’outil ?</Surtitre>
-            <TitreDegressif texte="Comparez avant de choisir." as="h2" className="s-h2" />
+            <TitreDegressif texte={"Comparez\navant de choisir."} as="h2" className="h-t" />
           </div>
           <p className="s-texte">Chaque outil a ses points forts. On vous dit ce que fait Go RDV, ce qu’il ne fait pas, et pour qui il est fait.</p>
         </div>
@@ -208,28 +212,60 @@ export default function Accueil() {
         </div>
       </section>
 
-      {/* 6 ter. Questions */}
-      <section id="questions" className="s-conteneur" style={{ paddingBottom: 112, scrollMarginTop: 100 }}>
+      {/* Questions */}
+      <section id="questions" className="h-bloc h-questions h-loin" style={haut(965, 1162)}>
         <div className="s-faq-grille">
           <div className="ap">
             <Surtitre point>Questions fréquentes</Surtitre>
-            <TitreDegressif texte="Vos questions." as="h2" className="s-h2" />
-            <p className="s-texte">Une autre question ? Écrivez-nous à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>, on répond dans la journée.</p>
+            <TitreDegressif texte="Vos questions." as="h2" className="h-t" />
+            <p className="s-texte">Une autre question ?<br />Écrivez-nous à <a href={`mailto:${CONTACT}`} style={{ whiteSpace: "nowrap" }}>{CONTACT}</a>, on répond dans la journée.</p>
           </div>
-          <Faq faq={FAQ_ACCUEIL} ouvertes={2} className="ap" />
+          <Faq faq={FAQ_ACCUEIL} ouvertes={1} className="ap" />
         </div>
       </section>
 
-      {/* 7. Dernier appel + pied de page */}
-      <section className="s-fin" data-defil>
+      {/* Dernier appel, formulaire et pied de page */}
+      <section className="s-fin h-fin h-loin" data-defil style={haut(1316, 2137)}>
         <div aria-hidden="true" dangerouslySetInnerHTML={{ __html: CERCLES }} style={{ display: "contents" }} />
-        <div className="s-fin-cta">
-          <TitreDegressif texte="Votre page en ligne ce soir." as="h2" className="s-h1 ap" />
-          <p className="ap">Créez votre compte avec Google ou un code par e-mail. Pas de mot de passe à retenir.</p>
-          <div className="ap" style={{ width: "100%", display: "flex", justifyContent: "center" }}><Capsule href={INSCRIPTION} /></div>
+        <div className="h-fin-in">
+          <div className="cta">
+            <TitreDegressif texte={"Votre page\nen ligne\nce soir."} as="h2" className="h-t ap" />
+            <p className="h-p">Créez votre compte avec Google ou un code par e-mail. Pas de mot de passe à retenir.</p>
+            <Capsule />
+          </div>
+          <div className="h-question" id="une-question">
+            <form data-question="" method="post">
+              <h2><b>Une</b> question ?</h2>
+              <p>Entrez vos coordonnées, notre équipe vous recontacte dans les 24 h.</p>
+              <div className="duo">
+                <label>Prénom<input type="text" name="prenom" autoComplete="given-name" placeholder="Karim" maxLength={80} required /></label>
+                <label>Téléphone<input type="tel" name="telephone" autoComplete="tel" placeholder="06 12 34 56 78" maxLength={30} required /></label>
+              </div>
+              <label>E-mail<input type="email" name="email" autoComplete="email" placeholder="karim@exemple.fr" maxLength={160} required /></label>
+              <label>Votre question<textarea name="question" rows={2} placeholder="Dites-nous tout." maxLength={2000} /></label>
+              <div className="piege" aria-hidden="true"><label>Ne pas remplir<input type="text" name="site" tabIndex={-1} autoComplete="off" /></label></div>
+              {/* Activé par lib/site/accueil.ts : sans script, pas d’envoi possible. */}
+              <button type="submit" disabled>Être recontacté</button>
+              <noscript><small>Écrivez-nous à {CONTACT}.</small></noscript>
+              <span className="erreur" role="alert" hidden />
+              <small>Vos coordonnées servent seulement à vous répondre. <a href="/confidentialite">Confidentialité</a></small>
+            </form>
+            <div className="h-merci" role="status" tabIndex={-1} hidden>
+              <Coche taille={26} /><b>C’est envoyé.</b><p>On vous recontacte dans les 24 h.</p>
+            </div>
+          </div>
         </div>
         <PiedDePage />
       </section>
+      <AccueilVivant />
     </main>
   );
+}
+
+function BadgeAppli({ haut, bas }: { haut: string; bas: string }) {
+  return <><img src="/icone/go-rdv-192.png" alt="" width={44} height={44} loading="lazy" decoding="async" /><span><small>{haut}</small><span>{bas}</span></span></>;
+}
+
+function Lien() {
+  return <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M6.5 9.5a2.8 2.8 0 0 0 4 0l2.4-2.4a2.8 2.8 0 0 0-4-4L7.700 4.300" /><path d="M9.500 6.500a2.800 2.800 0 0 0-4 0L3.100 8.900a2.800 2.800 0 0 0 4 4l1.200-1.200" /></svg>;
 }

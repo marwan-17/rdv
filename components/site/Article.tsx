@@ -18,9 +18,9 @@ function filSchema(fil: Miette[], chemin: string) {
 
 /** Gabarit commun des pages SEO (maquette « Gabarit page SEO ») : fil d'Ariane, H1, réponse en une phrase, blocs, FAQ, bandeau. */
 export function Article({
-  chemin, fil, surtitre, titre, chapoFort, chapo, auteur = false, couverture, faq, schema = [], mention, bandeau = true, children,
+  chemin, fil, surtitre, titre, chapoFort, chapo, auteur = false, maj, couverture, faq, schema = [], mention, bandeau = true, children,
 }: {
-  chemin: string; fil: Miette[]; surtitre?: string; titre: string; chapoFort?: string; chapo?: ReactNode; auteur?: boolean;
+  chemin: string; fil: Miette[]; surtitre?: string; titre: string; chapoFort?: string; chapo?: ReactNode; auteur?: boolean; maj?: { texte: string; iso: string };
   couverture?: { src: string; alt: string };
   faq?: QR[]; schema?: unknown[]; mention?: ReactNode; bandeau?: boolean | { titre: string; texte: string }; children?: ReactNode;
 }) {
@@ -41,7 +41,7 @@ export function Article({
           <h1 className="s-h1">{titre}</h1>
           {chapoFort || chapo ? <p className="s-chapo">{chapoFort ? <strong>{chapoFort}</strong> : null}{chapoFort && chapo ? " " : null}{chapo}</p> : null}
           {auteur ? (
-            <div className="s-auteur"><span className="ini" aria-hidden="true">M</span><span>Par <b>Marwan</b>, fondateur de Go RDV · Mis à jour le <time dateTime={MAJ_ISO}>{MAJ}</time></span></div>
+            <div className="s-auteur"><span className="ini" aria-hidden="true">M</span><span>Par <b>Marwan</b>, fondateur de Go RDV · Mis à jour le <time dateTime={maj?.iso ?? MAJ_ISO}>{maj?.texte ?? MAJ}</time></span></div>
           ) : null}
         </header>
         {couverture ? (
@@ -85,9 +85,9 @@ function rendre(c: Cellule) {
 /** Tableau : la 1re colonne est l'intitulé de ligne ; `nous` = index de la colonne Go RDV à mettre en avant. */
 export function Tableau({ entetes, lignes, nous }: { entetes: string[]; lignes: Cellule[][]; nous?: number }) {
   return (
-    <div className="s-tableau-cadre">
+    <div className="s-tableau-cadre" role="group" aria-label="Tableau, défile sur le côté si besoin" tabIndex={0}>
       <table className={`s-tableau${entetes.length >= 4 ? " large" : ""}`}>
-        <thead><tr>{entetes.map((e, i) => <th key={e + i} scope="col" className={i === nous ? "nous" : undefined}>{e}</th>)}</tr></thead>
+        <thead><tr>{entetes.map((e, i) => <th key={e + i} scope="col" className={i === nous ? "nous" : undefined}>{e || <span className="sr">Critère</span>}</th>)}</tr></thead>
         <tbody>
           {lignes.map((l, i) => (
             <tr key={i}>
@@ -143,10 +143,10 @@ export function CartesLiens({ liens }: { liens: { titre: string; texte: string; 
   );
 }
 
-export function articleSchema(titre: string, chemin: string, description: string, options: { image?: string; publie?: string } = {}) {
+export function articleSchema(titre: string, chemin: string, description: string, options: { image?: string; publie?: string; maj?: string } = {}) {
   return {
     "@context": "https://schema.org", "@type": "Article", headline: titre, description, inLanguage: "fr-FR",
-    datePublished: options.publie ?? "2026-12-20", dateModified: MAJ_ISO, mainEntityOfPage: `${SITE}${chemin}`,
+    datePublished: options.publie ?? "2026-12-20", dateModified: options.maj ?? MAJ_ISO, mainEntityOfPage: `${SITE}${chemin}`,
     ...(options.image ? { image: `${SITE}${options.image}` } : {}),
     author: { "@type": "Person", name: "Marwan", jobTitle: "Fondateur de Go RDV" },
     publisher: { "@type": "Organization", name: "Go RDV", url: SITE },

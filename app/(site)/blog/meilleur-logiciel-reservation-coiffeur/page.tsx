@@ -21,7 +21,7 @@ export default function MeilleurLogiciel() {
       chapoFort="Il n’y a pas un meilleur logiciel de réservation pour coiffeur, mais un meilleur logiciel pour votre salon."
       chapo="Si vous cherchez de nouveaux clients, une place de marché comme Planity ou Treatwell. Si vous voulez tout gérer (caisse, paiement, marketing), Booksy ou Fresha. Si vos clients vous trouvent déjà et que vous voulez seulement qu’ils réservent seuls, une page simple à prix fixe comme Go RDV."
       faq={[
-        { q: "Quel est le logiciel de réservation le moins cher pour un coiffeur ?", r: "Parmi les logiciels qui affichent leur prix, Go RDV est à 19,99 € par mois pour 1 à 3 personnes, sans commission. Booksy est à 59 € HT par mois. Planity et Treatwell ne publient pas le prix de leur abonnement." },
+        { q: "Quel est le logiciel de réservation le moins cher pour un coiffeur ?", r: "Parmi les logiciels de ce comparatif qui affichent leur prix, Go RDV est à 19,99 € par mois pour 1 à 3 personnes, sans commission. Booksy est à 59 € HT par mois. Planity et Treatwell ne publient pas le prix de leur abonnement." },
         { q: "Quel logiciel apporte de nouveaux clients ?", r: "Ceux qui ont une place de marché, c’est-à-dire une appli où les clients cherchent un salon : Planity, Treatwell, Booksy et Fresha. Certains prennent une commission sur ces nouveaux clients." },
         { q: "Quel logiciel choisir pour un coiffeur seul ?", r: "Un coiffeur seul qui a déjà sa clientèle a surtout besoin d’une page de réservation simple, de rappels et d’un prix fixe. Un coiffeur qui démarre peut préférer une place de marché pour se faire connaître." },
       ]}
@@ -40,10 +40,10 @@ export default function MeilleurLogiciel() {
           ["Planity", "Non, sur devis", "Aucune selon Planity", { oui: "Oui" }, "Salon qui veut de la visibilité, une caisse"],
           ["Booksy", "59 € HT / mois + 10 € HT par membre", "Aucune selon Booksy", { oui: "Oui" }, "Salon qui veut tout-en-un, paiement mobile"],
           ["Treatwell", "Non publié", "25 % (sources publiques)", { oui: "Oui" }, "Salon qui veut des clients de la plateforme"],
-          ["Fresha", "19,95 $ / mois (solo), 14,95 $ par membre", "20 %, minimum 6 $", { oui: "Oui" }, "Salon qui encaisse beaucoup en ligne"],
+          ["Fresha", "18,95 € HT / mois (solo), 12,95 € HT par membre", "Aucune en France pour l’instant (selon Fresha)", { oui: "Oui" }, "Salon qui encaisse beaucoup en ligne"],
           ["Go RDV", "19,99 € / mois (1 à 3), 29,99 € dès 4", "Aucune", { non: "Non" }, "Salon qui a déjà ses clients"],
         ]} />
-        <NoteErreur releve="Prix relevés les 20 et 21 décembre 2026 sur les pages officielles (Fresha affiche ses prix en dollars ; Treatwell : source Pabau, à confirmer)." />
+        <NoteErreur releve="Prix relevés les 20 et 21 décembre 2026 sur les pages officielles (Fresha : fresha.com/fr/pricing, prix hors TVA, revu le 22 décembre 2026 ; Treatwell : source Pabau, à confirmer)." />
       </Bloc>
 
       <Bloc titre="Les 5 critères qui comptent vraiment">
@@ -61,7 +61,7 @@ export default function MeilleurLogiciel() {
         <h3 className="s-h3">Planity</h3><p>Très connu des clients en France, avec une appli où ils cherchent un salon. Formules avec caisse et terminal de paiement. Le prix se fixe sur devis. <a href="/blog/prix-planity">Combien coûte Planity</a>.</p>
         <h3 className="s-h3">Booksy</h3><p>Tout-en-un avec appli client, paiement mobile et SMS marketing inclus. Prix affiché : 59 € HT par mois, plus 10 € HT par membre, sans engagement selon Booksy.</p>
         <h3 className="s-h3">Treatwell</h3><p>Place de marché européenne. Gratuit côté réservations directes, commission sur les clients venus de la plateforme (25 % selon des sources publiques). Prix de l’abonnement non publié.</p>
-        <h3 className="s-h3">Fresha</h3><p>Longtemps connu comme gratuit, il affiche aujourd’hui des abonnements, plus une commission sur les nouveaux clients de sa place de marché et des frais de paiement.</p>
+        <h3 className="s-h3">Fresha</h3><p>Longtemps connu comme gratuit, il affiche aujourd’hui des abonnements par membre, plus des frais de paiement. Sa commission sur les nouveaux clients ne s’applique pas en France pour l’instant.</p>
         <h3 className="s-h3">Go RDV</h3><p>Une page de réservation à votre nom, que vos clients ouvrent depuis Google ou Instagram, sans compte. Rappel par e-mail la veille, agenda par coiffeur. 19,99 € par mois, sans engagement. Pas de place de marché, de caisse ni de paiement en ligne. <a href="/tarifs">Voir les tarifs</a>.</p>
       </Bloc>
     </Article>

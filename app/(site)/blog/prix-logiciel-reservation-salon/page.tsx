@@ -19,7 +19,7 @@ export default function GuidePrix() {
       mention={`Prix relevés le ${RELEVE} sur les pages officielles des éditeurs.`}>
       <Bloc titre="Les 3 coûts à additionner">
         <h3 className="s-h3">L’abonnement</h3><p>Prix fixe par mois, parfois par membre. Exemple : Go RDV 19,99 €, Booksy 59 € HT.</p>
-        <h3 className="s-h3">Les commissions</h3><p>Un pourcentage sur les nouveaux clients venus d’une place de marché : 20 % chez Fresha, 25 % chez Treatwell.</p>
+        <h3 className="s-h3">Les commissions</h3><p>Certaines places de marché prennent un pourcentage sur les nouveaux clients qu’elles vous envoient. Fresha en prend un dans certains pays, mais pas en France pour l’instant (selon son centre d’aide). Demandez toujours le détail par écrit.</p>
         <h3 className="s-h3">Les frais de paiement</h3><p>Si vous encaissez en ligne : environ 1,5 à 3 % par transaction selon l’outil.</p>
       </Bloc>
       <Bloc titre="Un exemple chiffré"><p>Un salon de 2 personnes, sans place de marché ni paiement en ligne : avec Go RDV, 19,99 € par mois, soit 239,88 € par an. Avec Booksy : 59 € HT + 10 € HT pour le 2e membre, soit 69 € HT par mois.</p></Bloc>

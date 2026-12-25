@@ -39,6 +39,12 @@ export default function Confidentialite() {
           <li>Abonnement : offre, état des paiements, factures. La carte bancaire est saisie chez Stripe : nous n&apos;y avons jamais accès.</li>
         </ul>
         <p>Base légale : l&apos;exécution du contrat d&apos;abonnement, et nos obligations comptables pour les factures.</p>
+        <h3>Personnes qui nous écrivent</h3>
+        <ul>
+          <li>Prénom, téléphone, e-mail et question, envoyés par le formulaire de la page d&apos;accueil. Seulement pour vous répondre ; votre demande nous arrive par e-mail.</li>
+          <li>Une empreinte de votre adresse IP, qui change chaque jour, pour bloquer les robots.</li>
+        </ul>
+        <p>Base légale : votre demande.</p>
         <h3>Clients qui réservent</h3>
         <ul>
           <li>Prénom, nom, téléphone, e-mail (facultatif), rendez-vous pris, et une note éventuelle de l&apos;équipe du salon.</li>

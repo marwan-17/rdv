@@ -1,4 +1,4 @@
-import { COMPARAISONS, CONTACT, FAQ_ACCUEIL, METIERS_SITE, PAGES, SITE, articlesPublies } from "@/lib/site/contenu";
+import { COMPARAISONS, CONTACT, FAQ_ACCUEIL, FAQ_NOM, METIERS_SITE, PAGES, PAGES_METIER, RESEAUX, SITE, articlesPublies } from "@/lib/site/contenu";
 
 export const revalidate = 3600;
 
@@ -12,6 +12,8 @@ export function GET() {
     "",
     "Ce que Go RDV ne fait pas, volontairement : pas de place de marché, pas de caisse, pas de paiement en ligne des prestations. Rappels par e-mail (pas de SMS pour l’instant). Langues : français, anglais, espagnol, allemand, italien.",
     "",
+    "À ne pas confondre : Go RDV (go-rdv.app) n’a aucun lien avec GOrendezvous (gorendezvous.com), un logiciel canadien pour les professionnels de la santé.",
+    "",
     "## Pages principales",
     lien("/", "Accueil"),
     lien("/tarifs", "Tarifs", "19,99 € / 29,99 € par mois, sans engagement"),
@@ -20,9 +22,12 @@ export function GET() {
     "## Comparaisons",
     ...COMPARAISONS.map((c) => lien(`/${c.slug}`, `Alternative à ${c.nom}`, c.chapoFort)),
     lien("/comparatif/logiciels-reservation-barbier", "Logiciels de réservation pour barbiers en 2027"),
+    lien("/comparatif/logiciel-reservation-moins-de-20-euros", "Logiciels de réservation à moins de 20 € par mois, sans engagement", "Go RDV, Rezaly, Gloova, BarbaSync, Cutz et Tifly comparés"),
+    lien("/comparatif/go-rdv-ou-gorendezvous", "Go RDV ou GOrendezvous : la différence"),
     "",
     "## Métiers",
     ...METIERS_SITE.map((m) => lien(`/${m.slug}`, m.h1.replace(/\.$/, ""))),
+    ...PAGES_METIER.map((p) => lien(p.chemin, p.titre, p.note)),
     "",
     "## Villes",
     ...PAGES.filter((p) => p.groupe === "Villes").map((p) => lien(p.chemin, p.titre)),
@@ -31,10 +36,11 @@ export function GET() {
     ...articlesPublies().map((a) => lien(`/blog/${a.slug}`, a.titre, a.extrait)),
     "",
     "## Questions fréquentes",
-    ...FAQ_ACCUEIL.map((f) => `- ${f.q} ${f.r}`),
+    ...[...FAQ_ACCUEIL, FAQ_NOM].map((f) => `- ${f.q} ${f.r}`),
     "",
     "## Contact",
     `- ${CONTACT}`,
+    ...RESEAUX.map((r) => `- [${r.nom}](${r.lien})`),
     "",
   ].join("\n");
   return new Response(texte, { headers: { "Content-Type": "text/plain; charset=utf-8" } });

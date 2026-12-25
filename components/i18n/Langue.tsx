@@ -1,10 +1,14 @@
 "use client";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, use, useContext, useMemo } from "react";
+import { chargerDico } from "#dicos";
 import { definirLangue, LANGUES, NOMS_LANGUES, tPour, type Langue, type T } from "@/lib/i18n";
 
 const Contexte = createContext<{ langue: Langue; t: T }>({ langue: "fr", t: tPour("fr") });
 
 export function FournisseurLangue({ langue, children }: { langue: Langue; children: React.ReactNode }) {
+  // Dans le navigateur, attend le dictionnaire de la langue avant de rendre la page interactive (le HTML est déjà affiché).
+  const chargement = chargerDico(langue);
+  if (chargement) use(chargement);
   definirLangue(langue);
   const v = useMemo(() => ({ langue, t: tPour(langue) }), [langue]);
   return <Contexte.Provider value={v}>{children}</Contexte.Provider>;

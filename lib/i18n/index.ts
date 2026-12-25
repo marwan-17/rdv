@@ -3,16 +3,12 @@
  * t("Choisissez une prestation") renvoie la traduction de la langue courante, ou le français s'il manque.
  * Variables : t("Renvoyer dans {n} s", { n: 30 }).
  */
-import en from "./en";
-import es from "./es";
-import de from "./de";
-import it from "./it";
+import { DICOS } from "#dicos";
 
 export const LANGUES = ["fr", "en", "es", "de", "it"] as const;
 export type Langue = (typeof LANGUES)[number];
 export const NOMS_LANGUES: Record<Langue, string> = { fr: "Français", en: "English", es: "Español", de: "Deutsch", it: "Italiano" };
 export const LOCALES: Record<Langue, string> = { fr: "fr-FR", en: "en-GB", es: "es-ES", de: "de-DE", it: "it-IT" };
-const DICOS: Record<Langue, Record<string, string>> = { fr: {}, en, es, de, it };
 
 /** Pays → langue de la page (par défaut pour un nouveau salon). */
 export const PAYS: { code: string; nom: string; langue: Langue }[] = [
@@ -55,7 +51,7 @@ export function locale(): string { return LOCALES[courante]; }
 
 export type Vars = Record<string, string | number>;
 export function traduire(l: Langue, fr: string, vars?: Vars): string {
-  let s = (l === "fr" ? undefined : DICOS[l][fr]) ?? fr;
+  let s = (l === "fr" ? undefined : DICOS[l]?.[fr]) ?? fr;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
   return s;
 }

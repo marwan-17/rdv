@@ -2,6 +2,12 @@
   "name": "prise-de-rdv",
   "version": "0.1.0",
   "private": true,
+  "imports": {
+    "#dicos": {
+      "browser": "./lib/i18n/dicos.navigateur.ts",
+      "default": "./lib/i18n/dicos.ts"
+    }
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

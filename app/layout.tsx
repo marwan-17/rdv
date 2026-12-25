@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans } from "next/font/google";
 import { BRAND } from "@/lib/config";
-import "./globals.css";
-import { Analytics } from "@vercel/analytics/next";
+import "./base.css";
+import { MesureVisites } from "@/components/MesureVisites";
 import { FournisseurLangue } from "@/components/i18n/Langue";
 import { langueRequete } from "@/lib/i18n/serveur";
 import { LiensAppli } from "@/components/LiensAppli";
@@ -30,7 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Appli mobile (lib/appli.ts) : classe « appli » pour laisser la place à l'heure et à l'encoche. */}
         <script dangerouslySetInnerHTML={{ __html: "if(navigator.userAgent.indexOf('GoRDVApp')>-1)document.documentElement.classList.add('appli')" }} />
       </head>
-      <body><FournisseurLangue langue={langue}>{children}</FournisseurLangue><LiensAppli /><Analytics /></body>
+      <body><FournisseurLangue langue={langue}>{children}</FournisseurLangue><LiensAppli /><MesureVisites /></body>
     </html>
   );
 }
