@@ -46,13 +46,14 @@ const MESSAGES: Record<string, string> = {
 const notifier = (evenement: string, token: string, ancien?: string) =>
   fetch("/api/notifier", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ evenement, token, ancien }), keepalive: true }).catch(() => {});
 
-/** dansTelephone : parcours joué dans l'aperçu de l'inscription (mise en page mobile, sans historique du navigateur ni liens sortants). */
-export function Reservation({ salon: salonInitial, demo = false, membreSlug, dansTelephone = false }: { salon: SalonData; demo?: boolean; membreSlug?: string; dansTelephone?: boolean }) {
+/** brouillon : page préparée pour un salon pas encore inscrit (/demo/<code>), rien n'est envoyé ni enregistré.
+ * dansTelephone : parcours joué dans l'aperçu de l'inscription (mise en page mobile, sans historique du navigateur ni liens sortants). */
+export function Reservation({ salon: salonInitial, demo = false, membreSlug, dansTelephone = false, brouillon = false }: { salon: SalonData; demo?: boolean; brouillon?: boolean; membreSlug?: string; dansTelephone?: boolean }) {
   const racine = useRef<HTMLDivElement>(null);
   const [salon, setSalon] = useState(salonInitial);
   // Démo : reprend le salon saisi dans la démo de l'inscription (/design/mise-en-place), s'il y en a un.
   useEffect(() => {
-    if (!demo || dansTelephone) return;
+    if (!demo || dansTelephone || brouillon) return;
     try {
       const c = JSON.parse(sessionStorage.getItem("demo-salon") ?? "null");
       if (!c?.nom) return;
@@ -63,7 +64,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug, dan
         members: s.members.map((m) => ({ ...m, services: services.map((x) => x.id) })),
       }));
     } catch { /* démo sans saisie */ }
-  }, [demo, dansTelephone]);
+  }, [demo, dansTelephone, brouillon]);
   // Lien perso d'un barbier (/salon/prenom) : il est présélectionné.
   const membrePerso = salon.members.find((x) => x.slug === membreSlug)?.id ?? null;
   const [etape, setEtape] = useState<Etape>("salon");
@@ -138,7 +139,7 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug, dan
   async function confirmer(renvoyer = false) {
     if (!sel || !service) return;
     setOccupe(true); setErreur("");
-    if (demo && dansTelephone) return reserver(""); // aperçu de l'inscription : pas d'écran du code, on montre le résultat
+    if (demo && (dansTelephone || brouillon)) return reserver(""); // aperçu de l'inscription : pas d'écran du code, on montre le résultat
     if (demo) { await new Promise((r) => setTimeout(r, 500)); setOccupe(false); setCode(""); return aller("code"); } // démo : on montre l'écran du code
     // Première réservation dans ce salon : un code part par e-mail avant de confirmer (anti-robots).
     if (etape !== "code" || renvoyer) {
@@ -308,17 +309,26 @@ export function Reservation({ salon: salonInitial, demo = false, membreSlug, dan
               <Illustration />
               <TitreDegressif texte={t("C'est réservé.")} anime className="cl-titre" />
               <p className="quoi">{t("{jour} à {heure} avec {nom}", { jour: capitaliser(fmtDayLong(resultat.starts_at)), heure: heureAffichee(parisTime(new Date(resultat.starts_at))), nom: resultat.member })}<br />{salon.name}{salon.address ? `, ${salon.address}` : ""}</p>
-              {client.email ? <p className="cl-libelle">{t("Confirmation envoyée à {email}", { email: client.email })}</p> : null}
-              <Etoiles nom={salon.name} avis={salon.google_review_url} instagram={salon.socials?.instagram} />
+              {client.email && !brouillon ? <p className="cl-libelle">{t("Confirmation envoyée à {email}", { email: client.email })}</p> : null}
+              {brouillon ? <p className="cl-libelle">Voilà ce que vivent vos clients. Ceci est un essai : aucun rendez-vous n&apos;a été pris.</p>
+              : <Etoiles nom={salon.name} avis={salon.google_review_url} instagram={salon.socials?.instagram} />}
             </div>
-            <div className="cl-pied">
+            {brouillon ? (
+              <div className="cl-pied">
+                <a className="btn bloc" href="/connexion">Créer ma vraie page</a>
+                <div className="duo">
+                  <a className="btn" href="https://ig.me/m/go.rdv">Écrire à Marwan</a>
+                  <a className="btn" href="/tarifs">Voir le prix</a>
+                </div>
+              </div>
+            ) : <div className="cl-pied">
               <a className="btn bloc" href={demo ? "#" : `/rdv/${resultat.token}/agenda.ics`}>{t("Ajouter à mon agenda")}</a>
               <div className="duo">
                 <a className="btn" target="_blank" rel="noopener"
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${salon.name} ${salon.address} ${salon.city}`)}`}>{t("Itinéraire")}</a>
                 <a className="btn" href={demo ? "/design/rdv" : `/rdv/${resultat.token}`}>{t("Modifier ou annuler")}</a>
               </div>
-            </div>
+            </div>}
           </div>
         )}
       </div>
