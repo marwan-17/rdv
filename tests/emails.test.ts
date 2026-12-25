@@ -46,6 +46,12 @@ describe("e-mails", () => {
     expect(e.html).not.toContain("<b>Salon</b>");
     expect(esc("<script>")).toBe("&lt;script&gt;");
   });
+  it("anti-spam : mots entiers dans le HTML, titre rempli, rien de chargé hors du site", () => {
+    const e = confirmationRdv({ salon, rdv, lienGestion: "https://exemple.fr/rdv/abc" });
+    expect(e.html).toContain(">C&#39;est réservé.</h1>");
+    expect(e.html).not.toContain("<title></title>");
+    expect(e.html).not.toContain("fonts.googleapis.com");
+  });
   it("impayé : 3 étapes distinctes", () => {
     const sujets = (["echec", "j7", "j30"] as const).map((etape) => impaye({ salon, etape, montant: 1999, lienPaiement: "https://x" }).sujet);
     expect(new Set(sujets).size).toBe(3);
